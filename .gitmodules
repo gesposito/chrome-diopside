@@ -1,0 +1,3 @@
+[submodule "vendor/puppeteer"]
+	path = vendor/puppeteer
+	url = https://github.com/gesposito/puppeteer.git
