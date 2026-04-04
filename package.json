@@ -6,7 +6,8 @@
   "scripts": {
     "dataset": "bun scripts/run-tests.ts",
     "dataset:puppeteer": "bun scripts/run-tests.ts puppeteer",
-    "dataset:playwright": "bun scripts/run-tests.ts playwright"
+    "dataset:playwright": "bun scripts/run-tests.ts playwright",
+    "format": "bun scripts/format-dataset.ts"
   },
   "devDependencies": {
     "@types/bun": "latest"
