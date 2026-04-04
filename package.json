@@ -3,6 +3,11 @@
   "module": "index.ts",
   "type": "module",
   "private": true,
+  "scripts": {
+    "dataset": "bun scripts/run-tests.ts",
+    "dataset:puppeteer": "bun scripts/run-tests.ts puppeteer",
+    "dataset:playwright": "bun scripts/run-tests.ts playwright"
+  },
   "devDependencies": {
     "@types/bun": "latest"
   },
