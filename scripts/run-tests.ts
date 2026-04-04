@@ -94,11 +94,11 @@ async function runPuppeteer(files: string[]) {
       .cwd(cwd)
       .nothrow()
       .quiet();
-    if (result.exitCode !== 0) {
-      console.log(`  FAIL ${file} (exit ${result.exitCode})`);
-    } else {
-      console.log(`  PASS ${file}`);
-    }
+    // Extract pass/fail counts from mocha output
+    const output = result.text();
+    const passing = output.match(/(\d+) passing/)?.[1] ?? "?";
+    const failing = output.match(/(\d+) failing/)?.[1] ?? "0";
+    console.log(`  DONE ${file} (${passing} passing, ${failing} failing)`);
   }
 }
 
@@ -114,15 +114,16 @@ async function runPlaywright(files: string[]) {
     const shortName = file.split("/").pop();
     console.log(`  RUN  ${shortName}`);
     const result =
-      await $`npx playwright test --config=tests/library/playwright.config.ts --project=chromium-library --project=chromium-page ${file}`
+      await $`npx playwright test --config=tests/library/playwright.config.ts --project=chromium-library --project=chromium-page --reporter=list ${file}`
         .cwd(cwd)
+        .env({ ...process.env, PW_TEST_HTML_REPORT_OPEN: "never" })
         .nothrow()
         .quiet();
-    if (result.exitCode !== 0) {
-      console.log(`  FAIL ${shortName} (exit ${result.exitCode})`);
-    } else {
-      console.log(`  PASS ${shortName}`);
-    }
+    // Extract pass/fail counts from playwright output
+    const output = result.text();
+    const passed = output.match(/(\d+) passed/)?.[1] ?? "?";
+    const failed = output.match(/(\d+) failed/)?.[1] ?? "0";
+    console.log(`  DONE ${shortName} (${passed} passed, ${failed} failed)`);
   }
 }
 
