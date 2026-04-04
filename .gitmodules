@@ -1,3 +1,6 @@
 [submodule "vendor/puppeteer"]
 	path = vendor/puppeteer
 	url = https://github.com/gesposito/puppeteer.git
+[submodule "vendor/playwright"]
+	path = vendor/playwright
+	url = https://github.com/gesposito/playwright.git
