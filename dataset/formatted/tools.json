@@ -1,0 +1,2940 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "Browser.close",
+      "description": "Close browser gracefully.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Browser.getVersion",
+      "description": "Returns version information.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Browser.getWindowForTarget",
+      "description": "Get the browser window that contains the devtools target.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "targetId": {
+            "description": "Devtools agent host id. If called as a part of the session, associated targetId is used.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Browser.grantPermissions",
+      "description": "Grant specific permissions to the given origin and reject all others. Deprecated. Use\nsetPermission instead.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ar",
+                "audioCapture",
+                "automaticFullscreen",
+                "backgroundFetch",
+                "backgroundSync",
+                "cameraPanTiltZoom",
+                "capturedSurfaceControl",
+                "clipboardReadWrite",
+                "clipboardSanitizedWrite",
+                "displayCapture",
+                "durableStorage",
+                "geolocation",
+                "handTracking",
+                "idleDetection",
+                "keyboardLock",
+                "localFonts",
+                "localNetwork",
+                "localNetworkAccess",
+                "loopbackNetwork",
+                "midi",
+                "midiSysex",
+                "nfc",
+                "notifications",
+                "paymentHandler",
+                "periodicBackgroundSync",
+                "pointerLock",
+                "protectedMediaIdentifier",
+                "sensors",
+                "smartCard",
+                "speakerSelection",
+                "storageAccess",
+                "topLevelStorageAccess",
+                "videoCapture",
+                "vr",
+                "wakeLockScreen",
+                "wakeLockSystem",
+                "webAppInstallation",
+                "webPrinting",
+                "windowManagement"
+              ]
+            }
+          },
+          "origin": {
+            "description": "Origin the permission applies to, all origins if not specified.",
+            "type": "string"
+          },
+          "browserContextId": {
+            "description": "BrowserContext to override permissions. When omitted, default browser context is used.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "permissions"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Browser.setContentsSize",
+      "description": "Set size of the browser contents resizing browser window as necessary.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "windowId": {
+            "description": "Browser window id.",
+            "type": "number"
+          },
+          "width": {
+            "description": "The window contents width in DIP. Assumes current width if omitted.\nMust be specified if 'height' is omitted.",
+            "type": "number"
+          },
+          "height": {
+            "description": "The window contents height in DIP. Assumes current height if omitted.\nMust be specified if 'width' is omitted.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "windowId"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Browser.setWindowBounds",
+      "description": "Set position and/or size of the browser window.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "windowId": {
+            "description": "Browser window id.",
+            "type": "number"
+          },
+          "bounds": {
+            "description": "New window bounds. The 'minimized', 'maximized' and 'fullscreen' states cannot be combined\nwith 'left', 'top', 'width' or 'height'. Leaves unspecified fields unchanged.",
+            "type": "object",
+            "properties": {
+              "left": {
+                "description": "The offset from the left edge of the screen to the window in pixels.",
+                "type": "number"
+              },
+              "top": {
+                "description": "The offset from the top edge of the screen to the window in pixels.",
+                "type": "number"
+              },
+              "width": {
+                "description": "The window width in pixels.",
+                "type": "number"
+              },
+              "height": {
+                "description": "The window height in pixels.",
+                "type": "number"
+              },
+              "windowState": {
+                "description": "The window state. Default to normal.",
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "minimized",
+                  "maximized",
+                  "fullscreen"
+                ]
+              }
+            }
+          }
+        },
+        "required": [
+          "windowId",
+          "bounds"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "DOM.describeNode",
+      "description": "Describes node given its id, does not require domain to be enabled. Does not start tracking any\nobjects, can be used for automation.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "description": "Identifier of the node.",
+            "type": "number"
+          },
+          "backendNodeId": {
+            "description": "Identifier of the backend node.",
+            "type": "number"
+          },
+          "objectId": {
+            "description": "JavaScript object id of the node wrapper.",
+            "type": "string"
+          },
+          "depth": {
+            "description": "The maximum depth at which children should be retrieved, defaults to 1. Use -1 for the\nentire subtree or provide an integer larger than 0.",
+            "type": "number"
+          },
+          "pierce": {
+            "description": "Whether or not iframes and shadow roots should be traversed when returning the subtree\n(default is false).",
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "DOM.getBoxModel",
+      "description": "Returns boxes for the given node.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "description": "Identifier of the node.",
+            "type": "number"
+          },
+          "backendNodeId": {
+            "description": "Identifier of the backend node.",
+            "type": "number"
+          },
+          "objectId": {
+            "description": "JavaScript object id of the node wrapper.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "DOM.getContentQuads",
+      "description": "Returns quads that describe node position on the page. This method\nmight return multiple quads for inline nodes.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "description": "Identifier of the node.",
+            "type": "number"
+          },
+          "backendNodeId": {
+            "description": "Identifier of the backend node.",
+            "type": "number"
+          },
+          "objectId": {
+            "description": "JavaScript object id of the node wrapper.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "DOM.getFrameOwner",
+      "description": "Returns iframe node that owns iframe with the given domain.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "frameId": {
+            "description": "Unique frame identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "frameId"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "DOM.resolveNode",
+      "description": "Resolves the JavaScript node object for a given NodeId or BackendNodeId.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "description": "Id of the node to resolve.",
+            "type": "number"
+          },
+          "backendNodeId": {
+            "description": "Backend identifier of the node to resolve.",
+            "type": "number"
+          },
+          "objectGroup": {
+            "description": "Symbolic group name that can be used to release multiple objects.",
+            "type": "string"
+          },
+          "executionContextId": {
+            "description": "Execution context in which to resolve the node.",
+            "type": "number"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "DOM.scrollIntoViewIfNeeded",
+      "description": "Scrolls the specified rect of the given node into view if not already visible.\nNote: exactly one between nodeId, backendNodeId and objectId should be passed\nto identify the node.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "description": "Identifier of the node.",
+            "type": "number"
+          },
+          "backendNodeId": {
+            "description": "Identifier of the backend node.",
+            "type": "number"
+          },
+          "objectId": {
+            "description": "JavaScript object id of the node wrapper.",
+            "type": "string"
+          },
+          "rect": {
+            "description": "The rect to be scrolled into view, relative to the node's border box, in CSS pixels.\nWhen omitted, center of the node will be used, similar to Element.scrollIntoView.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "X coordinate",
+                "type": "number"
+              },
+              "y": {
+                "description": "Y coordinate",
+                "type": "number"
+              },
+              "width": {
+                "description": "Rectangle width",
+                "type": "number"
+              },
+              "height": {
+                "description": "Rectangle height",
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "DOM.setFileInputFiles",
+      "description": "Sets files for the given file input element.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "description": "Array of file paths to set.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nodeId": {
+            "description": "Identifier of the node.",
+            "type": "number"
+          },
+          "backendNodeId": {
+            "description": "Identifier of the backend node.",
+            "type": "number"
+          },
+          "objectId": {
+            "description": "JavaScript object id of the node wrapper.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "files"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Emulation.clearDeviceMetricsOverride",
+      "description": "Clears the overridden device metrics.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Emulation.setDeviceMetricsOverride",
+      "description": "Overrides the values of device screen dimensions (window.screen.width, window.screen.height,\nwindow.innerWidth, window.innerHeight, and \"device-width\"/\"device-height\"-related CSS media\nquery results).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "width": {
+            "description": "Overriding width value in pixels (minimum 0, maximum 10000000). 0 disables the override.",
+            "type": "number"
+          },
+          "height": {
+            "description": "Overriding height value in pixels (minimum 0, maximum 10000000). 0 disables the override.",
+            "type": "number"
+          },
+          "deviceScaleFactor": {
+            "description": "Overriding device scale factor value. 0 disables the override.",
+            "type": "number"
+          },
+          "mobile": {
+            "description": "Whether to emulate mobile device. This includes viewport meta tag, overlay scrollbars, text\nautosizing and more.",
+            "type": "boolean"
+          },
+          "scale": {
+            "description": "Scale to apply to resulting view image.",
+            "type": "number"
+          },
+          "screenWidth": {
+            "description": "Overriding screen width value in pixels (minimum 0, maximum 10000000).",
+            "type": "number"
+          },
+          "screenHeight": {
+            "description": "Overriding screen height value in pixels (minimum 0, maximum 10000000).",
+            "type": "number"
+          },
+          "positionX": {
+            "description": "Overriding view X position on screen in pixels (minimum 0, maximum 10000000).",
+            "type": "number"
+          },
+          "positionY": {
+            "description": "Overriding view Y position on screen in pixels (minimum 0, maximum 10000000).",
+            "type": "number"
+          },
+          "dontSetVisibleSize": {
+            "description": "Do not set visible view size, rely upon explicit setVisibleSize call.",
+            "type": "boolean"
+          },
+          "screenOrientation": {
+            "description": "Screen orientation override.",
+            "type": "object",
+            "properties": {
+              "type": {
+                "description": "Orientation type.",
+                "type": "string",
+                "enum": [
+                  "portraitPrimary",
+                  "portraitSecondary",
+                  "landscapePrimary",
+                  "landscapeSecondary"
+                ]
+              },
+              "angle": {
+                "description": "Orientation angle.",
+                "type": "number"
+              }
+            }
+          },
+          "viewport": {
+            "description": "If set, the visible area of the page will be overridden to this viewport. This viewport\nchange is not observed by the page, e.g. viewport-relative elements do not change positions.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "X offset in device independent pixels (dip).",
+                "type": "number"
+              },
+              "y": {
+                "description": "Y offset in device independent pixels (dip).",
+                "type": "number"
+              },
+              "width": {
+                "description": "Rectangle width in device independent pixels (dip).",
+                "type": "number"
+              },
+              "height": {
+                "description": "Rectangle height in device independent pixels (dip).",
+                "type": "number"
+              },
+              "scale": {
+                "description": "Page scale factor.",
+                "type": "number"
+              }
+            }
+          },
+          "displayFeature": {
+            "description": "If set, the display feature of a multi-segment screen. If not set, multi-segment support\nis turned-off.\nDeprecated, use Emulation.setDisplayFeaturesOverride.",
+            "type": "object",
+            "properties": {
+              "orientation": {
+                "description": "Orientation of a display feature in relation to screen",
+                "type": "string",
+                "enum": [
+                  "vertical",
+                  "horizontal"
+                ]
+              },
+              "offset": {
+                "description": "The offset from the screen origin in either the x (for vertical\norientation) or y (for horizontal orientation) direction.",
+                "type": "number"
+              },
+              "maskLength": {
+                "description": "A display feature may mask content such that it is not physically\ndisplayed - this length along with the offset describes this area.\nA display feature that only splits content will have a 0 mask_length.",
+                "type": "number"
+              }
+            }
+          },
+          "devicePosture": {
+            "description": "If set, the posture of a foldable device. If not set the posture is set\nto continuous.\nDeprecated, use Emulation.setDevicePostureOverride.",
+            "type": "object",
+            "properties": {
+              "type": {
+                "description": "Current posture of the device",
+                "type": "string",
+                "enum": [
+                  "continuous",
+                  "folded"
+                ]
+              }
+            }
+          },
+          "scrollbarType": {
+            "description": "Scrollbar type. Default: `default`.",
+            "type": "string",
+            "enum": [
+              "overlay",
+              "default"
+            ]
+          },
+          "screenOrientationLockEmulation": {
+            "description": "If set to true, enables screen orientation lock emulation, which\nintercepts screen.orientation.lock() calls from the page and reports\norientation changes via screenOrientationLockChanged events. This is\nuseful for emulating mobile device orientation lock behavior in\nresponsive design mode.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "width",
+          "height",
+          "deviceScaleFactor",
+          "mobile"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Emulation.setEmulatedMedia",
+      "description": "Emulates the given media type or media feature for CSS media queries.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "media": {
+            "description": "Media type to emulate. Empty string disables the override.",
+            "type": "string"
+          },
+          "features": {
+            "description": "Media features to emulate.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Emulation.setFocusEmulationEnabled",
+      "description": "Enables or disables simulating a focused and active page.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "description": "Whether to enable to disable focus emulation.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Emulation.setGeolocationOverride",
+      "description": "Overrides the Geolocation Position or Error. Omitting latitude, longitude or\naccuracy emulates position unavailable.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "description": "Mock latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "description": "Mock longitude",
+            "type": "number"
+          },
+          "accuracy": {
+            "description": "Mock accuracy",
+            "type": "number"
+          },
+          "altitude": {
+            "description": "Mock altitude",
+            "type": "number"
+          },
+          "altitudeAccuracy": {
+            "description": "Mock altitudeAccuracy",
+            "type": "number"
+          },
+          "heading": {
+            "description": "Mock heading",
+            "type": "number"
+          },
+          "speed": {
+            "description": "Mock speed",
+            "type": "number"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Emulation.setLocaleOverride",
+      "description": "Overrides default host system locale with the specified one.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "description": "ICU style C locale (e.g. \"en_US\"). If not specified or empty, disables the override and\nrestores default host system locale.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Emulation.setScriptExecutionDisabled",
+      "description": "Switches script execution in the page.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "description": "Whether script execution should be disabled in the page.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Emulation.setTouchEmulationEnabled",
+      "description": "Enables touch on platforms which do not support them.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "description": "Whether the touch event emulation should be enabled.",
+            "type": "boolean"
+          },
+          "maxTouchPoints": {
+            "description": "Maximum touch points supported. Defaults to one.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Emulation.setUserAgentOverride",
+      "description": "Allows overriding user agent with the given string.\n`userAgentMetadata` must be set for Client Hint headers to be sent.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "userAgent": {
+            "description": "User agent to use.",
+            "type": "string"
+          },
+          "acceptLanguage": {
+            "description": "Browser language to emulate.",
+            "type": "string"
+          },
+          "platform": {
+            "description": "The platform navigator.platform should return.",
+            "type": "string"
+          },
+          "userAgentMetadata": {
+            "description": "To be sent in Sec-CH-UA-* headers and returned in navigator.userAgentData",
+            "type": "object",
+            "properties": {
+              "brands": {
+                "description": "Brands appearing in Sec-CH-UA.",
+                "type": "array",
+                "items": {
+                  "description": "Used to specify User Agent Client Hints to emulate. See https://wicg.github.io/ua-client-hints",
+                  "type": "object",
+                  "properties": {
+                    "brand": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "fullVersionList": {
+                "description": "Brands appearing in Sec-CH-UA-Full-Version-List.",
+                "type": "array",
+                "items": {
+                  "description": "Used to specify User Agent Client Hints to emulate. See https://wicg.github.io/ua-client-hints",
+                  "type": "object",
+                  "properties": {
+                    "brand": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "fullVersion": {
+                "type": "string"
+              },
+              "platform": {
+                "type": "string"
+              },
+              "platformVersion": {
+                "type": "string"
+              },
+              "architecture": {
+                "type": "string"
+              },
+              "model": {
+                "type": "string"
+              },
+              "mobile": {
+                "type": "boolean"
+              },
+              "bitness": {
+                "type": "string"
+              },
+              "wow64": {
+                "type": "boolean"
+              },
+              "formFactors": {
+                "description": "Used to specify User Agent form-factor values.\nSee https://wicg.github.io/ua-client-hints/#sec-ch-ua-form-factors",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "userAgent"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Fetch.continueRequest",
+      "description": "Continues the request, optionally modifying some of its parameters.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "description": "An id the client received in requestPaused event.",
+            "type": "string"
+          },
+          "url": {
+            "description": "If set, the request url will be modified in a way that's not observable by page.",
+            "type": "string"
+          },
+          "method": {
+            "description": "If set, the request method is overridden.",
+            "type": "string"
+          },
+          "postData": {
+            "description": "If set, overrides the post data in the request. (Encoded as a base64 string when passed over JSON)",
+            "type": "string"
+          },
+          "headers": {
+            "description": "If set, overrides the request headers. Note that the overrides do not\nextend to subsequent redirect hops, if a redirect happens. Another override\nmay be applied to a different request produced by a redirect.",
+            "type": "array",
+            "items": {
+              "description": "Response HTTP header entry",
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "interceptResponse": {
+            "description": "If set, overrides response interception behavior for this request.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "requestId"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Fetch.disable",
+      "description": "Disables the fetch domain.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Fetch.enable",
+      "description": "Enables issuing of requestPaused events. A request will be paused until client\ncalls one of failRequest, fulfillRequest or continueRequest/continueWithAuth.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "patterns": {
+            "description": "If specified, only requests matching any of these patterns will produce\nfetchRequested event and will be paused until clients response. If not set,\nall requests will be affected.",
+            "type": "array",
+            "items": {
+              "description": "Request pattern for interception.",
+              "type": "object",
+              "properties": {
+                "urlPattern": {
+                  "description": "Wildcards (`'*'` -> zero or more, `'?'` -> exactly one) are allowed. Escape character is\nbackslash. Omitting is equivalent to `\"*\"`.",
+                  "type": "string"
+                },
+                "resourceType": {
+                  "description": "If set, only requests for matching resource types will be intercepted.",
+                  "type": "string",
+                  "enum": [
+                    "Document",
+                    "Stylesheet",
+                    "Image",
+                    "Media",
+                    "Font",
+                    "Script",
+                    "TextTrack",
+                    "XHR",
+                    "Fetch",
+                    "Prefetch",
+                    "EventSource",
+                    "WebSocket",
+                    "Manifest",
+                    "SignedExchange",
+                    "Ping",
+                    "CSPViolationReport",
+                    "Preflight",
+                    "FedCM",
+                    "Other"
+                  ]
+                },
+                "interceptionStage": {
+                  "description": "Stage at which to begin intercepting requests. Default is Request.",
+                  "type": "string",
+                  "enum": [
+                    "Request",
+                    "HeadersReceived"
+                  ]
+                }
+              }
+            }
+          },
+          "handleAuthRequests": {
+            "description": "If true, authRequired events will be issued and requests will be paused\nexpecting a call to continueWithAuth.",
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Fetch.failRequest",
+      "description": "Causes the request to fail with specified reason.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "description": "An id the client received in requestPaused event.",
+            "type": "string"
+          },
+          "errorReason": {
+            "description": "Causes the request to fail with the given reason.",
+            "type": "string",
+            "enum": [
+              "Failed",
+              "Aborted",
+              "TimedOut",
+              "AccessDenied",
+              "ConnectionClosed",
+              "ConnectionReset",
+              "ConnectionRefused",
+              "ConnectionAborted",
+              "ConnectionFailed",
+              "NameNotResolved",
+              "InternetDisconnected",
+              "AddressUnreachable",
+              "BlockedByClient",
+              "BlockedByResponse"
+            ]
+          }
+        },
+        "required": [
+          "requestId",
+          "errorReason"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "IO.close",
+      "description": "Close the stream, discard any temporary backing storage.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "handle": {
+            "description": "Handle of the stream to close.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "handle"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "IO.read",
+      "description": "Read a chunk of the stream",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "handle": {
+            "description": "Handle of the stream to read.",
+            "type": "string"
+          },
+          "offset": {
+            "description": "Seek to the specified offset before reading (if not specified, proceed with offset\nfollowing the last read). Some types of streams may only support sequential reads.",
+            "type": "number"
+          },
+          "size": {
+            "description": "Maximum number of bytes to read (left upon the agent discretion if not specified).",
+            "type": "number"
+          }
+        },
+        "required": [
+          "handle"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Input.dispatchDragEvent",
+      "description": "Dispatches a drag event into the page.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "description": "Type of the drag event.",
+            "type": "string",
+            "enum": [
+              "dragEnter",
+              "dragOver",
+              "drop",
+              "dragCancel"
+            ]
+          },
+          "x": {
+            "description": "X coordinate of the event relative to the main frame's viewport in CSS pixels.",
+            "type": "number"
+          },
+          "y": {
+            "description": "Y coordinate of the event relative to the main frame's viewport in CSS pixels. 0 refers to\nthe top of the viewport and Y increases as it proceeds towards the bottom of the viewport.",
+            "type": "number"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "mimeType": {
+                      "description": "Mime type of the dragged data.",
+                      "type": "string"
+                    },
+                    "data": {
+                      "description": "Depending of the value of `mimeType`, it contains the dragged link,\ntext, HTML markup or any other data.",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Title associated with a link. Only valid when `mimeType` == \"text/uri-list\".",
+                      "type": "string"
+                    },
+                    "baseURL": {
+                      "description": "Stores the base URL for the contained markup. Only valid when `mimeType`\n== \"text/html\".",
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "files": {
+                "description": "List of filenames that should be included when dropping",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "dragOperationsMask": {
+                "description": "Bit field representing allowed drag operations. Copy = 1, Link = 2, Move = 16",
+                "type": "number"
+              }
+            }
+          },
+          "modifiers": {
+            "description": "Bit field representing pressed modifier keys. Alt=1, Ctrl=2, Meta/Command=4, Shift=8\n(default: 0).",
+            "type": "number"
+          }
+        },
+        "required": [
+          "type",
+          "x",
+          "y",
+          "data"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Input.dispatchKeyEvent",
+      "description": "Dispatches a key event to the page.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "description": "Type of the key event.",
+            "type": "string",
+            "enum": [
+              "keyDown",
+              "keyUp",
+              "rawKeyDown",
+              "char"
+            ]
+          },
+          "modifiers": {
+            "description": "Bit field representing pressed modifier keys. Alt=1, Ctrl=2, Meta/Command=4, Shift=8\n(default: 0).",
+            "type": "number"
+          },
+          "timestamp": {
+            "description": "Time at which the event occurred.",
+            "type": "number"
+          },
+          "text": {
+            "description": "Text as generated by processing a virtual key code with a keyboard layout. Not needed for\nfor `keyUp` and `rawKeyDown` events (default: \"\")",
+            "type": "string"
+          },
+          "unmodifiedText": {
+            "description": "Text that would have been generated by the keyboard if no modifiers were pressed (except for\nshift). Useful for shortcut (accelerator) key handling (default: \"\").",
+            "type": "string"
+          },
+          "keyIdentifier": {
+            "description": "Unique key identifier (e.g., 'U+0041') (default: \"\").",
+            "type": "string"
+          },
+          "code": {
+            "description": "Unique DOM defined string value for each physical key (e.g., 'KeyA') (default: \"\").",
+            "type": "string"
+          },
+          "key": {
+            "description": "Unique DOM defined string value describing the meaning of the key in the context of active\nmodifiers, keyboard layout, etc (e.g., 'AltGr') (default: \"\").",
+            "type": "string"
+          },
+          "windowsVirtualKeyCode": {
+            "description": "Windows virtual key code (default: 0).",
+            "type": "number"
+          },
+          "nativeVirtualKeyCode": {
+            "description": "Native virtual key code (default: 0).",
+            "type": "number"
+          },
+          "autoRepeat": {
+            "description": "Whether the event was generated from auto repeat (default: false).",
+            "type": "boolean"
+          },
+          "isKeypad": {
+            "description": "Whether the event was generated from the keypad (default: false).",
+            "type": "boolean"
+          },
+          "isSystemKey": {
+            "description": "Whether the event was a system key event (default: false).",
+            "type": "boolean"
+          },
+          "location": {
+            "description": "Whether the event was from the left or right side of the keyboard. 1=Left, 2=Right (default:\n0).",
+            "type": "number"
+          },
+          "commands": {
+            "description": "Editing commands to send with the key event (e.g., 'selectAll') (default: []).\nThese are related to but not equal the command names used in `document.execCommand` and NSStandardKeyBindingResponding.\nSee https://source.chromium.org/chromium/chromium/src/+/main:third_party/blink/renderer/core/editing/commands/editor_command_names.h for valid command names.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "type"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Input.dispatchMouseEvent",
+      "description": "Dispatches a mouse event to the page.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "description": "Type of the mouse event.",
+            "type": "string",
+            "enum": [
+              "mousePressed",
+              "mouseReleased",
+              "mouseMoved",
+              "mouseWheel"
+            ]
+          },
+          "x": {
+            "description": "X coordinate of the event relative to the main frame's viewport in CSS pixels.",
+            "type": "number"
+          },
+          "y": {
+            "description": "Y coordinate of the event relative to the main frame's viewport in CSS pixels. 0 refers to\nthe top of the viewport and Y increases as it proceeds towards the bottom of the viewport.",
+            "type": "number"
+          },
+          "modifiers": {
+            "description": "Bit field representing pressed modifier keys. Alt=1, Ctrl=2, Meta/Command=4, Shift=8\n(default: 0).",
+            "type": "number"
+          },
+          "timestamp": {
+            "description": "Time at which the event occurred.",
+            "type": "number"
+          },
+          "button": {
+            "description": "Mouse button (default: \"none\").",
+            "type": "string",
+            "enum": [
+              "none",
+              "left",
+              "middle",
+              "right",
+              "back",
+              "forward"
+            ]
+          },
+          "buttons": {
+            "description": "A number indicating which buttons are pressed on the mouse when a mouse event is triggered.\nLeft=1, Right=2, Middle=4, Back=8, Forward=16, None=0.",
+            "type": "number"
+          },
+          "clickCount": {
+            "description": "Number of times the mouse button was clicked (default: 0).",
+            "type": "number"
+          },
+          "force": {
+            "description": "The normalized pressure, which has a range of [0,1] (default: 0).",
+            "type": "number"
+          },
+          "tangentialPressure": {
+            "description": "The normalized tangential pressure, which has a range of [-1,1] (default: 0).",
+            "type": "number"
+          },
+          "tiltX": {
+            "description": "The plane angle between the Y-Z plane and the plane containing both the stylus axis and the Y axis, in degrees of the range [-90,90], a positive tiltX is to the right (default: 0).",
+            "type": "number"
+          },
+          "tiltY": {
+            "description": "The plane angle between the X-Z plane and the plane containing both the stylus axis and the X axis, in degrees of the range [-90,90], a positive tiltY is towards the user (default: 0).",
+            "type": "number"
+          },
+          "twist": {
+            "description": "The clockwise rotation of a pen stylus around its own major axis, in degrees in the range [0,359] (default: 0).",
+            "type": "number"
+          },
+          "deltaX": {
+            "description": "X delta in CSS pixels for mouse wheel event (default: 0).",
+            "type": "number"
+          },
+          "deltaY": {
+            "description": "Y delta in CSS pixels for mouse wheel event (default: 0).",
+            "type": "number"
+          },
+          "pointerType": {
+            "description": "Pointer type (default: \"mouse\").",
+            "type": "string",
+            "enum": [
+              "mouse",
+              "pen"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "x",
+          "y"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Input.dispatchTouchEvent",
+      "description": "Dispatches a touch event to the page.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "description": "Type of the touch event. TouchEnd and TouchCancel must not contain any touch points, while\nTouchStart and TouchMove must contains at least one.",
+            "type": "string",
+            "enum": [
+              "touchStart",
+              "touchEnd",
+              "touchMove",
+              "touchCancel"
+            ]
+          },
+          "touchPoints": {
+            "description": "Active touch points on the touch device. One event per any changed point (compared to\nprevious touch event in a sequence) is generated, emulating pressing/moving/releasing points\none by one.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "description": "X coordinate of the event relative to the main frame's viewport in CSS pixels.",
+                  "type": "number"
+                },
+                "y": {
+                  "description": "Y coordinate of the event relative to the main frame's viewport in CSS pixels. 0 refers to\nthe top of the viewport and Y increases as it proceeds towards the bottom of the viewport.",
+                  "type": "number"
+                },
+                "radiusX": {
+                  "description": "X radius of the touch area (default: 1.0).",
+                  "type": "number"
+                },
+                "radiusY": {
+                  "description": "Y radius of the touch area (default: 1.0).",
+                  "type": "number"
+                },
+                "rotationAngle": {
+                  "description": "Rotation angle (default: 0.0).",
+                  "type": "number"
+                },
+                "force": {
+                  "description": "Force (default: 1.0).",
+                  "type": "number"
+                },
+                "tangentialPressure": {
+                  "description": "The normalized tangential pressure, which has a range of [-1,1] (default: 0).",
+                  "type": "number"
+                },
+                "tiltX": {
+                  "description": "The plane angle between the Y-Z plane and the plane containing both the stylus axis and the Y axis, in degrees of the range [-90,90], a positive tiltX is to the right (default: 0)",
+                  "type": "number"
+                },
+                "tiltY": {
+                  "description": "The plane angle between the X-Z plane and the plane containing both the stylus axis and the X axis, in degrees of the range [-90,90], a positive tiltY is towards the user (default: 0).",
+                  "type": "number"
+                },
+                "twist": {
+                  "description": "The clockwise rotation of a pen stylus around its own major axis, in degrees in the range [0,359] (default: 0).",
+                  "type": "number"
+                },
+                "id": {
+                  "description": "Identifier used to track touch sources between events, must be unique within an event.",
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "modifiers": {
+            "description": "Bit field representing pressed modifier keys. Alt=1, Ctrl=2, Meta/Command=4, Shift=8\n(default: 0).",
+            "type": "number"
+          },
+          "timestamp": {
+            "description": "Time at which the event occurred.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "type",
+          "touchPoints"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Input.insertText",
+      "description": "This method emulates inserting text that doesn't come from a key press,\nfor example an emoji keyboard or an IME.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "description": "The text to insert.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Input.setInterceptDrags",
+      "description": "Prevents default drag and drop behavior and instead emits `Input.dragIntercepted` events.\nDrag and drop behavior can be directly controlled via `Input.dispatchDragEvent`.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Log.enable",
+      "description": "Enables log domain, sends the entries collected so far to the client by means of the\n`entryAdded` notification.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Network.deleteCookies",
+      "description": "Deletes browser cookies with matching name and url or domain/path/partitionKey pair.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "Name of the cookies to remove.",
+            "type": "string"
+          },
+          "url": {
+            "description": "If specified, deletes all the cookies with the given name where domain and path match\nprovided URL.",
+            "type": "string"
+          },
+          "domain": {
+            "description": "If specified, deletes only cookies with the exact domain.",
+            "type": "string"
+          },
+          "path": {
+            "description": "If specified, deletes only cookies with the exact path.",
+            "type": "string"
+          },
+          "partitionKey": {
+            "description": "If specified, deletes only cookies with the the given name and partitionKey where\nall partition key attributes match the cookie partition key attribute.",
+            "type": "object",
+            "properties": {
+              "topLevelSite": {
+                "description": "The site of the top-level URL the browser was visiting at the start\nof the request to the endpoint that set the cookie.",
+                "type": "string"
+              },
+              "hasCrossSiteAncestor": {
+                "description": "Indicates if the cookie has any ancestors that are cross-site to the topLevelSite.",
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Network.emulateNetworkConditions",
+      "description": "Activates emulation of network conditions. This command is deprecated in favor of the emulateNetworkConditionsByRule\nand overrideNetworkState commands, which can be used together to the same effect.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "offline": {
+            "description": "True to emulate internet disconnection.",
+            "type": "boolean"
+          },
+          "latency": {
+            "description": "Minimum latency from request sent to response headers received (ms).",
+            "type": "number"
+          },
+          "downloadThroughput": {
+            "description": "Maximal aggregated download throughput (bytes/sec). -1 disables download throttling.",
+            "type": "number"
+          },
+          "uploadThroughput": {
+            "description": "Maximal aggregated upload throughput (bytes/sec).  -1 disables upload throttling.",
+            "type": "number"
+          },
+          "connectionType": {
+            "description": "Connection type if known.",
+            "type": "string",
+            "enum": [
+              "none",
+              "cellular2g",
+              "cellular3g",
+              "cellular4g",
+              "bluetooth",
+              "ethernet",
+              "wifi",
+              "wimax",
+              "other"
+            ]
+          },
+          "packetLoss": {
+            "description": "WebRTC packet loss (percent, 0-100). 0 disables packet loss emulation, 100 drops all the packets.",
+            "type": "number"
+          },
+          "packetQueueLength": {
+            "description": "WebRTC packet queue length (packet). 0 removes any queue length limitations.",
+            "type": "number"
+          },
+          "packetReordering": {
+            "description": "WebRTC packetReordering feature.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "offline",
+          "latency",
+          "downloadThroughput",
+          "uploadThroughput"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Network.enable",
+      "description": "Enables network tracking, network events will now be delivered to the client.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "maxTotalBufferSize": {
+            "description": "Buffer size in bytes to use when preserving network payloads (XHRs, etc).\nThis is the maximum number of bytes that will be collected by this\nDevTools session.",
+            "type": "number"
+          },
+          "maxResourceBufferSize": {
+            "description": "Per-resource buffer size in bytes to use when preserving network payloads (XHRs, etc).",
+            "type": "number"
+          },
+          "maxPostDataSize": {
+            "description": "Longest post body size (in bytes) that would be included in requestWillBeSent notification",
+            "type": "number"
+          },
+          "reportDirectSocketTraffic": {
+            "description": "Whether DirectSocket chunk send/receive events should be reported.",
+            "type": "boolean"
+          },
+          "enableDurableMessages": {
+            "description": "Enable storing response bodies outside of renderer, so that these survive\na cross-process navigation. Requires maxTotalBufferSize to be set.\nCurrently defaults to false. This field is being deprecated in favor of the dedicated\nconfigureDurableMessages command, due to the possibility of deadlocks when awaiting\nNetwork.enable before issuing Runtime.runIfWaitingForDebugger.",
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Network.getCookies",
+      "description": "Returns all browser cookies for the current URL. Depending on the backend support, will return\ndetailed cookie information in the `cookies` field.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "urls": {
+            "description": "The list of URLs for which applicable cookies will be fetched.\nIf not specified, it's assumed to be set to the list containing\nthe URLs of the page and all of its subframes.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Network.getResponseBody",
+      "description": "Returns content served for the given request.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "description": "Identifier of the network request to get content for.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Network.setCacheDisabled",
+      "description": "Toggles ignoring cache for each request. If `true`, cache will not be used.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "cacheDisabled": {
+            "description": "Cache disabled state.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "cacheDisabled"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Network.setCookies",
+      "description": "Sets given cookies.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "cookies": {
+            "description": "Cookies to be set.",
+            "type": "array",
+            "items": {
+              "description": "Cookie parameter object",
+              "type": "object",
+              "properties": {
+                "name": {
+                  "description": "Cookie name.",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "Cookie value.",
+                  "type": "string"
+                },
+                "url": {
+                  "description": "The request-URI to associate with the setting of the cookie. This value can affect the\ndefault domain, path, source port, and source scheme values of the created cookie.",
+                  "type": "string"
+                },
+                "domain": {
+                  "description": "Cookie domain.",
+                  "type": "string"
+                },
+                "path": {
+                  "description": "Cookie path.",
+                  "type": "string"
+                },
+                "secure": {
+                  "description": "True if cookie is secure.",
+                  "type": "boolean"
+                },
+                "httpOnly": {
+                  "description": "True if cookie is http-only.",
+                  "type": "boolean"
+                },
+                "sameSite": {
+                  "description": "Cookie SameSite type.",
+                  "type": "string",
+                  "enum": [
+                    "Strict",
+                    "Lax",
+                    "None"
+                  ]
+                },
+                "expires": {
+                  "description": "Cookie expiration date, session cookie if not set",
+                  "type": "number"
+                },
+                "priority": {
+                  "description": "Cookie Priority.",
+                  "type": "string",
+                  "enum": [
+                    "Low",
+                    "Medium",
+                    "High"
+                  ]
+                },
+                "sourceScheme": {
+                  "description": "Cookie source scheme type.",
+                  "type": "string",
+                  "enum": [
+                    "Unset",
+                    "NonSecure",
+                    "Secure"
+                  ]
+                },
+                "sourcePort": {
+                  "description": "Cookie source port. Valid values are {-1, [1, 65535]}, -1 indicates an unspecified port.\nAn unspecified port value allows protocol clients to emulate legacy cookie scope for the port.\nThis is a temporary ability and it will be removed in the future.",
+                  "type": "number"
+                },
+                "partitionKey": {
+                  "description": "Cookie partition key. If not set, the cookie will be set as not partitioned.",
+                  "type": "object",
+                  "properties": {
+                    "topLevelSite": {
+                      "description": "The site of the top-level URL the browser was visiting at the start\nof the request to the endpoint that set the cookie.",
+                      "type": "string"
+                    },
+                    "hasCrossSiteAncestor": {
+                      "description": "Indicates if the cookie has any ancestors that are cross-site to the topLevelSite.",
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "cookies"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Network.setExtraHTTPHeaders",
+      "description": "Specifies whether to always send extra HTTP headers with the requests from this page.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "headers": {
+            "description": "Map with extra HTTP headers.",
+            "type": "object"
+          }
+        },
+        "required": [
+          "headers"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Network.setUserAgentOverride",
+      "description": "Allows overriding user agent with the given string.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "userAgent": {
+            "description": "User agent to use.",
+            "type": "string"
+          },
+          "acceptLanguage": {
+            "description": "Browser language to emulate.",
+            "type": "string"
+          },
+          "platform": {
+            "description": "The platform navigator.platform should return.",
+            "type": "string"
+          },
+          "userAgentMetadata": {
+            "description": "To be sent in Sec-CH-UA-* headers and returned in navigator.userAgentData",
+            "type": "object",
+            "properties": {
+              "brands": {
+                "description": "Brands appearing in Sec-CH-UA.",
+                "type": "array",
+                "items": {
+                  "description": "Used to specify User Agent Client Hints to emulate. See https://wicg.github.io/ua-client-hints",
+                  "type": "object",
+                  "properties": {
+                    "brand": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "fullVersionList": {
+                "description": "Brands appearing in Sec-CH-UA-Full-Version-List.",
+                "type": "array",
+                "items": {
+                  "description": "Used to specify User Agent Client Hints to emulate. See https://wicg.github.io/ua-client-hints",
+                  "type": "object",
+                  "properties": {
+                    "brand": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "fullVersion": {
+                "type": "string"
+              },
+              "platform": {
+                "type": "string"
+              },
+              "platformVersion": {
+                "type": "string"
+              },
+              "architecture": {
+                "type": "string"
+              },
+              "model": {
+                "type": "string"
+              },
+              "mobile": {
+                "type": "boolean"
+              },
+              "bitness": {
+                "type": "string"
+              },
+              "wow64": {
+                "type": "boolean"
+              },
+              "formFactors": {
+                "description": "Used to specify User Agent form-factor values.\nSee https://wicg.github.io/ua-client-hints/#sec-ch-ua-form-factors",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "userAgent"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Page.addScriptToEvaluateOnNewDocument",
+      "description": "Evaluates given script in every frame upon creation (before loading frame's scripts).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "worldName": {
+            "description": "If specified, creates an isolated world with the given name and evaluates given script in it.\nThis world name will be used as the ExecutionContextDescription::name when the corresponding\nevent is emitted.",
+            "type": "string"
+          },
+          "includeCommandLineAPI": {
+            "description": "Specifies whether command line API should be available to the script, defaults\nto false.",
+            "type": "boolean"
+          },
+          "runImmediately": {
+            "description": "If true, runs the script immediately on existing execution contexts or worlds.\nDefault: false.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "source"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Page.bringToFront",
+      "description": "Brings page to front (activates tab).",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Page.close",
+      "description": "Tries to close page, running its beforeunload hooks, if any.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Page.createIsolatedWorld",
+      "description": "Creates an isolated world for the given frame.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "frameId": {
+            "description": "Id of the frame in which the isolated world should be created.",
+            "type": "string"
+          },
+          "worldName": {
+            "description": "An optional name which is reported in the Execution Context.",
+            "type": "string"
+          },
+          "grantUniveralAccess": {
+            "description": "Whether or not universal access should be granted to the isolated world. This is a powerful\noption, use with caution.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "frameId"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Page.enable",
+      "description": "Enables page domain notifications.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "enableFileChooserOpenedEvent": {
+            "description": "If true, the `Page.fileChooserOpened` event will be emitted regardless of the state set by\n`Page.setInterceptFileChooserDialog` command (default: false).",
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Page.getFrameTree",
+      "description": "Returns present frame tree structure.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Page.getNavigationHistory",
+      "description": "Returns navigation history for the current page.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Page.handleJavaScriptDialog",
+      "description": "Accepts or dismisses a JavaScript initiated dialog (alert, confirm, prompt, or onbeforeunload).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "accept": {
+            "description": "Whether to accept or dismiss the dialog.",
+            "type": "boolean"
+          },
+          "promptText": {
+            "description": "The text to enter into the dialog prompt before accepting. Used only if this is a prompt\ndialog.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accept"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Page.navigate",
+      "description": "Navigates current page to the given URL.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "description": "URL to navigate the page to.",
+            "type": "string"
+          },
+          "referrer": {
+            "description": "Referrer URL.",
+            "type": "string"
+          },
+          "transitionType": {
+            "description": "Intended transition type.",
+            "type": "string",
+            "enum": [
+              "link",
+              "typed",
+              "address_bar",
+              "auto_bookmark",
+              "auto_subframe",
+              "manual_subframe",
+              "generated",
+              "auto_toplevel",
+              "form_submit",
+              "reload",
+              "keyword",
+              "keyword_generated",
+              "other"
+            ]
+          },
+          "frameId": {
+            "description": "Frame id to navigate, if not specified navigates the top frame.",
+            "type": "string"
+          },
+          "referrerPolicy": {
+            "description": "Referrer-policy used for the navigation.",
+            "type": "string",
+            "enum": [
+              "noReferrer",
+              "noReferrerWhenDowngrade",
+              "origin",
+              "originWhenCrossOrigin",
+              "sameOrigin",
+              "strictOrigin",
+              "strictOriginWhenCrossOrigin",
+              "unsafeUrl"
+            ]
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Page.navigateToHistoryEntry",
+      "description": "Navigates current page to the given history entry.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "entryId": {
+            "description": "Unique id of the entry to navigate to.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "entryId"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Page.printToPDF",
+      "description": "Print page as PDF.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "landscape": {
+            "description": "Paper orientation. Defaults to false.",
+            "type": "boolean"
+          },
+          "displayHeaderFooter": {
+            "description": "Display header and footer. Defaults to false.",
+            "type": "boolean"
+          },
+          "printBackground": {
+            "description": "Print background graphics. Defaults to false.",
+            "type": "boolean"
+          },
+          "scale": {
+            "description": "Scale of the webpage rendering. Defaults to 1.",
+            "type": "number"
+          },
+          "paperWidth": {
+            "description": "Paper width in inches. Defaults to 8.5 inches.",
+            "type": "number"
+          },
+          "paperHeight": {
+            "description": "Paper height in inches. Defaults to 11 inches.",
+            "type": "number"
+          },
+          "marginTop": {
+            "description": "Top margin in inches. Defaults to 1cm (~0.4 inches).",
+            "type": "number"
+          },
+          "marginBottom": {
+            "description": "Bottom margin in inches. Defaults to 1cm (~0.4 inches).",
+            "type": "number"
+          },
+          "marginLeft": {
+            "description": "Left margin in inches. Defaults to 1cm (~0.4 inches).",
+            "type": "number"
+          },
+          "marginRight": {
+            "description": "Right margin in inches. Defaults to 1cm (~0.4 inches).",
+            "type": "number"
+          },
+          "pageRanges": {
+            "description": "Paper ranges to print, one based, e.g., '1-5, 8, 11-13'. Pages are\nprinted in the document order, not in the order specified, and no\nmore than once.\nDefaults to empty string, which implies the entire document is printed.\nThe page numbers are quietly capped to actual page count of the\ndocument, and ranges beyond the end of the document are ignored.\nIf this results in no pages to print, an error is reported.\nIt is an error to specify a range with start greater than end.",
+            "type": "string"
+          },
+          "headerTemplate": {
+            "description": "HTML template for the print header. Should be valid HTML markup with following\nclasses used to inject printing values into them:\n- `date`: formatted print date\n- `title`: document title\n- `url`: document location\n- `pageNumber`: current page number\n- `totalPages`: total pages in the document\n\nFor example, `<span class=title></span>` would generate span containing the title.",
+            "type": "string"
+          },
+          "footerTemplate": {
+            "description": "HTML template for the print footer. Should use the same format as the `headerTemplate`.",
+            "type": "string"
+          },
+          "preferCSSPageSize": {
+            "description": "Whether or not to prefer page size as defined by css. Defaults to false,\nin which case the content will be scaled to fit the paper size.",
+            "type": "boolean"
+          },
+          "transferMode": {
+            "description": "return as stream",
+            "type": "string",
+            "enum": [
+              "ReturnAsBase64",
+              "ReturnAsStream"
+            ]
+          },
+          "generateTaggedPDF": {
+            "description": "Whether or not to generate tagged (accessible) PDF. Defaults to embedder choice.",
+            "type": "boolean"
+          },
+          "generateDocumentOutline": {
+            "description": "Whether or not to embed the document outline into the PDF.",
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Page.reload",
+      "description": "Reloads given page optionally ignoring the cache.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "ignoreCache": {
+            "description": "If true, browser cache is ignored (as if the user pressed Shift+refresh).",
+            "type": "boolean"
+          },
+          "scriptToEvaluateOnLoad": {
+            "description": "If set, the script will be injected into all frames of the inspected page after reload.\nArgument will be ignored if reloading dataURL origin.",
+            "type": "string"
+          },
+          "loaderId": {
+            "description": "If set, an error will be thrown if the target page's main frame's\nloader id does not match the provided id. This prevents accidentally\nreloading an unintended target in case there's a racing navigation.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Page.removeScriptToEvaluateOnNewDocument",
+      "description": "Removes given script from the list.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "description": "Unique script identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "identifier"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Page.setBypassCSP",
+      "description": "Enable page Content Security Policy by-passing.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "description": "Whether to bypass page CSP.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Page.setFontFamilies",
+      "description": "Set generic font families.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "fontFamilies": {
+            "description": "Specifies font families to set. If a font family is not specified, it won't be changed.",
+            "type": "object",
+            "properties": {
+              "standard": {
+                "description": "The standard font-family.",
+                "type": "string"
+              },
+              "fixed": {
+                "description": "The fixed font-family.",
+                "type": "string"
+              },
+              "serif": {
+                "description": "The serif font-family.",
+                "type": "string"
+              },
+              "sansSerif": {
+                "description": "The sansSerif font-family.",
+                "type": "string"
+              },
+              "cursive": {
+                "description": "The cursive font-family.",
+                "type": "string"
+              },
+              "fantasy": {
+                "description": "The fantasy font-family.",
+                "type": "string"
+              },
+              "math": {
+                "description": "The math font-family.",
+                "type": "string"
+              }
+            }
+          },
+          "forScripts": {
+            "description": "Specifies font families to set for individual scripts.",
+            "type": "array",
+            "items": {
+              "description": "Font families collection for a script.",
+              "type": "object",
+              "properties": {
+                "script": {
+                  "description": "Name of the script which these font families are defined for.",
+                  "type": "string"
+                },
+                "fontFamilies": {
+                  "description": "Generic font families collection for the script.",
+                  "type": "object",
+                  "properties": {
+                    "standard": {
+                      "description": "The standard font-family.",
+                      "type": "string"
+                    },
+                    "fixed": {
+                      "description": "The fixed font-family.",
+                      "type": "string"
+                    },
+                    "serif": {
+                      "description": "The serif font-family.",
+                      "type": "string"
+                    },
+                    "sansSerif": {
+                      "description": "The sansSerif font-family.",
+                      "type": "string"
+                    },
+                    "cursive": {
+                      "description": "The cursive font-family.",
+                      "type": "string"
+                    },
+                    "fantasy": {
+                      "description": "The fantasy font-family.",
+                      "type": "string"
+                    },
+                    "math": {
+                      "description": "The math font-family.",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "fontFamilies"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Page.setInterceptFileChooserDialog",
+      "description": "Intercept file chooser requests and transfer control to protocol clients.\nWhen file chooser interception is enabled, native file chooser dialog is not shown.\nInstead, a protocol event `Page.fileChooserOpened` is emitted.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "cancel": {
+            "description": "If true, cancels the dialog by emitting relevant events (if any)\nin addition to not showing it if the interception is enabled\n(default: false).",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Page.setLifecycleEventsEnabled",
+      "description": "Controls whether page will emit lifecycle events.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "description": "If true, starts emitting lifecycle events.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Performance.enable",
+      "description": "Enable collecting and reporting metrics.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "timeDomain": {
+            "description": "Time domain to use for collecting and reporting duration metrics.",
+            "type": "string",
+            "enum": [
+              "timeTicks",
+              "threadTicks"
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Performance.getMetrics",
+      "description": "Retrieve current values of run-time metrics.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Runtime.addBinding",
+      "description": "If executionContextId is empty, adds binding with the given name on the\nglobal objects of all inspected contexts, including those created later,\nbindings survive reloads.\nBinding function takes exactly one argument, this argument should be string,\nin case of any other input, function throws an exception.\nEach binding function call produces Runtime.bindingCalled notification.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "executionContextId": {
+            "description": "If specified, the binding would only be exposed to the specified\nexecution context. If omitted and `executionContextName` is not set,\nthe binding is exposed to all execution contexts of the target.\nThis parameter is mutually exclusive with `executionContextName`.\nDeprecated in favor of `executionContextName` due to an unclear use case\nand bugs in implementation (crbug.com/1169639). `executionContextId` will be\nremoved in the future.",
+            "type": "number"
+          },
+          "executionContextName": {
+            "description": "If specified, the binding is exposed to the executionContext with\nmatching name, even for contexts created after the binding is added.\nSee also `ExecutionContext.name` and `worldName` parameter to\n`Page.addScriptToEvaluateOnNewDocument`.\nThis parameter is mutually exclusive with `executionContextId`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Runtime.callFunctionOn",
+      "description": "Calls function with given declaration on the given object. Object group of the result is\ninherited from the target object.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "functionDeclaration": {
+            "description": "Declaration of the function to call.",
+            "type": "string"
+          },
+          "objectId": {
+            "description": "Identifier of the object to call function on. Either objectId or executionContextId should\nbe specified.",
+            "type": "string"
+          },
+          "arguments": {
+            "description": "Call arguments. All call arguments must belong to the same JavaScript world as the target\nobject.",
+            "type": "array",
+            "items": {
+              "description": "Represents function call argument. Either remote object id `objectId`, primitive `value`,\nunserializable primitive value or neither of (for undefined) them should be specified.",
+              "type": "object",
+              "properties": {
+                "value": {
+                  "description": "Primitive value or serializable javascript object.",
+                  "type": "any"
+                },
+                "unserializableValue": {
+                  "description": "Primitive value which can not be JSON-stringified.",
+                  "type": "string"
+                },
+                "objectId": {
+                  "description": "Remote object handle.",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "silent": {
+            "description": "In silent mode exceptions thrown during evaluation are not reported and do not pause\nexecution. Overrides `setPauseOnException` state.",
+            "type": "boolean"
+          },
+          "returnByValue": {
+            "description": "Whether the result is expected to be a JSON object which should be sent by value.\nCan be overriden by `serializationOptions`.",
+            "type": "boolean"
+          },
+          "generatePreview": {
+            "description": "Whether preview should be generated for the result.",
+            "type": "boolean"
+          },
+          "userGesture": {
+            "description": "Whether execution should be treated as initiated by user in the UI.",
+            "type": "boolean"
+          },
+          "awaitPromise": {
+            "description": "Whether execution should `await` for resulting value and return once awaited promise is\nresolved.",
+            "type": "boolean"
+          },
+          "executionContextId": {
+            "description": "Specifies execution context which global object will be used to call function on. Either\nexecutionContextId or objectId should be specified.",
+            "type": "number"
+          },
+          "objectGroup": {
+            "description": "Symbolic group name that can be used to release multiple objects. If objectGroup is not\nspecified and objectId is, objectGroup will be inherited from object.",
+            "type": "string"
+          },
+          "throwOnSideEffect": {
+            "description": "Whether to throw an exception if side effect cannot be ruled out during evaluation.",
+            "type": "boolean"
+          },
+          "uniqueContextId": {
+            "description": "An alternative way to specify the execution context to call function on.\nCompared to contextId that may be reused across processes, this is guaranteed to be\nsystem-unique, so it can be used to prevent accidental function call\nin context different than intended (e.g. as a result of navigation across process\nboundaries).\nThis is mutually exclusive with `executionContextId`.",
+            "type": "string"
+          },
+          "serializationOptions": {
+            "description": "Specifies the result serialization. If provided, overrides\n`generatePreview` and `returnByValue`.",
+            "type": "object",
+            "properties": {
+              "serialization": {
+                "type": "string",
+                "enum": [
+                  "deep",
+                  "json",
+                  "idOnly"
+                ]
+              },
+              "maxDepth": {
+                "description": "Deep serialization depth. Default is full depth. Respected only in `deep` serialization mode.",
+                "type": "number"
+              },
+              "additionalParameters": {
+                "description": "Embedder-specific parameters. For example if connected to V8 in Chrome these control DOM\nserialization via `maxNodeDepth: integer` and `includeShadowTree: \"none\" | \"open\" | \"all\"`.\nValues can be only of type string or integer.",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "required": [
+          "functionDeclaration"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Runtime.enable",
+      "description": "Enables reporting of execution contexts creation by means of `executionContextCreated` event.\nWhen the reporting gets enabled the event will be sent immediately for each existing execution\ncontext.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Runtime.evaluate",
+      "description": "Evaluates expression on global object.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "expression": {
+            "description": "Expression to evaluate.",
+            "type": "string"
+          },
+          "objectGroup": {
+            "description": "Symbolic group name that can be used to release multiple objects.",
+            "type": "string"
+          },
+          "includeCommandLineAPI": {
+            "description": "Determines whether Command Line API should be available during the evaluation.",
+            "type": "boolean"
+          },
+          "silent": {
+            "description": "In silent mode exceptions thrown during evaluation are not reported and do not pause\nexecution. Overrides `setPauseOnException` state.",
+            "type": "boolean"
+          },
+          "contextId": {
+            "description": "Specifies in which execution context to perform evaluation. If the parameter is omitted the\nevaluation will be performed in the context of the inspected page.\nThis is mutually exclusive with `uniqueContextId`, which offers an\nalternative way to identify the execution context that is more reliable\nin a multi-process environment.",
+            "type": "number"
+          },
+          "returnByValue": {
+            "description": "Whether the result is expected to be a JSON object that should be sent by value.",
+            "type": "boolean"
+          },
+          "generatePreview": {
+            "description": "Whether preview should be generated for the result.",
+            "type": "boolean"
+          },
+          "userGesture": {
+            "description": "Whether execution should be treated as initiated by user in the UI.",
+            "type": "boolean"
+          },
+          "awaitPromise": {
+            "description": "Whether execution should `await` for resulting value and return once awaited promise is\nresolved.",
+            "type": "boolean"
+          },
+          "throwOnSideEffect": {
+            "description": "Whether to throw an exception if side effect cannot be ruled out during evaluation.\nThis implies `disableBreaks` below.",
+            "type": "boolean"
+          },
+          "timeout": {
+            "description": "Terminate execution after timing out (number of milliseconds).",
+            "type": "number"
+          },
+          "disableBreaks": {
+            "description": "Disable breakpoints during execution.",
+            "type": "boolean"
+          },
+          "replMode": {
+            "description": "Setting this flag to true enables `let` re-declaration and top-level `await`.\nNote that `let` variables can only be re-declared if they originate from\n`replMode` themselves.",
+            "type": "boolean"
+          },
+          "allowUnsafeEvalBlockedByCSP": {
+            "description": "The Content Security Policy (CSP) for the target might block 'unsafe-eval'\nwhich includes eval(), Function(), setTimeout() and setInterval()\nwhen called with non-callable arguments. This flag bypasses CSP for this\nevaluation and allows unsafe-eval. Defaults to true.",
+            "type": "boolean"
+          },
+          "uniqueContextId": {
+            "description": "An alternative way to specify the execution context to evaluate in.\nCompared to contextId that may be reused across processes, this is guaranteed to be\nsystem-unique, so it can be used to prevent accidental evaluation of the expression\nin context different than intended (e.g. as a result of navigation across process\nboundaries).\nThis is mutually exclusive with `contextId`.",
+            "type": "string"
+          },
+          "serializationOptions": {
+            "description": "Specifies the result serialization. If provided, overrides\n`generatePreview` and `returnByValue`.",
+            "type": "object",
+            "properties": {
+              "serialization": {
+                "type": "string",
+                "enum": [
+                  "deep",
+                  "json",
+                  "idOnly"
+                ]
+              },
+              "maxDepth": {
+                "description": "Deep serialization depth. Default is full depth. Respected only in `deep` serialization mode.",
+                "type": "number"
+              },
+              "additionalParameters": {
+                "description": "Embedder-specific parameters. For example if connected to V8 in Chrome these control DOM\nserialization via `maxNodeDepth: integer` and `includeShadowTree: \"none\" | \"open\" | \"all\"`.\nValues can be only of type string or integer.",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "required": [
+          "expression"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Runtime.getProperties",
+      "description": "Returns properties of a given object. Object group of the result is inherited from the target\nobject.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "objectId": {
+            "description": "Identifier of the object to return properties for.",
+            "type": "string"
+          },
+          "ownProperties": {
+            "description": "If true, returns properties belonging only to the element itself, not to its prototype\nchain.",
+            "type": "boolean"
+          },
+          "accessorPropertiesOnly": {
+            "description": "If true, returns accessor properties (with getter/setter) only; internal properties are not\nreturned either.",
+            "type": "boolean"
+          },
+          "generatePreview": {
+            "description": "Whether preview should be generated for the results.",
+            "type": "boolean"
+          },
+          "nonIndexedPropertiesOnly": {
+            "description": "If true, returns non-indexed properties only.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "objectId"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Runtime.releaseObject",
+      "description": "Releases remote object with given id.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "objectId": {
+            "description": "Identifier of the object to release.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "objectId"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Runtime.removeBinding",
+      "description": "This method does not remove binding function from global object but\nunsubscribes current runtime agent from Runtime.bindingCalled notifications.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Runtime.runIfWaitingForDebugger",
+      "description": "Tells inspected instance to run if it was waiting for debugger to attach.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Security.setIgnoreCertificateErrors",
+      "description": "Enable/disable whether all certificate errors should be ignored.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "ignore": {
+            "description": "If true, all certificate errors will be ignored.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ignore"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Target.closeTarget",
+      "description": "Closes the target. If the target is a page that gets closed too.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "targetId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "targetId"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Target.createBrowserContext",
+      "description": "Creates a new empty BrowserContext. Similar to an incognito profile but you can have more than\none.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "disposeOnDetach": {
+            "description": "If specified, disposes this context when debugging session disconnects.",
+            "type": "boolean"
+          },
+          "proxyServer": {
+            "description": "Proxy server, similar to the one passed to --proxy-server",
+            "type": "string"
+          },
+          "proxyBypassList": {
+            "description": "Proxy bypass list, similar to the one passed to --proxy-bypass-list",
+            "type": "string"
+          },
+          "originsWithUniversalNetworkAccess": {
+            "description": "An optional list of origins to grant unlimited cross-origin access to.\nParts of the URL other than those constituting origin are ignored.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Target.createTarget",
+      "description": "Creates a new page.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "description": "The initial URL the page will be navigated to. An empty string indicates about:blank.",
+            "type": "string"
+          },
+          "left": {
+            "description": "Frame left origin in DIP (requires newWindow to be true or headless shell).",
+            "type": "number"
+          },
+          "top": {
+            "description": "Frame top origin in DIP (requires newWindow to be true or headless shell).",
+            "type": "number"
+          },
+          "width": {
+            "description": "Frame width in DIP (requires newWindow to be true or headless shell).",
+            "type": "number"
+          },
+          "height": {
+            "description": "Frame height in DIP (requires newWindow to be true or headless shell).",
+            "type": "number"
+          },
+          "windowState": {
+            "description": "Frame window state (requires newWindow to be true or headless shell).\nDefault is normal.",
+            "type": "string",
+            "enum": [
+              "normal",
+              "minimized",
+              "maximized",
+              "fullscreen"
+            ]
+          },
+          "browserContextId": {
+            "description": "The browser context to create the page in.",
+            "type": "string"
+          },
+          "enableBeginFrameControl": {
+            "description": "Whether BeginFrames for this target will be controlled via DevTools (headless shell only,\nnot supported on MacOS yet, false by default).",
+            "type": "boolean"
+          },
+          "newWindow": {
+            "description": "Whether to create a new Window or Tab (false by default, not supported by headless shell).",
+            "type": "boolean"
+          },
+          "background": {
+            "description": "Whether to create the target in background or foreground (false by default, not supported\nby headless shell).",
+            "type": "boolean"
+          },
+          "forTab": {
+            "description": "Whether to create the target of type \"tab\".",
+            "type": "boolean"
+          },
+          "hidden": {
+            "description": "Whether to create a hidden target. The hidden target is observable via protocol, but not\npresent in the tab UI strip. Cannot be created with `forTab: true`, `newWindow: true` or\n`background: false`. The life-time of the tab is limited to the life-time of the session.",
+            "type": "boolean"
+          },
+          "focus": {
+            "description": "If specified, the option is used to determine if the new target should\nbe focused or not. By default, the focus behavior depends on the\nvalue of the background field. For example, background=false and focus=false\nwill result in the target tab being opened but the browser window remain\nunchanged (if it was in the background, it will remain in the background)\nand background=false with focus=undefined will result in the window being focused.\nUsing background: true and focus: true is not supported and will result in an error.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Target.detachFromTarget",
+      "description": "Detaches session with given id.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "description": "Session to detach.",
+            "type": "string"
+          },
+          "targetId": {
+            "description": "Deprecated.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Target.disposeBrowserContext",
+      "description": "Deletes a BrowserContext. All the belonging pages will be closed without calling their\nbeforeunload hooks.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "browserContextId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "browserContextId"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Target.setAutoAttach",
+      "description": "Controls whether to automatically attach to new targets which are considered\nto be directly related to this one (for example, iframes or workers).\nWhen turned on, attaches to all existing related targets as well. When turned off,\nautomatically detaches from all currently attached targets.\nThis also clears all targets added by `autoAttachRelated` from the list of targets to watch\nfor creation of related targets.\nYou might want to call this recursively for auto-attached targets to attach\nto all available targets.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "autoAttach": {
+            "description": "Whether to auto-attach to related targets.",
+            "type": "boolean"
+          },
+          "waitForDebuggerOnStart": {
+            "description": "Whether to pause new targets when attaching to them. Use `Runtime.runIfWaitingForDebugger`\nto run paused targets.",
+            "type": "boolean"
+          },
+          "flatten": {
+            "description": "Enables \"flat\" access to the session via specifying sessionId attribute in the commands.\nWe plan to make this the default, deprecate non-flattened mode,\nand eventually retire it. See crbug.com/991325.",
+            "type": "boolean"
+          },
+          "filter": {
+            "description": "Only targets matching filter will be attached.",
+            "type": "array",
+            "items": {
+              "description": "A filter used by target query/discovery/auto-attach operations.",
+              "type": "object",
+              "properties": {
+                "exclude": {
+                  "description": "If set, causes exclusion of matching targets from the list.",
+                  "type": "boolean"
+                },
+                "type": {
+                  "description": "If not present, matches any type.",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "autoAttach",
+          "waitForDebuggerOnStart"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Target.setDiscoverTargets",
+      "description": "Controls whether to discover available targets and notify via\n`targetCreated/targetInfoChanged/targetDestroyed` events.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "discover": {
+            "description": "Whether to discover available targets.",
+            "type": "boolean"
+          },
+          "filter": {
+            "description": "Only targets matching filter will be attached. If `discover` is false,\n`filter` must be omitted or empty.",
+            "type": "array",
+            "items": {
+              "description": "A filter used by target query/discovery/auto-attach operations.",
+              "type": "object",
+              "properties": {
+                "exclude": {
+                  "description": "If set, causes exclusion of matching targets from the list.",
+                  "type": "boolean"
+                },
+                "type": {
+                  "description": "If not present, matches any type.",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "discover"
+        ]
+      }
+    }
+  }
+]
