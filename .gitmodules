@@ -4,3 +4,6 @@
 [submodule "vendor/playwright"]
 	path = vendor/playwright
 	url = https://github.com/gesposito/playwright.git
+[submodule "vendor/devtools-protocol"]
+	path = vendor/devtools-protocol
+	url = https://github.com/gesposito/devtools-protocol.git
