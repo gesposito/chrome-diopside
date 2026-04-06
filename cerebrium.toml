@@ -1,0 +1,27 @@
+[cerebrium.deployment]
+name = "chrome-diopside-train"
+python_version = "3.11"
+docker_base_image_url = "debian:bookworm-slim"
+disable_auth = false
+include = ["./main.py", "./cerebrium.toml", "./requirements.txt", "./dataset/formatted/*"]
+exclude = [".*", "vendor", "node_modules", "outputs", "cerebriumai-examples"]
+
+[cerebrium.hardware]
+cpu = 4
+memory = 24.0
+compute = "AMPERE_A10"
+gpu_count = 1
+provider = "aws"
+region = "us-east-1"
+
+[cerebrium.scaling]
+min_replicas = 0
+max_replicas = 5
+cooldown = 30
+replica_concurrency = 1
+response_grace_period = 3600
+scaling_metric = "concurrency_utilization"
+scaling_target = 100
+
+[cerebrium.dependencies.paths]
+pip = "requirements.txt"

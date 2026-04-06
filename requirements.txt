@@ -1,0 +1,11 @@
+unsloth
+transformers
+datasets
+trl
+peft
+accelerate
+bitsandbytes
+wandb
+huggingface_hub
+sentencepiece
+protobuf
