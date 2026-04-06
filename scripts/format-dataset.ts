@@ -46,6 +46,16 @@ interface Step {
   commands: CdpLogEntry[];
 }
 
+function containsSourceURL(value: any): boolean {
+  if (typeof value === "string") return value.includes("sourceURL=");
+  if (value && typeof value === "object") {
+    for (const v of Object.values(value)) {
+      if (containsSourceURL(v)) return true;
+    }
+  }
+  return false;
+}
+
 function extractSteps(raw: RawLog): Step[] {
   const steps: Step[] = [];
   let currentStep = "";
@@ -55,6 +65,7 @@ function extractSteps(raw: RawLog): Step[] {
     if (entry.direction !== "send") continue;
     if (!entry.step || !entry.method) continue;
     if (entry.params?.functionDeclaration) continue;
+    if (containsSourceURL(entry.params)) continue;
 
     if (entry.step !== currentStep) {
       if (currentStep && currentCommands.length > 0) {

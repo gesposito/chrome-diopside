@@ -380,30 +380,6 @@
   [
     {
       "role": "user",
-      "content": "run a script on the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "something\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluate%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 3,
-              "returnByValue": true,
-              "awaitPromise": true,
-              "userGesture": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "visit data:text/html, <script>var something = \"forbidden\"</script>"
     },
     {
@@ -416,30 +392,6 @@
             "arguments": {
               "url": "data:text/html, <script>var something = \"forbidden\"</script>",
               "frameId": "F194B1AC993CFF8CAB7D9AF387FD4ADC"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "execute JavaScript on the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "something\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluate%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 1,
-              "returnByValue": true,
-              "awaitPromise": true,
-              "userGesture": true
             }
           }
         }
@@ -900,6 +852,27 @@
             "arguments": {
               "url": "http://localhost:51666/input/checkbox.html",
               "frameId": "AC6041D17C2177F6201792D4820B4108"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "evaluate code in the browser"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Runtime.addBinding",
+            "arguments": {
+              "name": "puppeteer___ariaQuerySelectorAll",
+              "executionContextId": 3
             }
           }
         }
@@ -1661,30 +1634,6 @@
   [
     {
       "role": "user",
-      "content": "execute JavaScript on the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "\n        for (var i = 0; i <= 1000; i++) {\n            const section = document.createElement('section');\n            section.textContent = i;\n            document.body.appendChild(section);\n        }\n        \n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluate%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 1,
-              "returnByValue": true,
-              "awaitPromise": true,
-              "userGesture": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "replace the page HTML"
     },
     {
@@ -2262,30 +2211,6 @@
             "arguments": {
               "url": "http://localhost:51730/input/textarea.html",
               "frameId": "648A0474025D7719A03821A80CCAE2FF"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "run a script on the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "result\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluate%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 3,
-              "returnByValue": true,
-              "awaitPromise": true,
-              "userGesture": true
             }
           }
         }
@@ -3047,30 +2972,6 @@
   [
     {
       "role": "user",
-      "content": "run a script on the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "\n        for (var i = 0; i <= 1000; i++) {\n            const section = document.createElement('section');\n            section.textContent = i;\n            document.body.appendChild(section);\n        }\n        \n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluate%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 1,
-              "returnByValue": true,
-              "awaitPromise": true,
-              "userGesture": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "head over to http://localhost:51912/empty.html"
     },
     {
@@ -3083,30 +2984,6 @@
             "arguments": {
               "url": "http://localhost:51912/empty.html",
               "frameId": "D118C7FBA329E04D86F67130C55BD32C"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "evaluate code in the browser"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "window.getComputedStyle(document.querySelector('body')).getPropertyValue('background-color')\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluate%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 3,
-              "returnByValue": true,
-              "awaitPromise": true,
-              "userGesture": true
             }
           }
         }
@@ -3295,30 +3172,6 @@
             "arguments": {
               "name": "puppeteer___ariaQuerySelector",
               "executionContextName": "__puppeteer_utility_world__24.40.0"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "evaluate code in the browser"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "1 + 2\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluate%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 1,
-              "returnByValue": true,
-              "awaitPromise": true,
-              "userGesture": true
             }
           }
         }
@@ -3978,30 +3831,6 @@
   [
     {
       "role": "user",
-      "content": "execute JavaScript on the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "result\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluate%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 1,
-              "returnByValue": true,
-              "awaitPromise": true,
-              "userGesture": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "pull up http://localhost:51491/empty.html"
     },
     {
@@ -4057,30 +3886,6 @@
             "arguments": {
               "url": "http://localhost:52328/shadow.html",
               "frameId": "CE553CAE00C795B7316079680B714F89"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "execute JavaScript and get a handle"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "document\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluateHandle%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 1,
-              "returnByValue": false,
-              "awaitPromise": true,
-              "userGesture": true
             }
           }
         }
@@ -4164,30 +3969,6 @@
             "arguments": {
               "url": "http://127.0.0.1:51795/mobile.html",
               "frameId": "7B43306FB9B35A074A04B611580F3816"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "run some code on the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "result\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluate%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 1,
-              "returnByValue": true,
-              "awaitPromise": true,
-              "userGesture": true
             }
           }
         }
@@ -4398,102 +4179,6 @@
             "arguments": {
               "url": "http://localhost:51730/input/textarea.html",
               "frameId": "C47680C85C86A549D488D1410D4454D3"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "evaluate code in the browser"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "keyLocation\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluate%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 3,
-              "returnByValue": true,
-              "awaitPromise": true,
-              "userGesture": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "run some code on the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "keyLocation\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluate%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 3,
-              "returnByValue": true,
-              "awaitPromise": true,
-              "userGesture": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "execute a function in the page context"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "keyLocation\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluate%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 3,
-              "returnByValue": true,
-              "awaitPromise": true,
-              "userGesture": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "run a script on the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "keyLocation\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluate%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 3,
-              "returnByValue": true,
-              "awaitPromise": true,
-              "userGesture": true
             }
           }
         }
@@ -5104,30 +4789,6 @@
             "arguments": {
               "url": "http://localhost:51912/input/select.html",
               "frameId": "01A8FDD2AC49FE034F9E395C09F05A5B"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "run some code on the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "1 + 5;\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluate%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 1,
-              "returnByValue": true,
-              "awaitPromise": true,
-              "userGesture": true
             }
           }
         }
@@ -6186,30 +5847,6 @@
   [
     {
       "role": "user",
-      "content": "execute a function in the page context"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "window.getComputedStyle(document.querySelector('body')).getPropertyValue('background-color')\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluate%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 3,
-              "returnByValue": true,
-              "awaitPromise": true,
-              "userGesture": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "visit http://localhost:52480/input/button.html"
     },
     {
@@ -6756,54 +6393,6 @@
   [
     {
       "role": "user",
-      "content": "execute a function in the page context"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "double\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluate%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 3,
-              "returnByValue": true,
-              "awaitPromise": true,
-              "userGesture": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "run a script on the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "result\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluate%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 3,
-              "returnByValue": true,
-              "awaitPromise": true,
-              "userGesture": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "pull up http://localhost:52480/input/button.html"
     },
     {
@@ -6942,30 +6531,6 @@
             "arguments": {
               "url": "http://localhost:51491/frames/one-frame.html",
               "frameId": "440E965DF48BA93DAE646B03A59DDDBC"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "run a script on the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "globalVar\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluate%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 1,
-              "returnByValue": true,
-              "awaitPromise": true,
-              "userGesture": true
             }
           }
         }
@@ -7512,30 +7077,6 @@
   [
     {
       "role": "user",
-      "content": "run a script on the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "document\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluateHandle%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 1,
-              "returnByValue": false,
-              "awaitPromise": true,
-              "userGesture": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "head over to http://localhost:52384/empty.html"
     },
     {
@@ -7844,30 +7385,6 @@
             "arguments": {
               "url": "http://localhost:52188/global-var.html",
               "frameId": "928972A0F2ADD9AFDBC707E0043BFB62"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "execute JavaScript on the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "globalVar\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluate%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 3,
-              "returnByValue": true,
-              "awaitPromise": true,
-              "userGesture": true
             }
           }
         }
@@ -8611,54 +8128,6 @@
   [
     {
       "role": "user",
-      "content": "execute a function in the page context"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "2 + 5;\n// do some math!\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluate%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 1,
-              "returnByValue": true,
-              "awaitPromise": true,
-              "userGesture": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "evaluate code in the browser"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "result\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluate%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 1,
-              "returnByValue": true,
-              "awaitPromise": true,
-              "userGesture": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "visit http://localhost:51889/input/drag-and-drop.html"
     },
     {
@@ -8775,30 +8244,6 @@
             "arguments": {
               "url": "http://localhost:51912/empty.html",
               "frameId": "F297093F0CD727211741EBD55F3BA062"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "execute JavaScript on the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "window.getComputedStyle(document.querySelector('body')).getPropertyValue('background-color')\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluate%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 3,
-              "returnByValue": true,
-              "awaitPromise": true,
-              "userGesture": true
             }
           }
         }
@@ -9227,30 +8672,6 @@
   [
     {
       "role": "user",
-      "content": "evaluate code in the browser"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "document\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluateHandle%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 1,
-              "returnByValue": false,
-              "awaitPromise": true,
-              "userGesture": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "go to http://localhost:52595/playground.html"
     },
     {
@@ -9431,30 +8852,6 @@
             "arguments": {
               "url": "http://localhost:51666/input/button.html",
               "frameId": "C703804090F1780BC4090DF89C1128B3"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "evaluate code in the browser"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Runtime.evaluate",
-            "arguments": {
-              "expression": "count\n//# sourceURL=pptr:;page.%3Ccomputed%3E%20%5Bas%20evaluate%5D%20(file%3A%2F%2F%2FUsers%2Fgianluca%2Fcode%2Fchrome-diopside%2Fvendor%2Fpuppeteer%2Ftest%2Fbuild%2Fmocha-utils.js%3A374%3A39)\n",
-              "contextId": 3,
-              "returnByValue": true,
-              "awaitPromise": true,
-              "userGesture": true
             }
           }
         }
