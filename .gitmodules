@@ -10,3 +10,9 @@
 [submodule "vendor/unslothai-notebooks"]
 	path = vendor/unslothai-notebooks
 	url = https://github.com/gesposito/unslothai-notebooks.git
+[submodule "cerebriumai-examples"]
+	path = cerebriumai-examples
+	url = https://github.com/gesposito/cerebriumai-examples.git
+[submodule "vendor/cerebriumai-examples"]
+	path = vendor/cerebriumai-examples
+	url = https://github.com/gesposito/cerebriumai-examples.git

@@ -78,4 +78,5 @@ vendor/
   playwright/           # forked submodule — CDP logging patched
   devtools-protocol/    # submodule — CDP protocol JSON spec
   unslothai-notebooks/  # submodule — fine-tuning notebooks
+  cerebriumai-examples/ # submodule — deployment examples
 ```
