@@ -54,6 +54,7 @@ function extractSteps(raw: RawLog): Step[] {
   for (const entry of raw.commands) {
     if (entry.direction !== "send") continue;
     if (!entry.step || !entry.method) continue;
+    if (entry.params?.functionDeclaration) continue;
 
     if (entry.step !== currentStep) {
       if (currentStep && currentCommands.length > 0) {
