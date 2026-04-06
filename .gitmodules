@@ -7,3 +7,6 @@
 [submodule "vendor/devtools-protocol"]
 	path = vendor/devtools-protocol
 	url = https://github.com/gesposito/devtools-protocol.git
+[submodule "vendor/unslothai-notebooks"]
+	path = vendor/unslothai-notebooks
+	url = https://github.com/gesposito/unslothai-notebooks.git
