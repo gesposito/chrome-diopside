@@ -38,30 +38,207 @@ One JSON per passing test with every CDP command and its step label.
 
 ### Formatted data (`dataset/formatted/`)
 
-| File | Description |
-|---|---|
-| `single-step.json` | 1 user intent → 1 tool call |
-| `multi-step.json` | 1 user intent → N tool calls |
-| `multi-turn.json` | Full conversations (N user→assistant exchanges) |
-| `cdp-commands.json` | Unique CDP commands used across all tests |
-| `tools.json` | Tool definitions with parameters from the CDP protocol spec |
+| File                | Description                                                 |
+| ------------------- | ----------------------------------------------------------- |
+| `single-step.json`  | 1 user intent → 1 tool call                                 |
+| `multi-step.json`   | 1 user intent → N tool calls                                |
+| `multi-turn.json`   | Full conversations (N user→assistant exchanges)             |
+| `cdp-commands.json` | Unique CDP commands used across all tests                   |
+| `tools.json`        | Tool definitions with parameters from the CDP protocol spec |
 
 ### Training data format
 
 ```json
 [
-  {"role": "user", "content": "click on \"#submit\""},
-  {"role": "assistant", "tool_calls": [
-    {"type": "function", "function": {"name": "Input.dispatchMouseEvent", "arguments": {"type": "mousePressed", "x": 10, "y": 20, "button": "left"}}}
-  ]}
+  { "role": "user", "content": "click on \"#submit\"" },
+  {
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "Input.dispatchMouseEvent",
+          "arguments": {
+            "type": "mousePressed",
+            "x": 10,
+            "y": 20,
+            "button": "left"
+          }
+        }
+      }
+    ]
+  }
 ]
 ```
 
 The `step` field uses diverse natural language phrasings that cycle deterministically across runs.
 
+## Training
+
+Fine-tuning runs on [Cerebrium](https://cerebrium.ai) (serverless GPU) with [Weights & Biases](https://wandb.ai) for experiment tracking.
+
+### Architecture
+
+The training pattern follows Cerebrium's endpoint-based model:
+
+```
+┌──────────────────────────┐         ┌──────────────────────────┐
+│ run.py (your Mac)        │         │ Cerebrium GPU replica    │
+│                          │         │                          │
+│  W&B sweep agent         │ HTTP    │  main.py                 │
+│  ├─ pick hyperparams ────┼────────►│  └─ train_model(params)  │
+│  ├─ trigger experiment   │ async   │     ├─ load FunctionGemma│
+│  └─ poll W&B for results │         │     ├─ load CDP dataset  │
+│                          │ ◄───────┤     ├─ SFTTrainer w/ LoRA│
+│                          │ wandb   │     ├─ save LoRA + GGUF  │
+└──────────────────────────┘         │     └─ report to W&B     │
+                                     └──────────────────────────┘
+```
+
+- **`main.py`** — exposes `train_model(params)`. When deployed, Cerebrium turns this Python function into an HTTP endpoint. Each call spins up a fresh GPU replica.
+- **`run.py`** — runs locally. Defines a W&B sweep config, then for each experiment posts the chosen hyperparameters to the Cerebrium endpoint asynchronously.
+- **`cerebrium.toml`** — deployment config: GPU type (A10), scaling (0–5 replicas), 1-hour response grace period for long training runs.
+- **`requirements.txt`** — pip dependencies installed into the Cerebrium image.
+
+### Files
+
+| File               | Where it runs   | Purpose                               |
+| ------------------ | --------------- | ------------------------------------- |
+| `main.py`          | Cerebrium GPU   | Training function exposed as endpoint |
+| `run.py`           | Your Mac        | W&B sweep orchestrator                |
+| `cerebrium.toml`   | —               | Deployment config                     |
+| `requirements.txt` | Cerebrium image | Pip dependencies                      |
+
+### Setup
+
+1. **Accounts** — sign up for [Cerebrium](https://cerebrium.ai), [W&B](https://wandb.ai), and accept the [FunctionGemma license](https://huggingface.co/google/functiongemma-270m-it) on HuggingFace.
+
+2. **HuggingFace token with write access** — needed both to download FunctionGemma and to upload trained adapters to your own repo. Create one at https://huggingface.co/settings/tokens (Type: "Write").
+
+3. **Env vars** — needed locally for `run.py`:
+
+   ```bash
+   export CEREBRIUM_API_KEY=...
+   export WANDB_API_KEY=...
+   ```
+
+   And as Cerebrium secrets (set in their dashboard) so `main.py` can use them at training time:
+
+   ```
+   HF_TOKEN          # write-enabled — used to download model AND push trained adapters
+   WANDB_API_KEY     # to report metrics
+   ```
+
+4. **Install Cerebrium CLI**:
+   ```bash
+   pip install cerebrium
+   cerebrium login
+   ```
+
+### Deploy the training endpoint
+
+```bash
+cerebrium deploy
+```
+
+This bundles `main.py`, `cerebrium.toml`, `requirements.txt`, and `dataset/formatted/` into a container, builds the image, and prints the endpoint URL. Copy it into `run.py`'s `ENDPOINT_URL`.
+
+### Run a hyperparameter sweep
+
+```bash
+python run.py
+```
+
+`run.py` defines a Bayesian sweep over learning rate, epochs, batch size, LoRA rank/alpha, warmup steps, and LR scheduler. Each sweep iteration:
+
+1. W&B picks the next set of hyperparameters
+2. `run.py` posts them to the Cerebrium endpoint (async — returns immediately)
+3. Cerebrium spins up a fresh A10 GPU replica
+4. `main.py` trains FunctionGemma 270M with LoRA on the CDP dataset
+5. Metrics stream back to the W&B run
+6. Trained LoRA adapters are pushed to a HuggingFace Hub repo (auto-created, private)
+
+Replicas scale to zero between runs — you only pay for actual GPU seconds.
+
+### Per-example tool subsetting
+
+Each training example bakes the available tools into the prompt via the chat template. With all 79 CDP tool definitions attached, every example expanded to ~137k tokens (the chat template wraps each string value in `<escape>` tags, multiplying the JSON size). That's far too long for any reasonable `max_seq_length`.
+
+`format_example` in `main.py` solves this by attaching only the tools each example actually calls, plus `num_distractors` random others. With `num_distractors=0` (the MVP default), examples drop to ~2-6k tokens.
+
+| `num_distractors` | Typical example size | Trade-off |
+|---|---|---|
+| 0 (MVP) | 2-6k tokens | Fast, fits easily. Model never sees "wrong" tools so won't learn discrimination. Fine if you control the tool list at inference. |
+| 5 | 8-15k tokens | Better generalization, slower training, may not fit on smaller GPUs. |
+| All 79 | ~137k tokens | Doesn't fit. |
+
+For production, raise `num_distractors` once you have a working baseline.
+
+### Defaults that work
+
+These are baked into `main.py` and verified on an L4 (24 GB):
+
+| Setting | Value | Why |
+|---|---|---|
+| `batch_size` | 1 | Larger batches OOM with long sequences |
+| `gradient_accumulation_steps` | 8 | Effective batch size of 8 |
+| `lora_r` | 32 | Smaller adapter footprint, sufficient for 270M model |
+| `lora_alpha` | 64 | 2× rank |
+| `max_seq_length` | 8192 | Fits subsetted examples comfortably |
+| `num_distractors` | 0 | See above |
+| `num_train_epochs` | 3 | Loss plateaus around epoch 2-3 |
+| `learning_rate` | 2e-4 | Standard for LoRA on small models |
+
+### Single run (no sweep)
+
+Trigger a single training run by hitting the deployed endpoint with curl. Pass `hub_repo` so the trained adapters get pushed to your HuggingFace account (auto-created if missing):
+
+```bash
+curl -X POST "https://api.aws.us-east-1.cerebrium.ai/v4/p-xxxxxxxx/chrome-diopside-train/train_model?async=true" \
+  -H "Authorization: Bearer $CEREBRIUM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"params": {"run_name": "test-1", "hub_repo": "your-username/chrome-diopside-cdp"}}'
+```
+
+Note the `{"params": {...}}` wrapper — Cerebrium maps JSON body keys to function kwargs, and `train_model(params)` expects a single `params` argument.
+
+Returns a `run_id` immediately. Watch progress in the [Cerebrium dashboard](https://dashboard.cerebrium.ai) or the W&B run.
+
+Drop `?async=true` if you want the request to block until training finishes (capped by `response_grace_period` in `cerebrium.toml`). **Async is strongly recommended** — sync requests time out at the gateway after a few minutes regardless of `response_grace_period`, killing the training job mid-run.
+
+### Retrieve the trained model
+
+If you passed `hub_repo` during training, the LoRA adapters are already on HuggingFace Hub. Download them locally:
+
+```bash
+huggingface-cli download your-username/chrome-diopside-cdp --local-dir ./model
+```
+
+Or from Bun/Node using `@huggingface/hub`:
+
+```typescript
+import { downloadFile, listFiles } from "@huggingface/hub";
+
+const repo = { name: "your-username/chrome-diopside-cdp" };
+const credentials = { accessToken: process.env.HF_TOKEN };
+
+for await (const file of listFiles({ repo, credentials })) {
+  const blob = await downloadFile({ repo, path: file.path, credentials });
+  await Bun.write(`./model/${file.path}`, blob!);
+}
+```
+
+The downloaded artifacts are LoRA adapters — to run inference locally on Mac, you'll need to merge them into the base model and convert to GGUF (see [llama.cpp](https://github.com/ggerganov/llama.cpp) / [Ollama](https://ollama.com) / [node-llama-cpp](https://github.com/withcatai/node-llama-cpp)).
+
+> GGUF conversion is **not** done on Cerebrium. It requires building llama.cpp from source, which needs system packages the slim Debian image doesn't have. Convert locally instead — your Mac already has the build tools.
+
 ## Project structure
 
 ```
+main.py                 # Cerebrium training endpoint
+run.py                  # Local W&B sweep orchestrator
+cerebrium.toml          # Cerebrium deployment config
+requirements.txt        # Python deps for Cerebrium image
 scripts/
   run-tests.ts          # runs test suites, captures raw CDP logs
   format-dataset.ts     # formats raw logs into training data splits
