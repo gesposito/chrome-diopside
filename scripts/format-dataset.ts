@@ -56,6 +56,47 @@ function containsSourceURL(value: any): boolean {
   return false;
 }
 
+// Drop entries whose serialized params exceed this size (8KB).
+// These are mostly internal Runtime.evaluate calls with embedded JS bodies
+// from Puppeteer/Playwright polling helpers — too large for the model.
+const MAX_PARAMS_BYTES = 8000;
+
+// Drop CDP commands that are pure plumbing — they don't map to user intent.
+// Runtime.* asks the model to write JS, not emit CDP args. *.enable / *.disable
+// are domain init. The named set covers internal state queries and session mgmt.
+const PLUMBING_METHODS = new Set([
+  "Browser.getVersion",
+  "DOM.describeNode",
+  "DOM.getBoxModel",
+  "DOM.getContentQuads",
+  "DOM.getFrameOwner",
+  "DOM.resolveNode",
+  "Emulation.setFocusEmulationEnabled",
+  "Emulation.setScriptExecutionDisabled",
+  "Network.getResponseBody",
+  "Network.setCacheDisabled",
+  "Page.createIsolatedWorld",
+  "Page.getFrameTree",
+  "Page.getNavigationHistory",
+  "Page.setBypassCSP",
+  "Page.setInterceptFileChooserDialog",
+  "Page.setLifecycleEventsEnabled",
+  "Target.detachFromTarget",
+  "Target.disposeBrowserContext",
+  "Target.setAutoAttach",
+  "Target.setDiscoverTargets",
+]);
+
+function isPlumbing(method: string): boolean {
+  if (method.startsWith("Runtime.")) return true;
+  if (method.startsWith("IO.")) return true;
+  if (method.startsWith("Fetch.")) return true;
+  if (method.startsWith("Performance.")) return true;
+  if (method.endsWith(".enable")) return true;
+  if (method.endsWith(".disable")) return true;
+  return PLUMBING_METHODS.has(method);
+}
+
 function extractSteps(raw: RawLog): Step[] {
   const steps: Step[] = [];
   let currentStep = "";
@@ -64,8 +105,10 @@ function extractSteps(raw: RawLog): Step[] {
   for (const entry of raw.commands) {
     if (entry.direction !== "send") continue;
     if (!entry.step || !entry.method) continue;
+    if (isPlumbing(entry.method)) continue;
     if (entry.params?.functionDeclaration) continue;
     if (containsSourceURL(entry.params)) continue;
+    if (JSON.stringify(entry.params ?? {}).length > MAX_PARAMS_BYTES) continue;
 
     if (entry.step !== currentStep) {
       if (currentStep && currentCommands.length > 0) {

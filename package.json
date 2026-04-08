@@ -9,7 +9,8 @@
     "dataset:playwright": "bun scripts/run-tests.ts playwright",
     "format": "bun scripts/format-dataset.ts",
     "commands": "bun scripts/list-cdp-commands.ts",
-    "tools": "bun scripts/build-tools.ts"
+    "tools": "bun scripts/build-tools.ts",
+    "build": "bun run format && bun run commands && bun run tools"
   },
   "devDependencies": {
     "@types/bun": "latest"

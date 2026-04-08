@@ -20,15 +20,11 @@ bun run dataset              # both libraries
 bun run dataset:puppeteer    # puppeteer only
 bun run dataset:playwright   # playwright only
 
-# 2. Extract unique CDP commands used
-bun run commands
-
-# 3. Build tool definitions from CDP protocol spec
-bun run tools
-
-# 4. Format into training data
-bun run format
+# 2. Build training data + commands list + tool definitions
+bun run build                # runs format → commands → tools
 ```
+
+You can also run each step individually: `bun run format`, `bun run commands`, `bun run tools`.
 
 ## Output
 
