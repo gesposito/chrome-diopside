@@ -4,7 +4,11 @@ node_modules
 # output
 out
 dist
+outputs
 *.tgz
+
+# python venv
+.venv
 
 # code coverage
 coverage

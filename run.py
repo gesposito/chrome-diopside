@@ -98,14 +98,15 @@ def main():
             params = wandb.config.as_dict()
 
             # Inject fixed values that aren't being swept over.
+            # hub_repo is deliberately omitted: each sweep run saves its LoRA
+            # to /persistent-storage/ only. After the sweep, pick the winner
+            # from the W&B dashboard and push it with the push_lora endpoint.
             params.update({
                 "wandb_project": WANDB_PROJECT,
                 "base_model": "unsloth/functiongemma-270m-it",
                 "run_name": f"sweep-{run.id}",
                 "test_size": 0.2,
                 "seed": 3407,
-                # Adapters are pushed here on completion. Update with your repo.
-                "hub_repo": os.getenv("HF_HUB_REPO", "your-username/chrome-diopside-cdp"),
             })
 
             try:

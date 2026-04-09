@@ -24,17 +24,235 @@ import random
 from pathlib import Path
 from typing import Dict
 
+# Constrain library parallelism to a small fixed number. Cerebrium's container
+# sees the host's full CPU count (~52 cores) regardless of what we request in
+# `cerebrium.toml`. Letting BLAS/OMP/HuggingFace datasets spawn 52 workers each
+# causes contention and has previously coincided with eval-loop hangs that
+# didn't reproduce when these were explicitly capped. Set them before any
+# heavy import so PyTorch/numpy pick them up at initialisation time.
+os.environ.setdefault("OMP_NUM_THREADS", "4")
+os.environ.setdefault("MKL_NUM_THREADS", "4")
+os.environ.setdefault("HF_DATASETS_NUM_PROC", "4")
+
 import torch
 import wandb
 from datasets import Dataset
 from huggingface_hub import HfApi, login
+from transformers import EarlyStoppingCallback, TrainerCallback
 from unsloth import FastLanguageModel
 from unsloth.chat_templates import train_on_responses_only
 from trl import SFTConfig, SFTTrainer
 
 
+class MemoryLoggingCallback(TrainerCallback):
+    """
+    Print GPU + host memory usage at the moments most likely to hit limits:
+    epoch boundaries, eval start/end, and save start/end. Lightweight enough
+    to leave on permanently — each call is a few microseconds and prints one
+    line, which is invaluable for diagnosing OOM and epoch-boundary hangs
+    after the fact.
+    """
+
+    def _snapshot(self, label: str) -> None:
+        parts: list[str] = []
+        if torch.cuda.is_available():
+            allocated_gb = torch.cuda.memory_allocated() / 1e9
+            reserved_gb = torch.cuda.memory_reserved() / 1e9
+            peak_gb = torch.cuda.max_memory_allocated() / 1e9
+            total_gb = torch.cuda.get_device_properties(0).total_memory / 1e9
+            parts.append(
+                f"GPU {allocated_gb:.2f}/{total_gb:.2f} GB allocated "
+                f"(reserved {reserved_gb:.2f}, peak {peak_gb:.2f})"
+            )
+        try:
+            import psutil
+
+            process = psutil.Process(os.getpid())
+            rss_gb = process.memory_info().rss / 1e9
+            parts.append(f"RSS {rss_gb:.2f} GB")
+        except ImportError:
+            pass
+        print(f"[mem] {label}: {' | '.join(parts) if parts else 'no metrics available'}")
+
+    def on_epoch_begin(self, args, state, control, **kwargs):
+        self._snapshot(f"epoch {state.epoch:.0f} begin")
+
+    def on_epoch_end(self, args, state, control, **kwargs):
+        self._snapshot(f"epoch {state.epoch:.0f} end")
+
+    def on_evaluate(self, args, state, control, **kwargs):
+        self._snapshot(f"evaluate done (epoch {state.epoch:.2f})")
+
+    def on_save(self, args, state, control, **kwargs):
+        self._snapshot(f"save done (epoch {state.epoch:.2f})")
+
+    def on_train_end(self, args, state, control, **kwargs):
+        self._snapshot("train end")
+
+
 # System prompt prepended to every training example. The model is being taught
 # to map natural-language browser automation requests to CDP commands.
+def push_lora(params: Dict):
+    """
+    Push an already-saved LoRA adapter from Cerebrium's persistent storage to
+    HuggingFace Hub. Useful when a training run completed but the upload step
+    failed (wrong repo name, network issue, etc.) — avoids re-training.
+
+    Required params:
+        hub_repo:   HuggingFace repo id, e.g. "username/chrome-diopside-cdp"
+        lora_path:  path on persistent storage, e.g.
+                    "/persistent-storage/functiongemma-cdp-<wandb_run_id>/lora"
+
+    Optional params:
+        message:    commit message (default: "upload")
+    """
+    login(token=os.getenv("HF_TOKEN"))
+    api = HfApi(token=os.getenv("HF_TOKEN"))
+    api.create_repo(repo_id=params["hub_repo"], exist_ok=True, private=True)
+    api.upload_folder(
+        folder_path=params["lora_path"],
+        repo_id=params["hub_repo"],
+        commit_message=params.get("message", "upload"),
+    )
+    url = f"https://huggingface.co/{params['hub_repo']}"
+    print(f"Uploaded to {url}")
+    return {"status": "success", "hub_url": url}
+
+
+def run_eval_inference(params: Dict):
+    """
+    Run inference on the held-out test split and return predictions.
+
+    This is the GPU-accelerated version of what scripts/eval-inference.py does
+    locally. The Bun eval script can call this endpoint instead of spawning a
+    slow local Python process.
+
+    Required params:
+        lora_path:  path on persistent storage, e.g.
+                    "/persistent-storage/functiongemma-cdp-<wandb_run_id>/lora"
+                    Pass null/omit to run the base model only.
+
+    Optional params:
+        num_distractors: number of distractor tools per example (default: 2)
+        max_new_tokens:  max generation length per example (default: 1024)
+
+    Returns a list of {id, raw, tool_calls} predictions.
+    """
+    import re
+
+    if os.getenv("HF_TOKEN"):
+        login(token=os.getenv("HF_TOKEN"))
+
+    base_model = "unsloth/functiongemma-270m-it"
+    lora_path = params.get("lora_path")
+    num_distractors = params.get("num_distractors", 2)
+    max_new_tokens = params.get("max_new_tokens", 1024)
+    seed = params.get("seed", 3407)
+
+    # Load model
+    tokenizer = __import__("transformers").AutoTokenizer.from_pretrained(base_model)
+    model = __import__("transformers").AutoModelForCausalLM.from_pretrained(
+        base_model, dtype=torch.bfloat16
+    )
+    if lora_path:
+        from peft import PeftModel
+        model = PeftModel.from_pretrained(model, lora_path)
+    model.to("cuda")
+    model.eval()
+
+    if hasattr(model, "generation_config"):
+        model.generation_config.max_length = None
+
+    # Load and format test split (same logic as training)
+    dataset = load_cdp_dataset()
+    rng_obj = random.Random(seed)
+    all_tools = json.loads((DATASET_DIR / "tools.json").read_text())
+
+    # Reproduce the same train/test split
+    indices = list(range(len(dataset)))
+    rng_split = random.Random(seed)
+    rng_split.shuffle(indices)
+    test_size = int(len(dataset) * 0.2)
+    test_indices = indices[:test_size]
+
+    # Tool call parsing regex (same as eval-inference.py)
+    TOOL_CALL_RE = re.compile(
+        r"<start_function_call>call:(\w[\w.]+)\{(.*?)(?:\}<end_function_call>|\}?$)",
+        re.DOTALL,
+    )
+    ARG_RE = re.compile(r"(\w+):(?:<escape>(.*?)<escape>|([^,}]*))")
+
+    def cast_value(raw):
+        s = raw.strip().strip("'\"")
+        try: return int(s)
+        except ValueError: pass
+        try: return float(s)
+        except ValueError: pass
+        if s.lower() == "true": return True
+        if s.lower() == "false": return False
+        return s
+
+    def parse_tool_calls(text):
+        calls = []
+        for name, body in TOOL_CALL_RE.findall(text):
+            arguments = {}
+            for key, escaped, plain in ARG_RE.findall(body):
+                value = escaped if escaped else plain
+                arguments[key] = cast_value(value)
+            calls.append({"name": name, "arguments": arguments})
+        return calls
+
+    predictions = []
+    for i, idx in enumerate(test_indices):
+        example = dataset[idx]
+
+        # Per-example tool subsetting
+        used_names = set()
+        for msg in example["messages"]:
+            for tc in msg.get("tool_calls") or []:
+                used_names.add(tc["function"]["name"])
+        used_tools = [t for t in all_tools if t["function"]["name"] in used_names]
+        other_tools = [t for t in all_tools if t["function"]["name"] not in used_names]
+        distractors = rng_obj.sample(other_tools, min(num_distractors, len(other_tools)))
+        tools = used_tools + distractors
+        rng_obj.shuffle(tools)
+
+        # Build prompt (system + user only)
+        messages = [
+            {"role": "developer", "content": SYSTEM_MSG},
+            *[m for m in example["messages"] if m["role"] not in ("assistant", "tool")],
+        ]
+
+        inputs = tokenizer.apply_chat_template(
+            messages, tools=tools, add_generation_prompt=True,
+            return_dict=True, return_tensors="pt",
+        ).to("cuda")
+
+        with torch.no_grad():
+            output = model.generate(
+                **inputs, max_new_tokens=max_new_tokens,
+                do_sample=False, pad_token_id=tokenizer.eos_token_id,
+                repetition_penalty=1.3,
+            )
+
+        generated = output[0][inputs["input_ids"].shape[1]:]
+        raw = tokenizer.decode(generated, skip_special_tokens=False)
+
+        predictions.append({
+            "id": i,
+            "raw": raw,
+            "tool_calls": parse_tool_calls(raw),
+        })
+
+        if (i + 1) % 20 == 0 or i == 0:
+            last = predictions[-1]["tool_calls"]
+            names = ", ".join(tc["name"] for tc in last) if last else "<none>"
+            print(f"[eval] {i + 1}/{len(test_indices)} — last: {names}")
+
+    print(f"[eval] finished — {len(predictions)} predictions")
+    return {"predictions": predictions}
+
+
 SYSTEM_MSG = (
     "You are a browser automation assistant that translates user requests "
     "into Chrome DevTools Protocol commands."
@@ -98,13 +316,42 @@ def train_model(params: Dict):
         login(token=os.getenv("HF_TOKEN"))
     wandb.login(key=os.getenv("WANDB_API_KEY"))
 
+    # Resolve every parameter to its final value (caller-supplied or default)
+    # *before* using any of them. This gives us a single source of truth that
+    # we can log, push to W&B, and (if needed) reproduce a run from.
+    resolved = {
+        "base_model": params.get("base_model", "unsloth/functiongemma-270m-it"),
+        "wandb_project": params.get("wandb_project", "chrome-diopside"),
+        "run_name": params.get("run_name"),
+        "hub_repo": params.get("hub_repo"),
+        "max_seq_length": params.get("max_seq_length", 8192),
+        "num_distractors": params.get("num_distractors", 0),
+        "test_size": params.get("test_size", 0.2),
+        "seed": params.get("seed", 3407),
+        # LoRA
+        "lora_r": params.get("lora_r", 32),
+        "lora_alpha": params.get("lora_alpha", 64),
+        "lora_dropout": params.get("lora_dropout", 0),
+        # Training
+        "num_train_epochs": params.get("num_train_epochs", 3),
+        "batch_size": params.get("batch_size", 1),
+        "gradient_accumulation_steps": params.get("gradient_accumulation_steps", 8),
+        "learning_rate": params.get("learning_rate", 2e-4),
+        "warmup_steps": params.get("warmup_steps", 10),
+        "weight_decay": params.get("weight_decay", 0.001),
+        "lr_scheduler_type": params.get("lr_scheduler_type", "linear"),
+    }
+
+    print("Resolved training config:")
+    print(json.dumps(resolved, indent=2))
+
     wandb.init(
-        project=params.get("wandb_project", "chrome-diopside"),
-        name=params.get("run_name"),
-        config=params,
+        project=resolved["wandb_project"],
+        name=resolved["run_name"],
+        config=resolved,
     )
 
-    base_model = params.get("base_model", "unsloth/functiongemma-270m-it")
+    base_model = resolved["base_model"]
     output_dir = params.get(
         "output_dir",
         f"/persistent-storage/functiongemma-cdp-{wandb.run.id}",
@@ -117,7 +364,7 @@ def train_model(params: Dict):
     # handle in a single example. We've sized this to fit our subsetted
     # examples (used tools + a few distractors) — see the README's
     # "Per-example tool subsetting" section for the rationale.
-    max_seq_length = params.get("max_seq_length", 8192)
+    max_seq_length = resolved["max_seq_length"]
     model, tokenizer = FastLanguageModel.from_pretrained(
         model_name=base_model,
         max_seq_length=max_seq_length,
@@ -139,16 +386,16 @@ def train_model(params: Dict):
     # 24 GB of GPU memory at our sequence lengths.
     model = FastLanguageModel.get_peft_model(
         model,
-        r=params.get("lora_r", 32),
+        r=resolved["lora_r"],
         target_modules=[
             "q_proj", "k_proj", "v_proj", "o_proj",
             "gate_proj", "up_proj", "down_proj",
         ],
-        lora_alpha=params.get("lora_alpha", 64),
-        lora_dropout=params.get("lora_dropout", 0),
+        lora_alpha=resolved["lora_alpha"],
+        lora_dropout=resolved["lora_dropout"],
         bias="none",
         use_gradient_checkpointing="unsloth",
-        random_state=params.get("seed", 3407),
+        random_state=resolved["seed"],
     )
 
     # ------------------------------------------------------------------
@@ -167,8 +414,8 @@ def train_model(params: Dict):
     # between similar options. With num_distractors=0 (the MVP default),
     # examples drop to ~2-6k tokens. Raise this for production once a working
     # baseline is established.
-    num_distractors = params.get("num_distractors", 0)
-    rng = random.Random(params.get("seed", 3407))
+    num_distractors = resolved["num_distractors"]
+    rng = random.Random(resolved["seed"])
 
     def format_example(example):
         # Identify which tools are actually invoked in this conversation.
@@ -223,8 +470,8 @@ def train_model(params: Dict):
         )
 
     dataset = dataset.train_test_split(
-        test_size=params.get("test_size", 0.2),
-        seed=params.get("seed", 3407),
+        test_size=resolved["test_size"],
+        seed=resolved["seed"],
     )
 
     print(f"Train: {len(dataset['train'])} | Test: {len(dataset['test'])}")
@@ -235,25 +482,44 @@ def train_model(params: Dict):
     # batch_size=1 with 8 gradient accumulation steps gives an effective
     # batch size of 8. Larger per-device batches OOM the GPU at our
     # sequence lengths because attention is quadratic in sequence length.
+    # Bisect summary (see git history for full configs and run logs):
+    #   - Each production callback works individually (bisect-1 through 4).
+    #   - All combinations work EXCEPT packing=False + load_best_model_at_end,
+    #     which causes a reproducible hang at the epoch-1 eval boundary
+    #     (bisect-5 hung, bisect-8 hung).
+    #   - v1-production (load_best + early_stopping + save_total_limit, no
+    #     packing=False) completed successfully.
+    #
+    # DO NOT add packing=False to this config.
     args = SFTConfig(
         dataset_text_field="text",
         output_dir=output_dir,
-        per_device_train_batch_size=params.get("batch_size", 1),
-        per_device_eval_batch_size=params.get("batch_size", 1),
-        gradient_accumulation_steps=params.get("gradient_accumulation_steps", 8),
-        warmup_steps=params.get("warmup_steps", 10),
-        num_train_epochs=params.get("num_train_epochs", 3),
-        learning_rate=params.get("learning_rate", 2e-4),
+        per_device_train_batch_size=resolved["batch_size"],
+        per_device_eval_batch_size=resolved["batch_size"],
+        gradient_accumulation_steps=resolved["gradient_accumulation_steps"],
+        warmup_steps=resolved["warmup_steps"],
+        num_train_epochs=resolved["num_train_epochs"],
+        learning_rate=resolved["learning_rate"],
         logging_steps=1,
         eval_strategy="epoch",
         save_strategy="epoch",
+        save_total_limit=2,
+        load_best_model_at_end=True,
+        metric_for_best_model="eval_loss",
+        greater_is_better=False,
         optim="adamw_8bit",
-        weight_decay=params.get("weight_decay", 0.001),
-        lr_scheduler_type=params.get("lr_scheduler_type", "linear"),
-        seed=params.get("seed", 3407),
+        weight_decay=resolved["weight_decay"],
+        lr_scheduler_type=resolved["lr_scheduler_type"],
+        seed=resolved["seed"],
         report_to="wandb",
+        dataset_num_proc=2,
         max_length=max_seq_length,
     )
+
+    callbacks: list[TrainerCallback] = [
+        MemoryLoggingCallback(),
+        EarlyStoppingCallback(early_stopping_patience=2),
+    ]
 
     trainer = SFTTrainer(
         model=model,
@@ -261,6 +527,7 @@ def train_model(params: Dict):
         train_dataset=dataset["train"],
         eval_dataset=dataset["test"],
         args=args,
+        callbacks=callbacks,
     )
 
     # `train_on_responses_only` masks the loss so the model only learns from
@@ -302,11 +569,12 @@ def train_model(params: Dict):
         hub_url = f"https://huggingface.co/{hub_repo}"
         print(f"Uploaded to {hub_url}")
 
+    run_id = wandb.run.id
     wandb.finish()
 
     return {
         "status": "success",
         "lora_path": lora_dir,
         "hub_url": hub_url,
-        "wandb_run_id": wandb.run.id,
+        "wandb_run_id": run_id,
     }

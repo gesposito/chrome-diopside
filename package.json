@@ -10,12 +10,16 @@
     "format": "bun scripts/format-dataset.ts",
     "commands": "bun scripts/list-cdp-commands.ts",
     "tools": "bun scripts/build-tools.ts",
-    "build": "bun run format && bun run commands && bun run tools"
+    "build": "bun run format && bun run commands && bun run tools",
+    "eval": "bun scripts/eval.ts"
   },
   "devDependencies": {
     "@types/bun": "latest"
   },
   "peerDependencies": {
     "typescript": "^5"
+  },
+  "dependencies": {
+    "@huggingface/hub": "^2.11.0"
   }
 }

@@ -111,14 +111,15 @@ The training pattern follows Cerebrium's endpoint-based model:
 
 2. **HuggingFace token with write access** — needed both to download FunctionGemma and to upload trained adapters to your own repo. Create one at https://huggingface.co/settings/tokens (Type: "Write").
 
-3. **Env vars** — needed locally for `run.py`:
+3. **Local env vars** — copy the example and fill in your keys:
 
    ```bash
-   export CEREBRIUM_API_KEY=...
-   export WANDB_API_KEY=...
+   cp .env.example .env
    ```
 
-   And as Cerebrium secrets (set in their dashboard) so `main.py` can use them at training time:
+   Bun auto-loads `.env` for all local scripts (`run.py`, `eval.ts`). Python scripts inherit it via Bun's child process spawning.
+
+   The same keys also need to be set as **Cerebrium secrets** (in their dashboard) so `main.py` can use them at training time:
 
    ```
    HF_TOKEN          # write-enabled — used to download model AND push trained adapters
@@ -149,12 +150,27 @@ python run.py
 
 1. W&B picks the next set of hyperparameters
 2. `run.py` posts them to the Cerebrium endpoint (async — returns immediately)
-3. Cerebrium spins up a fresh A10 GPU replica
+3. Cerebrium spins up a fresh GPU replica
 4. `main.py` trains FunctionGemma 270M with LoRA on the CDP dataset
 5. Metrics stream back to the W&B run
-6. Trained LoRA adapters are pushed to a HuggingFace Hub repo (auto-created, private)
+6. Trained LoRA adapters are saved to `/persistent-storage/`
 
 Replicas scale to zero between runs — you only pay for actual GPU seconds.
+
+**Sweep runs do NOT push to HuggingFace Hub** (`hub_repo` is omitted). Each run saves its LoRA to Cerebrium's persistent volume only. After the sweep:
+
+1. Compare all runs in the W&B dashboard — sort by `eval/loss`
+2. Pick the winner
+3. Push it to HuggingFace Hub using the `push_lora` endpoint:
+
+```bash
+curl -X POST "https://api.aws.us-east-1.cerebrium.ai/v4/p-xxxxxxxx/chrome-diopside-train/push_lora" \
+  -H "Authorization: Bearer $CEREBRIUM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"params": {"hub_repo": "your-username/chrome-diopside-cdp", "lora_path": "/persistent-storage/functiongemma-cdp-WINNER_WANDB_RUN_ID/lora"}}'
+```
+
+The `wandb_run_id` is visible in both the W&B run URL and the Cerebrium run response.
 
 ### Per-example tool subsetting
 
@@ -228,14 +244,66 @@ The downloaded artifacts are LoRA adapters — to run inference locally on Mac, 
 
 > GGUF conversion is **not** done on Cerebrium. It requires building llama.cpp from source, which needs system packages the slim Debian image doesn't have. Convert locally instead — your Mac already has the build tools.
 
+### Evaluate the trained model
+
+The eval script compares the fine-tuned model against the base FunctionGemma on the held-out test split. It reports tool-name accuracy, required-parameter coverage, and a sample of failures.
+
+Each test example gets the tools it actually needs plus `--num-distractors` random others (default: 2), matching how the model would be used in production with a tool pre-filter. The full 79-tool catalog doesn't fit in the model's 8k context (~137k tokens), so per-example tool subsetting is required at inference time, not just at training time.
+
+**Setup** — inference needs PyTorch + HuggingFace in a local Python venv:
+
+```bash
+uv venv .venv
+source .venv/bin/activate
+uv pip install torch transformers peft
+```
+
+**Run** — three modes depending on where the LoRA lives:
+
+```bash
+# From HuggingFace Hub (requires HF_TOKEN in .env if repo is private)
+bun run eval --hub-repo your-username/chrome-diopside-cdp --python .venv/bin/python
+
+# From a local directory
+bun run eval --lora-dir ./model --python .venv/bin/python
+
+# On Cerebrium GPU (~2-3 min vs ~20 min locally)
+bun run eval --remote /persistent-storage/functiongemma-cdp-WANDB_RUN_ID/lora
+```
+
+The `--remote` flag sends inference to Cerebrium's `run_eval_inference` endpoint instead of running local Python. Requires `CEREBRIUM_API_KEY` and `CEREBRIUM_ENDPOINT_URL` in `.env`. Much faster for iterating on dataset changes or comparing sweep runs.
+
+First run with `--hub-repo` or `--lora-dir` is slow (~20 min on Apple Silicon) because it runs base model inference locally on ~200 test examples. Base predictions are cached in `outputs/eval/base-predictions.json` — subsequent runs reuse them and only run the fine-tuned model.
+
+**Output**:
+
+| File | Format | Content |
+|---|---|---|
+| `outputs/eval/report.md` | Markdown | Summary table, per-method accuracy, failure samples |
+| `outputs/eval/report.json` | JSON | Same data, machine-readable |
+
+**Flags**:
+
+| Flag | Description |
+|---|---|
+| `--hub-repo <id>` | Download LoRA from HuggingFace Hub (local inference) |
+| `--lora-dir <path>` | Use a local LoRA directory (local inference) |
+| `--remote <lora_path>` | Run inference on Cerebrium GPU. Pass the `/persistent-storage/...` path. |
+| `--python <path>` | Python binary for local inference (default: `python3`, use `.venv/bin/python` for the venv) |
+| `--refresh-base` | Re-run base model inference instead of using cache |
+| `--num-distractors <n>` | Random extra tools per example (default: 2). Must fit in 8k context (~4 tools max). |
+| `--max-failures <n>` | Number of failure samples in the report (default: 10) |
+
 ## Project structure
 
 ```
-main.py                 # Cerebrium training endpoint
+main.py                 # Cerebrium training endpoint + push_lora helper
 run.py                  # Local W&B sweep orchestrator
 cerebrium.toml          # Cerebrium deployment config
 requirements.txt        # Python deps for Cerebrium image
 scripts/
+  eval.ts               # Bun — eval orchestrator (dataset split, comparison, report)
+  eval-inference.py     # Python — model forward pass (spawned by eval.ts)
   run-tests.ts          # runs test suites, captures raw CDP logs
   format-dataset.ts     # formats raw logs into training data splits
   list-cdp-commands.ts  # extracts unique CDP commands used
