@@ -12,8 +12,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51666/wrappedlink.html",
-              "frameId": "2AAC84E54684A0C2590FCBC5F02721FE"
+              "url": "http://localhost:51666/wrappedlink.html"
             }
           }
         }
@@ -86,8 +85,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51666/input/button.html",
-              "frameId": "68C06622FDCF36455B29FD390C2F2B8E"
+              "url": "http://localhost:51666/input/button.html"
             }
           }
         }
@@ -160,8 +158,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "data:text/html, <script>var something = \"forbidden\"</script>",
-              "frameId": "F194B1AC993CFF8CAB7D9AF387FD4ADC"
+              "url": "data:text/html, <script>var something = \"forbidden\"</script>"
             }
           }
         }
@@ -179,8 +176,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "data:text/html, <script>var something = \"forbidden\"</script>",
-              "frameId": "F194B1AC993CFF8CAB7D9AF387FD4ADC"
+              "url": "data:text/html, <script>var something = \"forbidden\"</script>"
             }
           }
         }
@@ -200,8 +196,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52648/pdf.html",
-              "frameId": "97F316337BD53D82A344500D317F99E8"
+              "url": "http://localhost:52648/pdf.html"
             }
           }
         }
@@ -289,8 +284,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52384/empty.html",
-              "frameId": "BA052A8D23E1A49225A76AE20AD06B68"
+              "url": "http://localhost:52384/empty.html"
             }
           }
         }
@@ -330,8 +324,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51795/empty.html",
-              "frameId": "9E6090F8334075D0A99B4E14CF1A76E5"
+              "url": "http://localhost:51795/empty.html"
             }
           }
         }
@@ -409,8 +402,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51865/input/touchscreen.html",
-              "frameId": "C63968509C81562812C2315D1A2FD719"
+              "url": "http://localhost:51865/input/touchscreen.html"
             }
           }
         }
@@ -479,8 +471,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51912/cached/one-style.html",
-              "frameId": "2DE4910A9528D2862EF8FE37914681D6"
+              "url": "http://localhost:51912/cached/one-style.html"
             }
           }
         }
@@ -536,8 +527,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51666/input/textarea.html",
-              "frameId": "5404A51FBD9ED794C64FEBC31BB531AD"
+              "url": "http://localhost:51666/input/textarea.html"
             }
           }
         }
@@ -670,8 +660,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51666/input/checkbox.html",
-              "frameId": "AC6041D17C2177F6201792D4820B4108"
+              "url": "http://localhost:51666/input/checkbox.html"
             }
           }
         }
@@ -797,8 +786,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52228/empty.html",
-              "frameId": "1D67CBC9994A0FA80A6AEBAB94712011"
+              "url": "http://localhost:52228/empty.html"
             }
           }
         }
@@ -816,8 +804,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52228/consolelog.html",
-              "frameId": "1D67CBC9994A0FA80A6AEBAB94712011"
+              "url": "http://localhost:52228/consolelog.html"
             }
           }
         }
@@ -837,8 +824,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/network-error",
-              "frameId": "238EDE34091D6B2ECB7C16C29BAB20EC"
+              "url": "http://localhost:51491/network-error"
             }
           }
         }
@@ -856,8 +842,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/grid.html",
-              "frameId": "238EDE34091D6B2ECB7C16C29BAB20EC"
+              "url": "http://localhost:51491/grid.html"
             }
           }
         }
@@ -877,8 +862,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51912/empty.html",
-              "frameId": "F0BB9A71535907103977EA13A07313C4"
+              "url": "http://localhost:51912/empty.html"
             }
           }
         }
@@ -896,8 +880,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51912/empty.html",
-              "frameId": "F0BB9A71535907103977EA13A07313C4"
+              "url": "http://localhost:51912/empty.html"
             }
           }
         }
@@ -915,8 +898,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51912/empty.html",
-              "frameId": "F0BB9A71535907103977EA13A07313C4"
+              "url": "http://localhost:51912/empty.html"
             }
           }
         }
@@ -934,8 +916,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51912/empty.html",
-              "frameId": "F0BB9A71535907103977EA13A07313C4"
+              "url": "http://localhost:51912/empty.html"
             }
           }
         }
@@ -955,8 +936,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51912/cached/one-style.html",
-              "frameId": "8C7FF14B7A0FC860F754D63D37928A3F"
+              "url": "http://localhost:51912/cached/one-style.html"
             }
           }
         }
@@ -1012,8 +992,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52328/empty.html",
-              "frameId": "42A97FCF8BBDB022E076B36E020C3208"
+              "url": "http://localhost:52328/empty.html"
             }
           }
         }
@@ -1031,8 +1010,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52328/empty.html#foo",
-              "frameId": "42A97FCF8BBDB022E076B36E020C3208"
+              "url": "http://localhost:52328/empty.html#foo"
             }
           }
         }
@@ -1052,8 +1030,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51666/wrappedlink.html",
-              "frameId": "0E06AF0350B71103859CCF78EF4795C5"
+              "url": "http://localhost:51666/wrappedlink.html"
             }
           }
         }
@@ -1066,15 +1043,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6023278905731892321.4.6"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -1135,8 +1103,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51912/empty.html",
-              "frameId": "068BDA868B7841A22D03008B9245675D"
+              "url": "http://localhost:51912/empty.html"
             }
           }
         }
@@ -1154,8 +1121,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51912/empty.html",
-              "frameId": "068BDA868B7841A22D03008B9245675D"
+              "url": "http://localhost:51912/empty.html"
             }
           }
         }
@@ -1175,8 +1141,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51666/input/rotatedButton.html",
-              "frameId": "0A77B793CA7A0A5A33944F0DD912479D"
+              "url": "http://localhost:51666/input/rotatedButton.html"
             }
           }
         }
@@ -1249,8 +1214,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51666/empty.html",
-              "frameId": "63ACD31451171017C0F26B1F5D1A4A68"
+              "url": "http://localhost:51666/empty.html"
             }
           }
         }
@@ -1304,8 +1268,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52328/frames/nested-frames.html",
-              "frameId": "0B9FEBE75BE1B79B1772A11EE5D560B5"
+              "url": "http://localhost:52328/frames/nested-frames.html"
             }
           }
         }
@@ -1323,8 +1286,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52328/empty.html",
-              "frameId": "0B9FEBE75BE1B79B1772A11EE5D560B5"
+              "url": "http://localhost:52328/empty.html"
             }
           }
         }
@@ -1344,8 +1306,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51912/empty.html",
-              "frameId": "349F28387D6CF12AF777175459F80C9D"
+              "url": "http://localhost:51912/empty.html"
             }
           }
         }
@@ -1418,8 +1379,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52188/tamperable.html",
-              "frameId": "C0AC3CAE354A8272A169556E7FEE46EF"
+              "url": "http://localhost:52188/tamperable.html"
             }
           }
         }
@@ -1457,8 +1417,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52228/empty.html",
-              "frameId": "2A444A71E984AFEBF1E820A823FF4EF2"
+              "url": "http://localhost:52228/empty.html"
             }
           }
         }
@@ -1494,8 +1453,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://127.0.0.1:52228/grid.html",
-              "frameId": "2A444A71E984AFEBF1E820A823FF4EF2"
+              "url": "http://127.0.0.1:52228/grid.html"
             }
           }
         }
@@ -1515,8 +1473,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51912/cached/one-style.html",
-              "frameId": "0E0369D53463C7136707582EE2127529"
+              "url": "http://localhost:51912/cached/one-style.html"
             }
           }
         }
@@ -1554,8 +1511,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51912/empty.html",
-              "frameId": "0FA2AD3A2D8F2D975D66ADBEA7E1935E"
+              "url": "http://localhost:51912/empty.html"
             }
           }
         }
@@ -1593,8 +1549,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51795/input/scrollable.html",
-              "frameId": "01AFC9926227EB0677C3F70AD032AB8A"
+              "url": "http://localhost:51795/input/scrollable.html"
             }
           }
         }
@@ -1637,8 +1592,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52384/empty.html",
-              "frameId": "A3361D304B843F727FC0CBE0C049E44C"
+              "url": "http://localhost:52384/empty.html"
             }
           }
         }
@@ -1678,8 +1632,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52228/empty.html",
-              "frameId": "3075FF4A3A3E25D86DD52D05B408A84E"
+              "url": "http://localhost:52228/empty.html"
             }
           }
         }
@@ -1752,8 +1705,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51912/csp.html",
-              "frameId": "0E5F51EB4AFEA67DBDDC330B03580EF6"
+              "url": "http://localhost:51912/csp.html"
             }
           }
         }
@@ -1771,8 +1723,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://127.0.0.1:51912/csp.html",
-              "frameId": "0E5F51EB4AFEA67DBDDC330B03580EF6"
+              "url": "http://127.0.0.1:51912/csp.html"
             }
           }
         }
@@ -1792,8 +1743,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51730/input/textarea.html",
-              "frameId": "1A33967B079F8257EE2FB874E908257B"
+              "url": "http://localhost:51730/input/textarea.html"
             }
           }
         }
@@ -2489,8 +2439,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "11B20A587132F9B67A73B614B38431B3"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -2508,8 +2457,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "11B20A587132F9B67A73B614B38431B3"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -2527,8 +2475,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "11B20A587132F9B67A73B614B38431B3"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -2546,8 +2493,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "11B20A587132F9B67A73B614B38431B3"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -2565,8 +2511,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "11B20A587132F9B67A73B614B38431B3"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -2584,8 +2529,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "11B20A587132F9B67A73B614B38431B3"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -2603,8 +2547,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "11B20A587132F9B67A73B614B38431B3"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -2622,8 +2565,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "11B20A587132F9B67A73B614B38431B3"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -2641,8 +2583,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "11B20A587132F9B67A73B614B38431B3"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -2660,8 +2601,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "11B20A587132F9B67A73B614B38431B3"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -2679,8 +2619,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "11B20A587132F9B67A73B614B38431B3"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -2698,8 +2637,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "11B20A587132F9B67A73B614B38431B3"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -2717,8 +2655,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "11B20A587132F9B67A73B614B38431B3"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -2736,8 +2673,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "11B20A587132F9B67A73B614B38431B3"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -2755,8 +2691,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "11B20A587132F9B67A73B614B38431B3"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -2774,8 +2709,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "11B20A587132F9B67A73B614B38431B3"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -2793,8 +2727,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "11B20A587132F9B67A73B614B38431B3"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -2812,8 +2745,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "11B20A587132F9B67A73B614B38431B3"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -2831,8 +2763,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "11B20A587132F9B67A73B614B38431B3"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -2850,8 +2781,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "11B20A587132F9B67A73B614B38431B3"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -2871,8 +2801,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "D9C2817D3ED83F877A0C428AA5B8C07D"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -2890,8 +2819,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/grid.html",
-              "frameId": "D9C2817D3ED83F877A0C428AA5B8C07D"
+              "url": "http://localhost:51491/grid.html"
             }
           }
         }
@@ -2945,8 +2873,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52480/frames/nested-frames.html",
-              "frameId": "B3D353CEADA10B116AB5C9A9FF3C3C27"
+              "url": "http://localhost:52480/frames/nested-frames.html"
             }
           }
         }
@@ -2966,8 +2893,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51912/csp.html",
-              "frameId": "B49FBEE81F4FA14F40DE907DD3034066"
+              "url": "http://localhost:51912/csp.html"
             }
           }
         }
@@ -3005,8 +2931,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52648/pdf.html",
-              "frameId": "FA0ADCD0E07EAC023857BA5AE7777168"
+              "url": "http://localhost:52648/pdf.html"
             }
           }
         }
@@ -3094,8 +3019,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51795/empty.html",
-              "frameId": "7B43306FB9B35A074A04B611580F3816"
+              "url": "http://localhost:51795/empty.html"
             }
           }
         }
@@ -3165,8 +3089,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://127.0.0.1:51795/mobile.html",
-              "frameId": "7B43306FB9B35A074A04B611580F3816"
+              "url": "http://127.0.0.1:51795/mobile.html"
             }
           }
         }
@@ -3186,8 +3109,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51795/empty.html",
-              "frameId": "44D89B6F018F9FEFB025A8E5F383AB2E"
+              "url": "http://localhost:51795/empty.html"
             }
           }
         }
@@ -3205,8 +3127,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://127.0.0.1:51795/input/button.html",
-              "frameId": "44D89B6F018F9FEFB025A8E5F383AB2E"
+              "url": "http://127.0.0.1:51795/input/button.html"
             }
           }
         }
@@ -3279,8 +3200,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51666/offscreenbuttons.html",
-              "frameId": "D436D6C29B659237488991D830F19552"
+              "url": "http://localhost:51666/offscreenbuttons.html"
             }
           }
         }
@@ -3349,15 +3269,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3508105196625810685.4.6"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -3408,15 +3319,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3508105196625810685.4.8"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -3473,15 +3375,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3508105196625810685.4.10"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -3532,15 +3425,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3508105196625810685.4.12"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -3597,15 +3481,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3508105196625810685.4.14"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -3656,15 +3531,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3508105196625810685.4.16"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -3721,15 +3587,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3508105196625810685.4.18"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -3780,15 +3637,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3508105196625810685.4.20"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -3845,15 +3693,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3508105196625810685.4.22"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -3904,15 +3743,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3508105196625810685.4.24"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -3973,8 +3803,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "677D20CE70E908F10B963C7CF1D0EFFD"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -4047,8 +3876,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "8FBB0E49E1CDE6AA637459D289C1956D"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -4121,8 +3949,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52384/empty.html",
-              "frameId": "D50AEC23FCA78118DFCBF96558E03D7B"
+              "url": "http://localhost:52384/empty.html"
             }
           }
         }
@@ -4162,8 +3989,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "E603D2001E9FAB2F8AF3DD801451FC66"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -4236,8 +4062,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51666/input/scrollable.html",
-              "frameId": "AFFC6AC199FB875D90A0FEAC05E88032"
+              "url": "http://localhost:51666/input/scrollable.html"
             }
           }
         }
@@ -4306,15 +4131,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3525039246914689361.4.6"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -4372,8 +4188,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52384/empty.html",
-              "frameId": "AB2EAA6854057DA4CFC2888DA95FD11D"
+              "url": "http://localhost:52384/empty.html"
             }
           }
         }
@@ -4413,8 +4228,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51865/input/touchscreen.html",
-              "frameId": "C6AE3CDFD16682F3D147EF2F12590D12"
+              "url": "http://localhost:51865/input/touchscreen.html"
             }
           }
         }
@@ -4483,8 +4297,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51666/input/scrollable.html",
-              "frameId": "E73E4F3DD0930A78441E6737E124CA30"
+              "url": "http://localhost:51666/input/scrollable.html"
             }
           }
         }
@@ -4557,8 +4370,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52384/empty.html",
-              "frameId": "972FBA98011AA8752AA7BB769ADA37C5"
+              "url": "http://localhost:52384/empty.html"
             }
           }
         }
@@ -4598,8 +4410,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51666/input/scrollable.html",
-              "frameId": "1AD0E6AB34EF2B1B9CE8765069F4CC65"
+              "url": "http://localhost:51666/input/scrollable.html"
             }
           }
         }
@@ -4760,8 +4571,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52480/grid.html",
-              "frameId": "CD9E0B386A14D9599BB99AC21BC4F5B0"
+              "url": "http://localhost:52480/grid.html"
             }
           }
         }
@@ -4781,8 +4591,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51666/input/button.html",
-              "frameId": "EA9C7DD30FE7AB58AC5F7622FF9DB859"
+              "url": "http://localhost:51666/input/button.html"
             }
           }
         }
@@ -4855,8 +4664,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51730/input/textarea.html",
-              "frameId": "EA37FAC144A1CBDBDE9C715D138A1CB8"
+              "url": "http://localhost:51730/input/textarea.html"
             }
           }
         }
@@ -5269,8 +5077,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52228/empty.html",
-              "frameId": "C79A35FDD7036E7F33E35A507C6CFFA4"
+              "url": "http://localhost:52228/empty.html"
             }
           }
         }
@@ -5306,8 +5113,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://127.0.0.1:52228/grid.html",
-              "frameId": "C79A35FDD7036E7F33E35A507C6CFFA4"
+              "url": "http://127.0.0.1:52228/grid.html"
             }
           }
         }
@@ -5327,8 +5133,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51666/wrappedlink.html",
-              "frameId": "9859AFC7AF8A4CE960F4520F2D6944E2"
+              "url": "http://localhost:51666/wrappedlink.html"
             }
           }
         }
@@ -5401,8 +5206,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51666/input/button.html",
-              "frameId": "E5A02BDF216E705B3C1C6B17580DB78D"
+              "url": "http://localhost:51666/input/button.html"
             }
           }
         }
@@ -5475,8 +5279,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51730/input/textarea.html",
-              "frameId": "94A7E721745DFDF42E34EFDD558ACCFE"
+              "url": "http://localhost:51730/input/textarea.html"
             }
           }
         }
@@ -5665,8 +5468,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52328/empty.html",
-              "frameId": "7B5B2151A657824CA0F20BBF60A6CDDB"
+              "url": "http://localhost:52328/empty.html"
             }
           }
         }
@@ -5684,8 +5486,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://127.0.0.1:52328/empty.html",
-              "frameId": "7B5B2151A657824CA0F20BBF60A6CDDB"
+              "url": "http://127.0.0.1:52328/empty.html"
             }
           }
         }
@@ -5705,8 +5506,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "F5D33EBB19B55D2383893CBCF5215A4E"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -5744,8 +5544,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52384/empty.html",
-              "frameId": "EFAB4E21E7651948D779D1A57A982E29"
+              "url": "http://localhost:52384/empty.html"
             }
           }
         }
@@ -5785,8 +5584,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52328/frames/frameset.html",
-              "frameId": "D180A72DDE8268BF0E7366955005802D"
+              "url": "http://localhost:52328/frames/frameset.html"
             }
           }
         }
@@ -5804,8 +5602,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52328/empty.html",
-              "frameId": "D180A72DDE8268BF0E7366955005802D"
+              "url": "http://localhost:52328/empty.html"
             }
           }
         }
@@ -5825,8 +5622,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51912/empty.html",
-              "frameId": "53AEAD3A95C87B7133B3CF0E60F8D098"
+              "url": "http://localhost:51912/empty.html"
             }
           }
         }
@@ -5864,8 +5660,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51795/input/scrollable.html",
-              "frameId": "8C412BB820A0DE261673D29D3CE1535A"
+              "url": "http://localhost:51795/input/scrollable.html"
             }
           }
         }
@@ -5927,15 +5722,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-8008483986875779602.4.8"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -5963,8 +5749,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51912/empty.html",
-              "frameId": "BBF217F1328258B9A1D746864CDF905B"
+              "url": "http://localhost:51912/empty.html"
             }
           }
         }
@@ -6037,8 +5822,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "5EC41DCB1492B4FE6609B209939F15B1"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -6056,8 +5840,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/grid.html",
-              "frameId": "5EC41DCB1492B4FE6609B209939F15B1"
+              "url": "http://localhost:51491/grid.html"
             }
           }
         }
@@ -6113,8 +5896,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51666/input/checkbox.html",
-              "frameId": "5E58E794140CDCA897B519FCAB9C34E5"
+              "url": "http://localhost:51666/input/checkbox.html"
             }
           }
         }
@@ -6240,8 +6022,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51666/input/scrollable.html",
-              "frameId": "19E2AA773CC07439BBFD6E4083F40C4F"
+              "url": "http://localhost:51666/input/scrollable.html"
             }
           }
         }
@@ -6314,8 +6095,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52384/empty.html",
-              "frameId": "DD616A7DF8F9FE994C3DD85BAC996C83"
+              "url": "http://localhost:52384/empty.html"
             }
           }
         }
@@ -6355,8 +6135,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51491/empty.html",
-              "frameId": "8830D32608E2EAE8A26B8CED232ED90D"
+              "url": "http://localhost:51491/empty.html"
             }
           }
         }
@@ -6394,8 +6173,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "asdf",
-              "frameId": "021A6EDDE53C1FEE50EDAF565639525E"
+              "url": "asdf"
             }
           }
         }
@@ -6413,8 +6191,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "asdf",
-              "frameId": "021A6EDDE53C1FEE50EDAF565639525E"
+              "url": "asdf"
             }
           }
         }
@@ -6432,8 +6209,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "asdf",
-              "frameId": "021A6EDDE53C1FEE50EDAF565639525E"
+              "url": "asdf"
             }
           }
         }
@@ -6451,8 +6227,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "asdf",
-              "frameId": "021A6EDDE53C1FEE50EDAF565639525E"
+              "url": "asdf"
             }
           }
         }
@@ -6470,8 +6245,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "asdf",
-              "frameId": "021A6EDDE53C1FEE50EDAF565639525E"
+              "url": "asdf"
             }
           }
         }
@@ -6489,8 +6263,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "asdf",
-              "frameId": "021A6EDDE53C1FEE50EDAF565639525E"
+              "url": "asdf"
             }
           }
         }
@@ -6508,8 +6281,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "asdf",
-              "frameId": "021A6EDDE53C1FEE50EDAF565639525E"
+              "url": "asdf"
             }
           }
         }
@@ -6527,8 +6299,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "asdf",
-              "frameId": "021A6EDDE53C1FEE50EDAF565639525E"
+              "url": "asdf"
             }
           }
         }
@@ -6546,8 +6317,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "asdf",
-              "frameId": "021A6EDDE53C1FEE50EDAF565639525E"
+              "url": "asdf"
             }
           }
         }
@@ -6565,8 +6335,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "asdf",
-              "frameId": "021A6EDDE53C1FEE50EDAF565639525E"
+              "url": "asdf"
             }
           }
         }
@@ -6584,8 +6353,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "asdf",
-              "frameId": "021A6EDDE53C1FEE50EDAF565639525E"
+              "url": "asdf"
             }
           }
         }
@@ -6603,8 +6371,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "asdf",
-              "frameId": "021A6EDDE53C1FEE50EDAF565639525E"
+              "url": "asdf"
             }
           }
         }
@@ -6622,8 +6389,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "asdf",
-              "frameId": "021A6EDDE53C1FEE50EDAF565639525E"
+              "url": "asdf"
             }
           }
         }
@@ -6641,8 +6407,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "asdf",
-              "frameId": "021A6EDDE53C1FEE50EDAF565639525E"
+              "url": "asdf"
             }
           }
         }
@@ -6660,8 +6425,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "asdf",
-              "frameId": "021A6EDDE53C1FEE50EDAF565639525E"
+              "url": "asdf"
             }
           }
         }
@@ -6679,8 +6443,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "asdf",
-              "frameId": "021A6EDDE53C1FEE50EDAF565639525E"
+              "url": "asdf"
             }
           }
         }
@@ -6698,8 +6461,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "asdf",
-              "frameId": "021A6EDDE53C1FEE50EDAF565639525E"
+              "url": "asdf"
             }
           }
         }
@@ -6717,8 +6479,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "asdf",
-              "frameId": "021A6EDDE53C1FEE50EDAF565639525E"
+              "url": "asdf"
             }
           }
         }
@@ -6736,8 +6497,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "asdf",
-              "frameId": "021A6EDDE53C1FEE50EDAF565639525E"
+              "url": "asdf"
             }
           }
         }
@@ -6755,8 +6515,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "asdf",
-              "frameId": "021A6EDDE53C1FEE50EDAF565639525E"
+              "url": "asdf"
             }
           }
         }
@@ -6776,8 +6535,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51795/input/scrollable.html",
-              "frameId": "EC0F57343B513180558233BAF39F2267"
+              "url": "http://localhost:51795/input/scrollable.html"
             }
           }
         }
@@ -7096,8 +6854,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52328/frames/lazy-frame.html",
-              "frameId": "FF26A475201FA8D1B90A003AB43044BC"
+              "url": "http://localhost:52328/frames/lazy-frame.html"
             }
           }
         }
@@ -7117,8 +6874,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51666/input/button.html",
-              "frameId": "57EDA48D49788D8736501F49E666E202"
+              "url": "http://localhost:51666/input/button.html"
             }
           }
         }
@@ -7189,8 +6945,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51666/input/button.html",
-              "frameId": "57EDA48D49788D8736501F49E666E202"
+              "url": "http://localhost:51666/input/button.html"
             }
           }
         }
@@ -7263,8 +7018,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51912/empty.html",
-              "frameId": "F8B8AE9BC801003C5D2FA4693B76B698"
+              "url": "http://localhost:51912/empty.html"
             }
           }
         }
@@ -7302,8 +7056,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:52188/empty.html",
-              "frameId": "B8924B6D2036A5FED31B225485ED1884"
+              "url": "http://localhost:52188/empty.html"
             }
           }
         }
@@ -7321,8 +7074,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://127.0.0.1:52188/empty.html",
-              "frameId": "B8924B6D2036A5FED31B225485ED1884"
+              "url": "http://127.0.0.1:52188/empty.html"
             }
           }
         }
@@ -7342,8 +7094,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51912/pdf.html",
-              "frameId": "D21A33482A955740FED5B72B8C758533"
+              "url": "http://localhost:51912/pdf.html"
             }
           }
         }
@@ -7397,8 +7148,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51912/empty.html",
-              "frameId": "23867F1887CC913AD7821FB9513C5333"
+              "url": "http://localhost:51912/empty.html"
             }
           }
         }
@@ -7471,8 +7221,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51666/input/scrollable.html",
-              "frameId": "F270C70C1CA54E38622AEC6D3A9D4099"
+              "url": "http://localhost:51666/input/scrollable.html"
             }
           }
         }
@@ -7545,8 +7294,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51912/empty.html",
-              "frameId": "5EC1906DAD9F94F5E03D5915691C1F69"
+              "url": "http://localhost:51912/empty.html"
             }
           }
         }
@@ -7564,8 +7312,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51912/empty.html",
-              "frameId": "5EC1906DAD9F94F5E03D5915691C1F69"
+              "url": "http://localhost:51912/empty.html"
             }
           }
         }
@@ -7583,8 +7330,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51912/empty.html",
-              "frameId": "5EC1906DAD9F94F5E03D5915691C1F69"
+              "url": "http://localhost:51912/empty.html"
             }
           }
         }
@@ -7605,7 +7351,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8915/drag-n-drop.html",
-              "frameId": "4CC9167F92F382274ABE1F9DCBD10F01",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -7619,15 +7364,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "2972693055994981557.4.5"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -7652,15 +7388,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "2972693055994981557.4.8"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -7732,7 +7459,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html",
-              "frameId": "85DDC13CB8D6EE52DEAAB913EF19493C",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -7752,7 +7478,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/grid.html",
-              "frameId": "85DDC13CB8D6EE52DEAAB913EF19493C",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -7810,7 +7535,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/empty.html",
-              "frameId": "3342C1FCFFB6E8FB2888DD7AF1B0D875",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -7830,7 +7554,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/one-style.html",
-              "frameId": "3342C1FCFFB6E8FB2888DD7AF1B0D875",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -7862,15 +7585,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-7656238370322962564.8.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -7952,7 +7666,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8911/drag-n-drop.html",
-              "frameId": "F2F419498C43C2D66EC68B9DA6C8AA55",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -7966,15 +7679,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "7396375844391747772.4.5"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -7999,15 +7703,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "7396375844391747772.4.8"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -8079,26 +7774,7 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/input/button.html",
-              "frameId": "F5725210990BCC28EA186AE745076257",
               "referrerPolicy": "unsafeUrl"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "role": "user",
-      "content": "run a script on the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-8439571704489798304.4.6"
             }
           }
         }
@@ -8119,25 +7795,8 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/empty.html#hash",
-              "frameId": "F2D2D8385676227F6753C00CE584D47B",
               "referrerPolicy": "unsafeUrl"
             }
-          }
-        }
-      ]
-    },
-    {
-      "role": "user",
-      "content": "reload this page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.reload",
-            "arguments": {}
           }
         }
       ]
@@ -8157,41 +7816,8 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html",
-              "frameId": "BD33466E3DCC6D38F703332C3388C3D7",
               "referrerPolicy": "unsafeUrl"
             }
-          }
-        }
-      ]
-    },
-    {
-      "role": "user",
-      "content": "reload the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.reload",
-            "arguments": {}
-          }
-        }
-      ]
-    },
-    {
-      "role": "user",
-      "content": "refresh the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.reload",
-            "arguments": {}
           }
         }
       ]
@@ -8211,7 +7837,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/empty.html",
-              "frameId": "2C132EFF647686829DA07A906D91CC56",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -8231,7 +7856,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/one-style.html",
-              "frameId": "2C132EFF647686829DA07A906D91CC56",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -8253,7 +7877,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/input/button.html",
-              "frameId": "D9B7ED33D98D92C6F773A638816CC0DC",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -8272,7 +7895,6 @@
           "function": {
             "name": "DOM.scrollIntoViewIfNeeded",
             "arguments": {
-              "objectId": "9076726919701172618.4.5",
               "rect": {
                 "x": 1900,
                 "y": 1910,
@@ -8345,7 +7967,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8911/input/rotatedButton.html",
-              "frameId": "418713C562C35EB0F264B72019BAF522",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -8359,15 +7980,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-7287978521595915649.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -8431,7 +8043,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8919/one-style.html",
-              "frameId": "1645D950955ED31BE13F98914D6D55CD",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -8451,7 +8062,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8919/empty.html",
-              "frameId": "1645D950955ED31BE13F98914D6D55CD",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -8465,15 +8075,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6011541482166943357.6.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -8555,7 +8156,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8995/one-style.html",
-              "frameId": "413D4AD7A611C44699D6BF07721FECAC",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -8575,7 +8175,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8995/empty.html",
-              "frameId": "413D4AD7A611C44699D6BF07721FECAC",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -8597,7 +8196,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8911/input/button.html",
-              "frameId": "8FD214FE7BDAFD37293D0E5AD927BA5C",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -8616,7 +8214,6 @@
           "function": {
             "name": "DOM.scrollIntoViewIfNeeded",
             "arguments": {
-              "objectId": "-5235922243203493063.4.5",
               "rect": {
                 "x": 20,
                 "y": 10,
@@ -8689,7 +8286,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8983/serviceworkers/fetch/sw.html",
-              "frameId": "DE653B1329F4BB32A98BB35A9F52789D",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -8709,7 +8305,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8983/serviceworkers/fetch/sw.html",
-              "frameId": "DE653B1329F4BB32A98BB35A9F52789D",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -8731,7 +8326,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8911/input/scrollable.html",
-              "frameId": "16EF99E9C62D03C11F85EB72D41FA4B3",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -8745,15 +8339,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6418912433608833497.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -8781,15 +8366,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6418912433608833497.4.7"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -8811,15 +8387,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6418912433608833497.4.10"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -8852,7 +8419,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8915/input/textarea.html",
-              "frameId": "CDC7BD422088A0D8145BA666CAB73CED",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -9570,7 +9136,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8919/input/button.html",
-              "frameId": "030A25C2FADCDA5F82F5B43864B43D16",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -9584,15 +9149,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5022672203209850602.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -9656,7 +9212,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/drag-n-drop.html",
-              "frameId": "914C6BE30FD04955F03E04695AD2E7A2",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -9670,15 +9225,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-6586086818131178384.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -9703,15 +9249,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-6586086818131178384.4.7"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -9759,15 +9296,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -9789,15 +9317,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.7"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -9864,15 +9383,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.10"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -9894,15 +9404,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.13"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -9969,15 +9470,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.16"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -9999,15 +9491,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.19"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -10074,15 +9557,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.22"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -10104,15 +9578,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.25"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -10179,15 +9644,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.28"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -10209,15 +9665,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.31"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -10284,15 +9731,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.34"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -10314,15 +9752,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.37"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -10389,15 +9818,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.40"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -10419,15 +9839,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.43"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -10494,15 +9905,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.46"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -10524,15 +9926,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.49"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -10599,15 +9992,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.52"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -10629,15 +10013,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.55"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -10704,15 +10079,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.58"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -10734,15 +10100,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.61"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -10809,15 +10166,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.64"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -10839,15 +10187,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.67"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -10914,15 +10253,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.70"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -10944,15 +10274,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.73"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -11019,15 +10340,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.76"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -11049,15 +10361,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.79"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -11124,15 +10427,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.82"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -11154,15 +10448,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.85"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -11234,7 +10519,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8919/main.html",
-              "frameId": "C8B48B4F92C25718ADD228AEC8F0BD65",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -11248,13 +10532,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -11396,22 +10673,6 @@
           }
         }
       ]
-    },
-    {
-      "role": "user",
-      "content": "refresh the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.reload",
-            "arguments": {}
-          }
-        }
-      ]
     }
   ],
   [
@@ -11428,7 +10689,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8911/input/button.html",
-              "frameId": "60C6B737B221D5823ED9D665607E8352",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -11505,7 +10765,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://127.0.0.1:8927/title.html",
-              "frameId": "670E0873F17D912A96F33169A8C3C3CA",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -11525,7 +10784,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8927/empty.html",
-              "frameId": "670E0873F17D912A96F33169A8C3C3CA",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -11547,7 +10805,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8971/empty.html",
-              "frameId": "DCE9F61CD30EC79C6BF0868EF0F07868",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -11567,7 +10824,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8971/grid.html",
-              "frameId": "DCE9F61CD30EC79C6BF0868EF0F07868",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -11589,7 +10845,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/input/textarea.html",
-              "frameId": "80B2F978CE2C59D9897D91AD4C937726",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -11629,25 +10884,8 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8919/empty.html",
-              "frameId": "AACC2C79B29DA78F66A07625EFEDCEFE",
               "referrerPolicy": "unsafeUrl"
             }
-          }
-        }
-      ]
-    },
-    {
-      "role": "user",
-      "content": "reload the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.reload",
-            "arguments": {}
           }
         }
       ]
@@ -11667,7 +10905,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/input/scrollable.html",
-              "frameId": "86C21C4CCC4934BB44E406691D7A7045",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -11681,15 +10918,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "570644954564945912.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -11722,7 +10950,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8919/input/button.html",
-              "frameId": "5D6680FCEC4B2FD4BDBD9D505C0F8411",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -11741,7 +10968,6 @@
           "function": {
             "name": "DOM.scrollIntoViewIfNeeded",
             "arguments": {
-              "objectId": "9122176613947186605.4.6",
               "rect": {
                 "x": 1900,
                 "y": 1910,
@@ -11814,7 +11040,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8911/empty.html",
-              "frameId": "98844206140A693434564748C8ECBDEA",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -11828,13 +11053,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -11992,7 +11210,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html",
-              "frameId": "370DD8A1885A304DE77453DFF0177D59",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -12012,7 +11229,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html",
-              "frameId": "370DD8A1885A304DE77453DFF0177D59",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -12032,7 +11248,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html",
-              "frameId": "370DD8A1885A304DE77453DFF0177D59",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -12052,7 +11267,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html",
-              "frameId": "370DD8A1885A304DE77453DFF0177D59",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -12072,7 +11286,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html",
-              "frameId": "370DD8A1885A304DE77453DFF0177D59",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -12092,7 +11305,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html",
-              "frameId": "370DD8A1885A304DE77453DFF0177D59",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -12114,7 +11326,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8931/empty.html",
-              "frameId": "EA7092590610895054ED88643C5B6AE6",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -12134,7 +11345,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8931/consolelog.html",
-              "frameId": "EA7092590610895054ED88643C5B6AE6",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -12156,7 +11366,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/input/button.html",
-              "frameId": "83BCA506D7A2E60DB2917710F053CCA0",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -12175,7 +11384,6 @@
           "function": {
             "name": "DOM.scrollIntoViewIfNeeded",
             "arguments": {
-              "objectId": "9030196311250523557.4.6",
               "rect": {
                 "x": 20,
                 "y": 10,
@@ -12248,7 +11456,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8915/input/scrollable.html",
-              "frameId": "98E043D32B78F5E24A8F969332E2EC59",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -12262,15 +11469,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-3777216211355158743.4.5"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -12303,7 +11501,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8915/input/textarea.html",
-              "frameId": "2C88C8C0E7C45ED939E4AD6B7CB17E64",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -12387,7 +11584,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8911/input/textarea.html",
-              "frameId": "B8D0D7A81D97A8CB0D0996CF911463E4",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -12427,7 +11623,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8911/input/checkbox.html",
-              "frameId": "E1B0BC3378BD2E776CE5729BA8EA9AA5",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -12441,15 +11636,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6953552916205855738.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -12505,15 +11691,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6953552916205855738.4.7"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -12577,7 +11754,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://127.0.0.1:8959/empty.html",
-              "frameId": "367FD70EEB7BA696170695C6D8C1A719",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -12597,7 +11773,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "https://localhost:8960/empty.html",
-              "frameId": "367FD70EEB7BA696170695C6D8C1A719",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -12619,7 +11794,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/empty.html",
-              "frameId": "9023442637CF7663F6EDEE397A365F1D",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -12633,15 +11807,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "4662347826478222596.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -12686,13 +11851,6 @@
               "modifiers": 0,
               "clickCount": 1
             }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
           }
         },
         {
@@ -12849,15 +12007,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-5271971279635529688.2.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -12910,15 +12059,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-5271971279635529688.2.7"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -12982,7 +12122,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8911/empty.html",
-              "frameId": "8D1B0B81AD5AF093C2421B980BFD457F",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -12996,15 +12135,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-5881383464572598798.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -13049,13 +12179,6 @@
               "modifiers": 0,
               "clickCount": 1
             }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
           }
         },
         {
@@ -13215,7 +12338,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8915/counter.html",
-              "frameId": "157FA44E895E3026112E977B296A4DBB",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -13229,13 +12351,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -13393,7 +12508,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8919/drag-n-drop.html",
-              "frameId": "CB1A4BB5CA6CC04069D0EB0187CA0BD3",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -13407,15 +12521,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-3049068651071432073.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -13440,15 +12545,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-3049068651071432073.4.7"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -13520,7 +12616,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/input/textarea.html",
-              "frameId": "1E070F572297370C8510AB1A2FECB2B0",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -13560,7 +12655,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/input/button.html",
-              "frameId": "07223BA5221149A583FBB503C77839A9",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -13574,15 +12668,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8873170793386335846.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -13646,7 +12731,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html",
-              "frameId": "54C722E4B114ED0BA4356D3F9F6EC797",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -13660,15 +12744,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-871087462877044577.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -13713,13 +12788,6 @@
               "modifiers": 0,
               "clickCount": 1
             }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
           }
         },
         {
@@ -13879,7 +12947,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8911/input/scrollable.html",
-              "frameId": "5D407B706B89A9B48AB23A2A1858F105",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -13893,15 +12960,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "1723236761406456459.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -13965,41 +13023,8 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html",
-              "frameId": "7BA9BAB5C3B38F650E2CF334E16D5E8D",
               "referrerPolicy": "unsafeUrl"
             }
-          }
-        }
-      ]
-    },
-    {
-      "role": "user",
-      "content": "reload this page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.reload",
-            "arguments": {}
-          }
-        }
-      ]
-    },
-    {
-      "role": "user",
-      "content": "hit refresh"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.reload",
-            "arguments": {}
           }
         }
       ]
@@ -14019,7 +13044,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/drag-n-drop.html",
-              "frameId": "B5FDC1D3D2FC7BCB5D45B092EA9C5181",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -14033,15 +13057,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8142237155610510739.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -14066,15 +13081,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8142237155610510739.4.7"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -14146,25 +13152,8 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8931/empty.html",
-              "frameId": "0DEBEE232557B7D91C3B2380D5A2CCC6",
               "referrerPolicy": "unsafeUrl"
             }
-          }
-        }
-      ]
-    },
-    {
-      "role": "user",
-      "content": "evaluate code in the browser"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.reload",
-            "arguments": {}
           }
         }
       ]
@@ -14184,7 +13173,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8987/a",
-              "frameId": "002FFDBA2A2DE72DBFA9CE88BC148CE4",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -14204,7 +13192,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8987/b",
-              "frameId": "002FFDBA2A2DE72DBFA9CE88BC148CE4",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -14226,7 +13213,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/empty.html",
-              "frameId": "1FF33D4693877BCE558C21D4F6E9877D",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -14246,7 +13232,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://127.0.0.1:8923/empty.html",
-              "frameId": "1FF33D4693877BCE558C21D4F6E9877D",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -14268,25 +13253,8 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8927/empty.html",
-              "frameId": "C572C1F551B8E2FC8253C7E7F22A6990",
               "referrerPolicy": "unsafeUrl"
             }
-          }
-        }
-      ]
-    },
-    {
-      "role": "user",
-      "content": "reload the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.reload",
-            "arguments": {}
           }
         }
       ]
@@ -14304,7 +13272,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://127.0.0.1:8927/grid.html",
-              "frameId": "C572C1F551B8E2FC8253C7E7F22A6990",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -14326,7 +13293,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8915/frames/one-frame.html",
-              "frameId": "7718DFCF25B671E565AF07EC0293B6FC",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -14346,7 +13312,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8915/empty.html",
-              "frameId": "7718DFCF25B671E565AF07EC0293B6FC",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -14368,7 +13333,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html",
-              "frameId": "950821D1F2F8BFDAEA5E7A5A2A93076A",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -14388,7 +13352,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://127.0.0.1:8907/empty.html",
-              "frameId": "950821D1F2F8BFDAEA5E7A5A2A93076A",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -14410,7 +13373,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8919/input/textarea.html",
-              "frameId": "BB249448927FC4FFA466B381A7BE51E6",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -14540,7 +13502,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8911/input/textarea.html",
-              "frameId": "4EA029B4C75BA4B0A09479617240A0F9",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -14967,7 +13928,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8983/empty.html",
-              "frameId": "12738B1139ACECC53D3BB6212DCEA743",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -14987,7 +13947,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8983/one-style.html",
-              "frameId": "12738B1139ACECC53D3BB6212DCEA743",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -15009,7 +13968,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/input/scrollable.html",
-              "frameId": "BE9D971AC2EB383FA5D141A17D289153",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -15023,15 +13981,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5016221559426647107.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -15087,15 +14036,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5016221559426647107.4.7"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -15159,7 +14099,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:9003/load-event/load-event.html",
-              "frameId": "E7C5688364DD3F3B1F7B1B786CBAFCEC",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -15179,7 +14118,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:9003/empty.html",
-              "frameId": "E7C5688364DD3F3B1F7B1B786CBAFCEC",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -15235,15 +14173,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-2950574368641745278.2.5"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -15307,7 +14236,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/input/checkbox.html",
-              "frameId": "1579917381BD91055FB793D7E3E60C6F",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -15321,15 +14249,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3406973925363885535.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -15385,15 +14304,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3406973925363885535.4.7"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -15457,7 +14367,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8919/input/textarea.html",
-              "frameId": "D32A67FF033D76D2944F2666E55AEE59",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -15489,15 +14398,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "2408997724715295606.4.6"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -15623,7 +14523,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/input/button.html",
-              "frameId": "30DBFB9B74FE4F9CE1297FE4E832E0A3",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -15643,7 +14542,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/empty.html",
-              "frameId": "30DBFB9B74FE4F9CE1297FE4E832E0A3",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -15665,7 +14563,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8911/input/button.html",
-              "frameId": "E6308F21AFBCE933E6DD3A4C2C65F820",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -15685,7 +14582,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8911/input/button.html",
-              "frameId": "E6308F21AFBCE933E6DD3A4C2C65F820",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -15707,7 +14603,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html",
-              "frameId": "A9B092E50409A182BD7D04FDD838581C",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -15721,13 +14616,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -15885,25 +14773,8 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html",
-              "frameId": "DF69AC86C55D8912F25A4907850A4FE2",
               "referrerPolicy": "unsafeUrl"
             }
-          }
-        }
-      ]
-    },
-    {
-      "role": "user",
-      "content": "reload the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.reload",
-            "arguments": {}
           }
         }
       ]
@@ -15923,26 +14794,7 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8915/input/button.html",
-              "frameId": "E0E2CE45D87E344AC4A75184E02B53C4",
               "referrerPolicy": "unsafeUrl"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "role": "user",
-      "content": "evaluate code in the browser"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "7000870094066256598.4.6"
             }
           }
         }
@@ -16001,7 +14853,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8979/empty.html",
-              "frameId": "2EF0CC3733D3EEE4F40DA38937C742DD",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16021,7 +14872,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8979/empty.html",
-              "frameId": "2EF0CC3733D3EEE4F40DA38937C742DD",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16041,7 +14891,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8979/empty.html",
-              "frameId": "2EF0CC3733D3EEE4F40DA38937C742DD",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16061,7 +14910,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8979/empty.html",
-              "frameId": "2EF0CC3733D3EEE4F40DA38937C742DD",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16081,7 +14929,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8979/empty.html",
-              "frameId": "2EF0CC3733D3EEE4F40DA38937C742DD",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16101,7 +14948,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8979/empty.html",
-              "frameId": "2EF0CC3733D3EEE4F40DA38937C742DD",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16121,7 +14967,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8979/empty.html",
-              "frameId": "2EF0CC3733D3EEE4F40DA38937C742DD",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16141,7 +14986,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8979/empty.html",
-              "frameId": "2EF0CC3733D3EEE4F40DA38937C742DD",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16161,7 +15005,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8979/empty.html",
-              "frameId": "2EF0CC3733D3EEE4F40DA38937C742DD",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16181,7 +15024,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8979/empty.html",
-              "frameId": "2EF0CC3733D3EEE4F40DA38937C742DD",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16201,7 +15043,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8979/empty.html",
-              "frameId": "2EF0CC3733D3EEE4F40DA38937C742DD",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16221,7 +15062,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8979/empty.html",
-              "frameId": "2EF0CC3733D3EEE4F40DA38937C742DD",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16241,7 +15081,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8979/empty.html",
-              "frameId": "2EF0CC3733D3EEE4F40DA38937C742DD",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16261,7 +15100,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8979/empty.html",
-              "frameId": "2EF0CC3733D3EEE4F40DA38937C742DD",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16281,7 +15119,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8979/empty.html",
-              "frameId": "2EF0CC3733D3EEE4F40DA38937C742DD",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16301,7 +15138,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8979/empty.html",
-              "frameId": "2EF0CC3733D3EEE4F40DA38937C742DD",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16321,7 +15157,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8979/empty.html",
-              "frameId": "2EF0CC3733D3EEE4F40DA38937C742DD",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16341,7 +15176,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8979/empty.html",
-              "frameId": "2EF0CC3733D3EEE4F40DA38937C742DD",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16361,7 +15195,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8979/empty.html",
-              "frameId": "2EF0CC3733D3EEE4F40DA38937C742DD",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16381,7 +15214,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8979/empty.html",
-              "frameId": "2EF0CC3733D3EEE4F40DA38937C742DD",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16403,7 +15235,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html",
-              "frameId": "F92ED07A29EE408E5F9A081D76140C22",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16423,7 +15254,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html",
-              "frameId": "F92ED07A29EE408E5F9A081D76140C22",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16443,7 +15273,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html",
-              "frameId": "F92ED07A29EE408E5F9A081D76140C22",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16463,7 +15292,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html",
-              "frameId": "F92ED07A29EE408E5F9A081D76140C22",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16483,7 +15311,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html",
-              "frameId": "F92ED07A29EE408E5F9A081D76140C22",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16503,7 +15330,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html",
-              "frameId": "F92ED07A29EE408E5F9A081D76140C22",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16523,7 +15349,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html",
-              "frameId": "F92ED07A29EE408E5F9A081D76140C22",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16543,7 +15368,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html",
-              "frameId": "F92ED07A29EE408E5F9A081D76140C22",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16563,7 +15387,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html",
-              "frameId": "F92ED07A29EE408E5F9A081D76140C22",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16583,7 +15406,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html",
-              "frameId": "F92ED07A29EE408E5F9A081D76140C22",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16645,7 +15467,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8911/empty.html",
-              "frameId": "DD6595AE29C6E010AAA78A0E481B7636",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -16659,15 +15480,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -16726,15 +15538,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.7"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -16787,15 +15590,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.10"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -16854,15 +15648,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.13"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -16915,15 +15700,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.16"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -16982,15 +15758,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.19"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -17043,15 +15810,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.22"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -17110,15 +15868,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.25"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -17171,15 +15920,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.28"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -17238,15 +15978,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.31"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -17299,15 +16030,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.34"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -17366,15 +16088,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.37"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -17427,15 +16140,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.40"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -17494,15 +16198,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.43"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -17555,15 +16250,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.46"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -17622,15 +16308,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.49"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -17683,15 +16360,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.52"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -17750,15 +16418,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.55"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -17811,15 +16470,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.58"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -17878,15 +16528,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.61"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -17939,15 +16580,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.64"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -18006,15 +16638,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.67"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -18067,15 +16690,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.70"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -18134,15 +16748,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.73"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -18195,15 +16800,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.76"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -18262,15 +16858,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.79"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -18323,15 +16910,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.82"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -18390,15 +16968,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.85"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -18454,15 +17023,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.88"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -18515,15 +17075,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.91"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -18624,15 +17175,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1345735438923752063.2.5"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -18693,7 +17235,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8919/input/scrollable.html",
-              "frameId": "72E6A54835C678AED44AF35EF912BCD5",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -18707,15 +17248,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-677942101547522174.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -18774,15 +17306,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-677942101547522174.4.7"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -18835,15 +17358,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-677942101547522174.4.10"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -18902,15 +17416,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-677942101547522174.4.13"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -18966,15 +17471,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-677942101547522174.4.16"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -19035,7 +17531,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "asdf",
-              "frameId": "E3C99D64AF506FAA6AF6A2A7AAC2E531",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -19055,7 +17550,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "asdf",
-              "frameId": "E3C99D64AF506FAA6AF6A2A7AAC2E531",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -19075,7 +17569,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "asdf",
-              "frameId": "E3C99D64AF506FAA6AF6A2A7AAC2E531",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -19095,7 +17588,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "asdf",
-              "frameId": "E3C99D64AF506FAA6AF6A2A7AAC2E531",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -19115,7 +17607,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "asdf",
-              "frameId": "E3C99D64AF506FAA6AF6A2A7AAC2E531",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -19135,7 +17626,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "asdf",
-              "frameId": "E3C99D64AF506FAA6AF6A2A7AAC2E531",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -19155,7 +17645,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "asdf",
-              "frameId": "E3C99D64AF506FAA6AF6A2A7AAC2E531",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -19175,7 +17664,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "asdf",
-              "frameId": "E3C99D64AF506FAA6AF6A2A7AAC2E531",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -19195,7 +17683,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "asdf",
-              "frameId": "E3C99D64AF506FAA6AF6A2A7AAC2E531",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -19215,7 +17702,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "asdf",
-              "frameId": "E3C99D64AF506FAA6AF6A2A7AAC2E531",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -19235,7 +17721,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "asdf",
-              "frameId": "E3C99D64AF506FAA6AF6A2A7AAC2E531",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -19255,7 +17740,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "asdf",
-              "frameId": "E3C99D64AF506FAA6AF6A2A7AAC2E531",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -19275,7 +17759,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "asdf",
-              "frameId": "E3C99D64AF506FAA6AF6A2A7AAC2E531",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -19295,7 +17778,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "asdf",
-              "frameId": "E3C99D64AF506FAA6AF6A2A7AAC2E531",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -19315,7 +17797,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "asdf",
-              "frameId": "E3C99D64AF506FAA6AF6A2A7AAC2E531",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -19335,7 +17816,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "asdf",
-              "frameId": "E3C99D64AF506FAA6AF6A2A7AAC2E531",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -19355,7 +17835,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "asdf",
-              "frameId": "E3C99D64AF506FAA6AF6A2A7AAC2E531",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -19375,7 +17854,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "asdf",
-              "frameId": "E3C99D64AF506FAA6AF6A2A7AAC2E531",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -19395,7 +17873,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "asdf",
-              "frameId": "E3C99D64AF506FAA6AF6A2A7AAC2E531",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -19415,7 +17892,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "asdf",
-              "frameId": "E3C99D64AF506FAA6AF6A2A7AAC2E531",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -19437,25 +17913,8 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "data:text/html,hello",
-              "frameId": "292B06EEB571250BBBC36930B4E0FC20",
               "referrerPolicy": "unsafeUrl"
             }
-          }
-        }
-      ]
-    },
-    {
-      "role": "user",
-      "content": "refresh the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.reload",
-            "arguments": {}
           }
         }
       ]
@@ -19475,7 +17934,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/wrappedlink.html",
-              "frameId": "DD5E605D77BD9596C64F3AAE2640A940",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -19489,15 +17947,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8189427713340346669.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -19561,7 +18010,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8919/empty.html",
-              "frameId": "292378172A222281E55278F0CF92AAA8",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -19575,13 +18023,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -19739,7 +18180,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8919/input/scrollable.html",
-              "frameId": "D2B32EFC3E21A99E17B75B021CCC15C2",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -19753,15 +18193,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6507358798880804278.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -19820,15 +18251,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6507358798880804278.4.7"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -19884,15 +18306,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6507358798880804278.4.10"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -19945,15 +18358,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6507358798880804278.4.13"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -20012,15 +18416,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6507358798880804278.4.16"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -20073,15 +18468,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6507358798880804278.4.19"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -20140,15 +18526,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6507358798880804278.4.22"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -20201,15 +18578,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6507358798880804278.4.25"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -20268,15 +18636,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6507358798880804278.4.28"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -20329,15 +18688,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6507358798880804278.4.31"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -20401,7 +18751,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8927/one-style.html",
-              "frameId": "63039F9A2CBF5697487E92783F078DD0",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -20415,15 +18764,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-8048852660575059522.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -20471,22 +18811,6 @@
           }
         }
       ]
-    },
-    {
-      "role": "user",
-      "content": "reload the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.reload",
-            "arguments": {}
-          }
-        }
-      ]
     }
   ],
   [
@@ -20503,7 +18827,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8919/cached/bfcached.html",
-              "frameId": "74B3E9F2E23DB640C4C73854E55821AC",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -20517,15 +18840,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-2855206220038821107.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -20625,7 +18939,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/input/scrollable.html",
-              "frameId": "7EF1CBA3B444D54079625D17261D78BB",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -20639,15 +18952,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5266712554710015964.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -20711,25 +19015,8 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/main.html",
-              "frameId": "17C3FC92F601287AAF16E061E7678CCB",
               "referrerPolicy": "unsafeUrl"
             }
-          }
-        }
-      ]
-    },
-    {
-      "role": "user",
-      "content": "reload this page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.reload",
-            "arguments": {}
           }
         }
       ]
@@ -20749,7 +19036,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8911/input/button.html",
-              "frameId": "D1720102D4916767793AB855DACEB2D9",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -20763,15 +19049,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "4511268727864161894.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -20835,7 +19112,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/input/button.html",
-              "frameId": "9FB751ADDA5350073A8772A97C988695",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -20849,15 +19125,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-6232346619518275856.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -20919,7 +19186,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://127.0.0.1:8907/input/button.html",
-              "frameId": "9FB751ADDA5350073A8772A97C988695",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -20933,15 +19199,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-5111145177719857539.2.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -21005,25 +19262,8 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/empty.html",
-              "frameId": "42AF62A33D213AE43084DEE5704E9F0E",
               "referrerPolicy": "unsafeUrl"
             }
-          }
-        }
-      ]
-    },
-    {
-      "role": "user",
-      "content": "reload the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.reload",
-            "arguments": {}
           }
         }
       ]
@@ -21043,7 +19283,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/drag-n-drop.html",
-              "frameId": "0FC834FDAC37BC80C7E06B914F4F35F8",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -21057,15 +19296,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "1107923462758220887.4.5"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -21090,15 +19320,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "1107923462758220887.4.8"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -21170,7 +19391,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/input/button.html",
-              "frameId": "FEBB13F9D473F6E48881C7B4C54D9C01",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -21184,15 +19404,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "2933160337550511584.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -21256,7 +19467,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/input/button.html",
-              "frameId": "5B5D52ED6AC5D7CA4A60684BF3B0F82E",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -21270,15 +19480,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-722432038577494078.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -21370,15 +19571,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-722432038577494078.4.7"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -21431,15 +19623,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-722432038577494078.4.10"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -21531,15 +19714,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-722432038577494078.4.13"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -21592,15 +19766,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-722432038577494078.4.16"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -21664,25 +19829,8 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/empty.html#",
-              "frameId": "DE2C48215A07495121190DA03FBF9D17",
               "referrerPolicy": "unsafeUrl"
             }
-          }
-        }
-      ]
-    },
-    {
-      "role": "user",
-      "content": "refresh the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.reload",
-            "arguments": {}
           }
         }
       ]
@@ -21702,7 +19850,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/input/button.html",
-              "frameId": "9F64F87080A44370C499F45DFAA80497",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -21716,15 +19863,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8264004030727410975.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -21788,7 +19926,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/empty.html",
-              "frameId": "21E24165EFA66AA317AC20B4E5625767",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -21808,7 +19945,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://127.0.0.1:8923/empty.html",
-              "frameId": "21E24165EFA66AA317AC20B4E5625767",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -21830,7 +19966,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8915/empty.html",
-              "frameId": "21BBFD8B1AE543A68B9CD38C44D293DA",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -21844,13 +19979,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -22008,7 +20136,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8907/drag-n-drop.html",
-              "frameId": "D2013C37D913FE765922926083D49000",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -22022,15 +20149,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-357594687217430574.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -22055,15 +20173,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-357594687217430574.4.7"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -22135,7 +20244,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/offscreenbuttons.html",
-              "frameId": "4A4DF4F1AFF252E706B77AB23BCA62E2",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -22149,15 +20257,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8759109536032703622.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -22216,15 +20315,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8759109536032703622.4.7"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -22277,15 +20367,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8759109536032703622.4.10"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -22344,15 +20425,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8759109536032703622.4.13"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -22405,15 +20477,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8759109536032703622.4.16"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -22472,15 +20535,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8759109536032703622.4.19"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -22533,15 +20587,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8759109536032703622.4.22"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -22600,15 +20645,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8759109536032703622.4.25"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -22661,15 +20697,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8759109536032703622.4.28"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -22728,15 +20755,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8759109536032703622.4.31"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -22789,15 +20807,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8759109536032703622.4.34"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -22861,7 +20870,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8919/input/textarea.html",
-              "frameId": "4AC646B5D1C4309AE437DDE74719C86F",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -22937,7 +20945,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8911/input/button.html",
-              "frameId": "5846FC362D4F0E41281C56EEB725ABF4",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -22951,15 +20958,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6859238558776827032.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -23021,7 +21019,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8911/input/button.html",
-              "frameId": "5846FC362D4F0E41281C56EEB725ABF4",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -23035,15 +21032,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6859238558776827032.6.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -23107,26 +21095,7 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8919/input/button.html",
-              "frameId": "628A72BC5893BEADDB8E35FC4BEB55AC",
               "referrerPolicy": "unsafeUrl"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "role": "user",
-      "content": "hit the \"button\" button"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-8654875973680150631.4.5"
             }
           }
         }
@@ -23147,7 +21116,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8915/empty.html",
-              "frameId": "1E721C6C74F8F097A4F42E4786D5D5A0",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -23167,7 +21135,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8915/empty.html",
-              "frameId": "1E721C6C74F8F097A4F42E4786D5D5A0",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -23187,7 +21154,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8915/empty.html",
-              "frameId": "1E721C6C74F8F097A4F42E4786D5D5A0",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -23209,7 +21175,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8919/empty.html",
-              "frameId": "B4FA37FEC156D0749576CF933EB8EC18",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -23223,13 +21188,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -23387,7 +21345,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8915/empty.html",
-              "frameId": "52A44C3A1594CD0B3EFCF15F63FB537F",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -23401,15 +21358,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5108798962519231002.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -23454,13 +21402,6 @@
               "modifiers": 0,
               "clickCount": 1
             }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
           }
         },
         {
@@ -23615,15 +21556,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5108798962519231002.4.7"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -23665,13 +21597,6 @@
               "modifiers": 0,
               "clickCount": 1
             }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
           }
         },
         {
@@ -23831,7 +21756,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8919/frames/one-frame.html",
-              "frameId": "F5B6C0854C84F2F973B8BEEEE31A1483",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -23851,7 +21775,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://127.0.0.1:8919/empty.html",
-              "frameId": "F5B6C0854C84F2F973B8BEEEE31A1483",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -23873,7 +21796,6 @@
             "name": "Page.navigate",
             "arguments": {
               "url": "http://localhost:8923/input/button.html",
-              "frameId": "CEB85BF975E8A467460A312C8BFAE27A",
               "referrerPolicy": "unsafeUrl"
             }
           }
@@ -23887,15 +21809,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-2901253546138266884.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {

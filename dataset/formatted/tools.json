@@ -28,12 +28,7 @@
       "description": "Get the browser window that contains the devtools target.",
       "parameters": {
         "type": "object",
-        "properties": {
-          "targetId": {
-            "description": "Devtools agent host id. If called as a part of the session, associated targetId is used.",
-            "type": "string"
-          }
-        }
+        "properties": {}
       }
     }
   },
@@ -94,10 +89,6 @@
           },
           "origin": {
             "description": "Origin the permission applies to, all origins if not specified.",
-            "type": "string"
-          },
-          "browserContextId": {
-            "description": "BrowserContext to override permissions. When omitted, default browser context is used.",
             "type": "string"
           }
         },
@@ -194,18 +185,6 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "nodeId": {
-            "description": "Identifier of the node.",
-            "type": "number"
-          },
-          "backendNodeId": {
-            "description": "Identifier of the backend node.",
-            "type": "number"
-          },
-          "objectId": {
-            "description": "JavaScript object id of the node wrapper.",
-            "type": "string"
-          },
           "depth": {
             "description": "The maximum depth at which children should be retrieved, defaults to 1. Use -1 for the\nentire subtree or provide an integer larger than 0.",
             "type": "number"
@@ -225,20 +204,7 @@
       "description": "Returns boxes for the given node.",
       "parameters": {
         "type": "object",
-        "properties": {
-          "nodeId": {
-            "description": "Identifier of the node.",
-            "type": "number"
-          },
-          "backendNodeId": {
-            "description": "Identifier of the backend node.",
-            "type": "number"
-          },
-          "objectId": {
-            "description": "JavaScript object id of the node wrapper.",
-            "type": "string"
-          }
-        }
+        "properties": {}
       }
     }
   },
@@ -249,20 +215,7 @@
       "description": "Returns quads that describe node position on the page. This method\nmight return multiple quads for inline nodes.",
       "parameters": {
         "type": "object",
-        "properties": {
-          "nodeId": {
-            "description": "Identifier of the node.",
-            "type": "number"
-          },
-          "backendNodeId": {
-            "description": "Identifier of the backend node.",
-            "type": "number"
-          },
-          "objectId": {
-            "description": "JavaScript object id of the node wrapper.",
-            "type": "string"
-          }
-        }
+        "properties": {}
       }
     }
   },
@@ -273,15 +226,7 @@
       "description": "Returns iframe node that owns iframe with the given domain.",
       "parameters": {
         "type": "object",
-        "properties": {
-          "frameId": {
-            "description": "Unique frame identifier.",
-            "type": "string"
-          }
-        },
-        "required": [
-          "frameId"
-        ]
+        "properties": {}
       }
     }
   },
@@ -293,21 +238,9 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "nodeId": {
-            "description": "Id of the node to resolve.",
-            "type": "number"
-          },
-          "backendNodeId": {
-            "description": "Backend identifier of the node to resolve.",
-            "type": "number"
-          },
           "objectGroup": {
             "description": "Symbolic group name that can be used to release multiple objects.",
             "type": "string"
-          },
-          "executionContextId": {
-            "description": "Execution context in which to resolve the node.",
-            "type": "number"
           }
         }
       }
@@ -321,18 +254,6 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "nodeId": {
-            "description": "Identifier of the node.",
-            "type": "number"
-          },
-          "backendNodeId": {
-            "description": "Identifier of the backend node.",
-            "type": "number"
-          },
-          "objectId": {
-            "description": "JavaScript object id of the node wrapper.",
-            "type": "string"
-          },
           "rect": {
             "description": "The rect to be scrolled into view, relative to the node's border box, in CSS pixels.\nWhen omitted, center of the node will be used, similar to Element.scrollIntoView.",
             "type": "object",
@@ -373,18 +294,6 @@
             "items": {
               "type": "string"
             }
-          },
-          "nodeId": {
-            "description": "Identifier of the node.",
-            "type": "number"
-          },
-          "backendNodeId": {
-            "description": "Identifier of the backend node.",
-            "type": "number"
-          },
-          "objectId": {
-            "description": "JavaScript object id of the node wrapper.",
-            "type": "string"
           }
         },
         "required": [
@@ -1670,10 +1579,6 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "frameId": {
-            "description": "Id of the frame in which the isolated world should be created.",
-            "type": "string"
-          },
           "worldName": {
             "description": "An optional name which is reported in the Execution Context.",
             "type": "string"
@@ -1682,10 +1587,7 @@
             "description": "Whether or not universal access should be granted to the isolated world. This is a powerful\noption, use with caution.",
             "type": "boolean"
           }
-        },
-        "required": [
-          "frameId"
-        ]
+        }
       }
     }
   },
@@ -1784,10 +1686,6 @@
               "keyword_generated",
               "other"
             ]
-          },
-          "frameId": {
-            "description": "Frame id to navigate, if not specified navigates the top frame.",
-            "type": "string"
           },
           "referrerPolicy": {
             "description": "Referrer-policy used for the navigation.",
@@ -2139,14 +2037,7 @@
       "description": "Closes the target. If the target is a page that gets closed too.",
       "parameters": {
         "type": "object",
-        "properties": {
-          "targetId": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "targetId"
-        ]
+        "properties": {}
       }
     }
   },
@@ -2219,10 +2110,6 @@
               "fullscreen"
             ]
           },
-          "browserContextId": {
-            "description": "The browser context to create the page in.",
-            "type": "string"
-          },
           "enableBeginFrameControl": {
             "description": "Whether BeginFrames for this target will be controlled via DevTools (headless shell only,\nnot supported on MacOS yet, false by default).",
             "type": "boolean"
@@ -2261,16 +2148,7 @@
       "description": "Detaches session with given id.",
       "parameters": {
         "type": "object",
-        "properties": {
-          "sessionId": {
-            "description": "Session to detach.",
-            "type": "string"
-          },
-          "targetId": {
-            "description": "Deprecated.",
-            "type": "string"
-          }
-        }
+        "properties": {}
       }
     }
   },
@@ -2281,14 +2159,7 @@
       "description": "Deletes a BrowserContext. All the belonging pages will be closed without calling their\nbeforeunload hooks.",
       "parameters": {
         "type": "object",
-        "properties": {
-          "browserContextId": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "browserContextId"
-        ]
+        "properties": {}
       }
     }
   },

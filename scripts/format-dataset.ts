@@ -127,19 +127,51 @@ function extractSteps(raw: RawLog): Step[] {
   return steps;
 }
 
-function stepToTurn(step: Step): [Message, Message] {
-  return [
-    { role: "user", content: step.intent },
-    {
-      role: "assistant",
-      tool_calls: step.commands.map((cmd) => ({
+// Runtime identifiers are Chrome-assigned per-session values (hex strings,
+// incrementing IDs). The model can't predict them — strip so it focuses on
+// user-derived values and configuration constants.
+const RUNTIME_PARAMS = new Set([
+  "frameId",
+  "sessionId",
+  "executionContextId",
+  "nodeId",
+  "backendNodeId",
+  "objectId",
+  "browserContextId",
+  "targetId",
+  "contextId",
+]);
+
+function stripRuntimeParams(params: any): any {
+  if (params == null || typeof params !== "object") return params;
+  const cleaned = { ...params };
+  for (const key of RUNTIME_PARAMS) {
+    delete cleaned[key];
+  }
+  return cleaned;
+}
+
+function stepToTurn(step: Step): [Message, Message] | null {
+  const toolCalls = step.commands
+    .map((cmd) => {
+      const args = stripRuntimeParams(cmd.params ?? {});
+      // Drop tool calls that have no user-facing params left
+      if (Object.keys(args).length === 0) return null;
+      return {
         type: "function" as const,
         function: {
           name: cmd.method!,
-          arguments: cmd.params ?? {},
+          arguments: args,
         },
-      })),
-    },
+      };
+    })
+    .filter(Boolean);
+
+  if (toolCalls.length === 0) return null;
+
+  return [
+    { role: "user", content: step.intent },
+    { role: "assistant", tool_calls: toolCalls as ToolCall[] },
   ];
 }
 
@@ -171,16 +203,20 @@ for (const library of ["puppeteer", "playwright"]) {
     if (steps.length > 1) {
       const conversation: Conversation = [];
       for (const step of steps) {
-        conversation.push(...stepToTurn(step));
+        const turn = stepToTurn(step);
+        if (turn) conversation.push(...turn);
       }
-      multiTurn.push(conversation);
+      if (conversation.length > 0) multiTurn.push(conversation);
     }
 
     // Classify each individual step as single-step or multi-step
     for (const step of steps) {
-      const [user, assistant] = stepToTurn(step);
+      const turn = stepToTurn(step);
+      if (!turn) continue;
+      const [user, assistant] = turn;
       const pair: Conversation = [user, assistant];
-      if (step.commands.length === 1) {
+      const callCount = (assistant.tool_calls ?? []).length;
+      if (callCount === 1) {
         singleStep.push(pair);
       } else {
         multiStep.push(pair);

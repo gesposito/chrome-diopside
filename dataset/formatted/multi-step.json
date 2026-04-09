@@ -799,15 +799,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6023278905731892321.4.6"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -1924,15 +1915,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "1900489240555403896.2.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -2443,15 +2425,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3508105196625810685.4.6"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -2504,15 +2477,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3508105196625810685.4.8"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -2571,15 +2535,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3508105196625810685.4.10"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -2632,15 +2587,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3508105196625810685.4.12"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -2699,15 +2645,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3508105196625810685.4.14"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -2760,15 +2697,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3508105196625810685.4.16"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -2827,15 +2755,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3508105196625810685.4.18"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -2888,15 +2807,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3508105196625810685.4.20"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -2955,15 +2865,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3508105196625810685.4.22"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -3016,15 +2917,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3508105196625810685.4.24"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -3391,15 +3283,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3525039246914689361.4.6"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -4615,40 +4498,6 @@
   [
     {
       "role": "user",
-      "content": "move the cursor to \"#button-91\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-8008483986875779602.4.8"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "modifiers": 0,
-              "buttons": 0,
-              "button": "none",
-              "x": 58.609375,
-              "y": 413.5
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "resize the viewport"
     },
     {
@@ -4951,8 +4800,7 @@
           "function": {
             "name": "Page.navigate",
             "arguments": {
-              "url": "http://localhost:51912/frames/one-frame.html",
-              "frameId": "CACD5E71A52F0E1BE41F4A63FE9BB027"
+              "url": "http://localhost:51912/frames/one-frame.html"
             }
           }
         },
@@ -5629,55 +5477,11 @@
   [
     {
       "role": "user",
-      "content": "hover over \"#source\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "2972693055994981557.4.5"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 120,
-              "y": 86,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "mouse over \"#target\""
     },
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "2972693055994981557.4.8"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -5746,15 +5550,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-7656238370322962564.8.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -5804,55 +5599,11 @@
   [
     {
       "role": "user",
-      "content": "hover over \"#source\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "7396375844391747772.4.5"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 120,
-              "y": 86,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "mouse over \"#target\""
     },
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "7396375844391747772.4.8"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -5921,15 +5672,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5086090406871965403.2.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -5984,15 +5726,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8262882238873533708.2.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -6055,7 +5788,6 @@
           "function": {
             "name": "DOM.scrollIntoViewIfNeeded",
             "arguments": {
-              "objectId": "9076726919701172618.4.5",
               "rect": {
                 "x": 1900,
                 "y": 1910,
@@ -6125,15 +5857,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-7287978521595915649.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -6191,15 +5914,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6011541482166943357.6.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -6254,15 +5968,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-5330424824775805801.2.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -6325,7 +6030,6 @@
           "function": {
             "name": "DOM.scrollIntoViewIfNeeded",
             "arguments": {
-              "objectId": "-5235922243203493063.4.5",
               "rect": {
                 "x": 20,
                 "y": 10,
@@ -6378,111 +6082,6 @@
               "y": 26,
               "modifiers": 0,
               "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hover over \"#button-6\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6418912433608833497.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 54.9,
-              "y": 144.5,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "mouse over \"#button-2\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6418912433608833497.4.7"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 54.9,
-              "y": 60.5,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "move the cursor to \"#button-91\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6418912433608833497.4.10"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 58.6,
-              "y": 533.5,
-              "modifiers": 0,
-              "force": 0
             }
           }
         }
@@ -7198,15 +6797,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "4515391318515892748.2.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -7261,13 +6851,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -7422,15 +7005,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5022672203209850602.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -7480,55 +7054,11 @@
   [
     {
       "role": "user",
-      "content": "move the cursor to \"#source\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-6586086818131178384.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 120,
-              "y": 86,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "point at \"#target\""
     },
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-6586086818131178384.4.7"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -7568,55 +7098,11 @@
   [
     {
       "role": "user",
-      "content": "move the cursor to \"div\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 640,
-              "y": 17,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "point at \"drop-target\""
     },
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.7"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -7677,55 +7163,11 @@
   [
     {
       "role": "user",
-      "content": "hover over \"div\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.10"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 640,
-              "y": 17,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "mouse over \"drop-target\""
     },
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.13"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -7786,55 +7228,11 @@
   [
     {
       "role": "user",
-      "content": "move the cursor to \"div\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.16"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 640,
-              "y": 17,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "point at \"drop-target\""
     },
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.19"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -7895,55 +7293,11 @@
   [
     {
       "role": "user",
-      "content": "hover over \"div\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.22"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 640,
-              "y": 17,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "mouse over \"drop-target\""
     },
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.25"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -8004,55 +7358,11 @@
   [
     {
       "role": "user",
-      "content": "move the cursor to \"div\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.28"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 640,
-              "y": 17,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "point at \"drop-target\""
     },
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.31"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -8113,55 +7423,11 @@
   [
     {
       "role": "user",
-      "content": "hover over \"div\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.34"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 640,
-              "y": 17,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "mouse over \"drop-target\""
     },
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.37"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -8222,55 +7488,11 @@
   [
     {
       "role": "user",
-      "content": "move the cursor to \"div\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.40"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 640,
-              "y": 17,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "point at \"drop-target\""
     },
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.43"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -8331,55 +7553,11 @@
   [
     {
       "role": "user",
-      "content": "hover over \"div\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.46"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 640,
-              "y": 17,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "mouse over \"drop-target\""
     },
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.49"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -8440,55 +7618,11 @@
   [
     {
       "role": "user",
-      "content": "move the cursor to \"div\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.52"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 640,
-              "y": 17,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "point at \"drop-target\""
     },
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.55"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -8549,55 +7683,11 @@
   [
     {
       "role": "user",
-      "content": "hover over \"div\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.58"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 640,
-              "y": 17,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "mouse over \"drop-target\""
     },
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.61"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -8658,55 +7748,11 @@
   [
     {
       "role": "user",
-      "content": "move the cursor to \"div\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.64"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 640,
-              "y": 17,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "point at \"drop-target\""
     },
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.67"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -8767,55 +7813,11 @@
   [
     {
       "role": "user",
-      "content": "hover over \"div\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.70"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 640,
-              "y": 17,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "mouse over \"drop-target\""
     },
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.73"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -8876,55 +7878,11 @@
   [
     {
       "role": "user",
-      "content": "move the cursor to \"div\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.76"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 640,
-              "y": 17,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "point at \"drop-target\""
     },
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.79"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -8985,55 +7943,11 @@
   [
     {
       "role": "user",
-      "content": "hover over \"div\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.82"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 640,
-              "y": 17,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "mouse over \"drop-target\""
     },
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1834797329586127403.2.85"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -9102,15 +8016,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-7758841688585626927.2.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -9165,15 +8070,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-4910665592084783183.2.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -9240,13 +8136,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -9398,13 +8287,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -9608,41 +8490,6 @@
   [
     {
       "role": "user",
-      "content": "hover over \"#button-6\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "570644954564945912.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 54.9,
-              "y": 144.5,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "tap on \"button\""
     },
     {
@@ -9653,7 +8500,6 @@
           "function": {
             "name": "DOM.scrollIntoViewIfNeeded",
             "arguments": {
-              "objectId": "9122176613947186605.4.6",
               "rect": {
                 "x": 1900,
                 "y": 1910,
@@ -9720,13 +8566,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -9881,15 +8720,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-7308276435710220294.2.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -9987,7 +8817,6 @@
           "function": {
             "name": "DOM.scrollIntoViewIfNeeded",
             "arguments": {
-              "objectId": "9030196311250523557.4.6",
               "rect": {
                 "x": 20,
                 "y": 10,
@@ -10040,41 +8869,6 @@
               "y": 42,
               "modifiers": 0,
               "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hover over \"#button-6\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-3777216211355158743.4.5"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 54.9,
-              "y": 144.5,
-              "modifiers": 0,
-              "force": 0
             }
           }
         }
@@ -10138,15 +8932,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8309641277474307913.2.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -10201,15 +8986,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6953552916205855738.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -10270,15 +9046,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6953552916205855738.4.7"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -10336,15 +9103,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "4662347826478222596.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -10386,13 +9144,6 @@
               "modifiers": 0,
               "clickCount": 1
             }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
           }
         },
         {
@@ -10549,15 +9300,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-5271971279635529688.2.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -10612,15 +9354,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-5271971279635529688.2.7"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -10681,15 +9414,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-5881383464572598798.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -10731,13 +9455,6 @@
               "modifiers": 0,
               "clickCount": 1
             }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
           }
         },
         {
@@ -10894,13 +9611,6 @@
         {
           "type": "function",
           "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Page.addScriptToEvaluateOnNewDocument",
             "arguments": {
               "source": "",
@@ -11044,55 +9754,11 @@
   [
     {
       "role": "user",
-      "content": "hover over \"#source\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-3049068651071432073.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 120,
-              "y": 86,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "mouse over \"#target\""
     },
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-3049068651071432073.4.7"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -11161,15 +9827,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8873170793386335846.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -11227,15 +9884,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-871087462877044577.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -11277,13 +9925,6 @@
               "modifiers": 0,
               "clickCount": 1
             }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
           }
         },
         {
@@ -11440,15 +10081,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3976674624297681861.2.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -11506,15 +10138,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "1723236761406456459.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -11564,55 +10187,11 @@
   [
     {
       "role": "user",
-      "content": "move the cursor to \"#source\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8142237155610510739.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 120,
-              "y": 86,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "point at \"#target\""
     },
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8142237155610510739.4.7"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -11681,15 +10260,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-2579540968433807883.2.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -11739,55 +10309,11 @@
   [
     {
       "role": "user",
-      "content": "hover over \"[draggable=\"true\"]\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-584103909906363660.2.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 46.75,
-              "y": 18.5,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "click \"div\""
     },
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5558850474564027371.2.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -12255,15 +10781,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5016221559426647107.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -12318,15 +10835,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5016221559426647107.4.7"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -12429,15 +10937,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-2950574368641745278.2.5"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -12492,15 +10991,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3406973925363885535.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -12561,15 +11051,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "3406973925363885535.4.7"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -12624,15 +11105,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "2408997724715295606.4.6"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -12752,13 +11224,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -12955,15 +11420,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -13018,15 +11474,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.7"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -13087,15 +11534,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.10"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -13150,15 +11588,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.13"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -13219,15 +11648,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.16"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -13282,15 +11702,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.19"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -13351,15 +11762,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.22"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -13414,15 +11816,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.25"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -13483,15 +11876,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.28"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -13546,15 +11930,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.31"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -13615,15 +11990,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.34"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -13678,15 +12044,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.37"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -13747,15 +12104,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.40"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -13810,15 +12158,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.43"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -13879,15 +12218,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.46"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -13942,15 +12272,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.49"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -14011,15 +12332,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.52"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -14074,15 +12386,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.55"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -14143,15 +12446,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.58"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -14206,15 +12500,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.61"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -14275,15 +12560,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.64"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -14338,15 +12614,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.67"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -14407,15 +12674,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.70"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -14470,15 +12728,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.73"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -14539,15 +12788,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.76"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -14602,15 +12842,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.79"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -14671,15 +12902,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.82"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -14734,15 +12956,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.85"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -14803,15 +13016,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.88"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -14866,15 +13070,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5477437787691468411.4.91"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -14977,15 +13172,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-1345735438923752063.2.5"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -15040,15 +13226,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6608304594385494541.2.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -15109,15 +13286,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-677942101547522174.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -15172,15 +13340,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-677942101547522174.4.7"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -15241,15 +13400,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-677942101547522174.4.10"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -15304,15 +13454,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-677942101547522174.4.13"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -15373,15 +13514,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-677942101547522174.4.16"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -15439,15 +13571,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8189427713340346669.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -15502,13 +13625,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -15663,15 +13779,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6507358798880804278.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -15726,15 +13833,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6507358798880804278.4.7"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -15795,15 +13893,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6507358798880804278.4.10"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -15858,15 +13947,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6507358798880804278.4.13"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -15927,15 +14007,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6507358798880804278.4.16"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -15990,15 +14061,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6507358798880804278.4.19"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -16059,15 +14121,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6507358798880804278.4.22"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -16122,15 +14175,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6507358798880804278.4.25"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -16191,15 +14235,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6507358798880804278.4.28"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -16254,15 +14289,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6507358798880804278.4.31"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -16323,15 +14349,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-8048852660575059522.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -16386,15 +14403,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-2855206220038821107.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -16493,15 +14501,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5266712554710015964.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -16556,15 +14555,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "4511268727864161894.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -16625,15 +14615,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-5124208038867863130.2.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -16688,15 +14669,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-6232346619518275856.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -16757,15 +14729,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-5111145177719857539.2.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -16823,15 +14786,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-2447962640853563955.2.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -16881,55 +14835,11 @@
   [
     {
       "role": "user",
-      "content": "hover over \"#source\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "1107923462758220887.4.5"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 120,
-              "y": 86,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "mouse over \"#target\""
     },
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "1107923462758220887.4.8"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -16998,15 +14908,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "4524426079142840712.2.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -17061,15 +14962,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "2933160337550511584.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -17130,15 +15022,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-3485085619020317614.2.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -17193,15 +15076,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-722432038577494078.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -17295,15 +15169,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-722432038577494078.4.7"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -17358,15 +15223,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-722432038577494078.4.10"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -17460,15 +15316,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-722432038577494078.4.13"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -17523,15 +15370,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-722432038577494078.4.16"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -17592,15 +15430,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8264004030727410975.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -17658,15 +15487,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-5511188740142825625.2.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -17721,13 +15541,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -17874,55 +15687,11 @@
   [
     {
       "role": "user",
-      "content": "hover over \"#source\""
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-357594687217430574.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "button": "none",
-              "buttons": 0,
-              "x": 120,
-              "y": 86,
-              "modifiers": 0,
-              "force": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "mouse over \"#target\""
     },
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-357594687217430574.4.7"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -17988,15 +15757,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-4766300723986612506.2.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -18103,15 +15863,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8759109536032703622.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -18166,15 +15917,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8759109536032703622.4.7"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -18235,15 +15977,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8759109536032703622.4.10"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -18298,15 +16031,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8759109536032703622.4.13"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -18367,15 +16091,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8759109536032703622.4.16"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -18430,15 +16145,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8759109536032703622.4.19"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -18499,15 +16205,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8759109536032703622.4.22"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -18562,15 +16259,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8759109536032703622.4.25"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -18631,15 +16319,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8759109536032703622.4.28"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -18694,15 +16373,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8759109536032703622.4.31"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -18763,15 +16433,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "8759109536032703622.4.34"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -18826,13 +16487,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -18987,15 +16641,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6859238558776827032.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -19053,15 +16698,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "6859238558776827032.6.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -19116,13 +16752,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -19277,15 +16906,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-3886718315863800628.2.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -19343,15 +16963,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5108798962519231002.4.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -19393,13 +17004,6 @@
               "modifiers": 0,
               "clickCount": 1
             }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
           }
         },
         {
@@ -19556,15 +17160,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "5108798962519231002.4.7"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -19606,13 +17201,6 @@
               "modifiers": 0,
               "clickCount": 1
             }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
-            "name": "Browser.getWindowForTarget",
-            "arguments": {}
           }
         },
         {
@@ -19769,15 +17357,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "4067281787363722280.2.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -19832,15 +17411,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-368011515499089623.2.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {
@@ -19901,15 +17471,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "7929776214265830456.2.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -19967,15 +17528,6 @@
         {
           "type": "function",
           "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-8909322410256102187.2.4"
-            }
-          }
-        },
-        {
-          "type": "function",
-          "function": {
             "name": "Input.dispatchMouseEvent",
             "arguments": {
               "type": "mouseMoved",
@@ -20030,15 +17582,6 @@
     {
       "role": "assistant",
       "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "objectId": "-2901253546138266884.4.4"
-            }
-          }
-        },
         {
           "type": "function",
           "function": {

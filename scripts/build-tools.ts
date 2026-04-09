@@ -156,6 +156,20 @@ function typeToSchema(t: ProtocolType): Record<string, any> {
   return schema;
 }
 
+// Runtime identifiers — Chrome-assigned per-session values the model can't predict.
+// Strip from tool definitions so the model doesn't see them as expected parameters.
+const RUNTIME_PARAMS = new Set([
+  "frameId",
+  "sessionId",
+  "executionContextId",
+  "nodeId",
+  "backendNodeId",
+  "objectId",
+  "browserContextId",
+  "targetId",
+  "contextId",
+]);
+
 // Build tools array
 const tools: any[] = [];
 const missing: string[] = [];
@@ -172,6 +186,7 @@ for (const fullName of usedCommands) {
   const required: string[] = [];
 
   for (const param of spec.parameters ?? []) {
+    if (RUNTIME_PARAMS.has(param.name)) continue;
     properties[param.name] = paramToSchema(param);
     if (!param.optional) {
       required.push(param.name);
