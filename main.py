@@ -106,6 +106,9 @@ def push_lora(params: Dict):
     Optional params:
         message:    commit message (default: "upload")
     """
+    print("Push LoRA config:")
+    print(json.dumps({"hub_repo": params["hub_repo"], "lora_path": params["lora_path"]}, indent=2))
+
     login(token=os.getenv("HF_TOKEN"))
     api = HfApi(token=os.getenv("HF_TOKEN"))
     api.create_repo(repo_id=params["hub_repo"], exist_ok=True, private=True)
@@ -119,13 +122,17 @@ def push_lora(params: Dict):
     return {"status": "success", "hub_url": url}
 
 
-def run_eval_inference(params: Dict):
+def run_eval_inference(params: Dict, run_id: str = ""):
     """
     Run inference on the held-out test split and return predictions.
 
     This is the GPU-accelerated version of what scripts/eval-inference.py does
     locally. The Bun eval script can call this endpoint instead of spawning a
     slow local Python process.
+
+    Cerebrium injects `run_id` automatically when called async. Predictions
+    are saved to /persistent-storage/eval-predictions/{run_id}.json so they
+    can be fetched later via get_eval_predictions().
 
     Required params:
         lora_path:  path on persistent storage, e.g.
@@ -143,37 +150,59 @@ def run_eval_inference(params: Dict):
     if os.getenv("HF_TOKEN"):
         login(token=os.getenv("HF_TOKEN"))
 
-    base_model = "unsloth/functiongemma-270m-it"
-    lora_path = params.get("lora_path")
-    num_distractors = params.get("num_distractors", 2)
-    max_new_tokens = params.get("max_new_tokens", 1024)
-    seed = params.get("seed", 3407)
+    resolved = {
+        "base_model": "unsloth/functiongemma-270m-it",
+        "lora_path": params.get("lora_path"),
+        "num_distractors": params.get("num_distractors", 2),
+        "max_new_tokens": params.get("max_new_tokens", 1024),
+        "seed": params.get("seed", 3407),
+    }
+    print("Resolved eval config:", flush=True)
+    print(json.dumps(resolved, indent=2), flush=True)
 
-    # Load model
-    tokenizer = __import__("transformers").AutoTokenizer.from_pretrained(base_model)
-    model = __import__("transformers").AutoModelForCausalLM.from_pretrained(
-        base_model, dtype=torch.bfloat16
-    )
+    base_model = resolved["base_model"]
+    lora_path = resolved["lora_path"]
+    num_distractors = resolved["num_distractors"]
+    max_new_tokens = resolved["max_new_tokens"]
+    seed = resolved["seed"]
+
+    # Load model — using transformers directly (not Unsloth) since we only
+    # need inference, not training optimizations.
+    print("Loading base model...", flush=True)
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    tokenizer = AutoTokenizer.from_pretrained(base_model)
+    model = AutoModelForCausalLM.from_pretrained(base_model, dtype=torch.bfloat16)
+    print("Base model loaded.", flush=True)
     if lora_path:
+        print(f"Loading LoRA from {lora_path}...", flush=True)
         from peft import PeftModel
         model = PeftModel.from_pretrained(model, lora_path)
+        print("LoRA loaded.", flush=True)
+    print("Moving model to GPU...", flush=True)
     model.to("cuda")
     model.eval()
+    print("Model ready on GPU.", flush=True)
 
     if hasattr(model, "generation_config"):
         model.generation_config.max_length = None
 
     # Load and format test split (same logic as training)
+    print("Loading dataset...", flush=True)
     dataset = load_cdp_dataset()
-    rng_obj = random.Random(seed)
+    print(f"Dataset loaded: {len(dataset)} examples", flush=True)
+
     all_tools = json.loads((DATASET_DIR / "tools.json").read_text())
+    print(f"Tools loaded: {len(all_tools)}", flush=True)
 
     # Reproduce the same train/test split
+    rng_obj = random.Random(seed)
     indices = list(range(len(dataset)))
     rng_split = random.Random(seed)
     rng_split.shuffle(indices)
     test_size = int(len(dataset) * 0.2)
     test_indices = indices[:test_size]
+    print(f"Test split: {len(test_indices)} examples", flush=True)
+    print("Starting inference...", flush=True)
 
     # Tool call parsing regex (same as eval-inference.py)
     TOOL_CALL_RE = re.compile(
@@ -238,8 +267,25 @@ def run_eval_inference(params: Dict):
         generated = output[0][inputs["input_ids"].shape[1]:]
         raw = tokenizer.decode(generated, skip_special_tokens=False)
 
+        # Include the expected tool calls so the Bun eval script can judge
+        # without needing to reproduce the exact same test split locally.
+        expected_calls = []
+        for msg in example["messages"]:
+            for tc in msg.get("tool_calls") or []:
+                expected_calls.append({
+                    "name": tc["function"]["name"],
+                    "arguments": tc["function"]["arguments"],
+                })
+
+        user_content = next(
+            (m.get("content", "") for m in example["messages"] if m["role"] == "user"),
+            "",
+        )
+
         predictions.append({
             "id": i,
+            "user": user_content,
+            "expected": expected_calls,
             "raw": raw,
             "tool_calls": parse_tool_calls(raw),
         })
@@ -247,10 +293,56 @@ def run_eval_inference(params: Dict):
         if (i + 1) % 20 == 0 or i == 0:
             last = predictions[-1]["tool_calls"]
             names = ", ".join(tc["name"] for tc in last) if last else "<none>"
-            print(f"[eval] {i + 1}/{len(test_indices)} — last: {names}")
+            print(f"[eval] {i + 1}/{len(test_indices)} — last: {names}", flush=True)
 
-    print(f"[eval] finished — {len(predictions)} predictions")
-    return {"predictions": predictions}
+    print(f"[eval] finished — {len(predictions)} predictions", flush=True)
+
+    # Save to persistent storage so results can be fetched later via
+    # get_eval_predictions() without re-running inference.
+    # run_id is injected by Cerebrium when called async.
+    run_id = run_id or "latest"
+    output_path = Path(f"/persistent-storage/eval-predictions/{run_id}.json")
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps({"predictions": predictions}))
+    print(f"[eval] saved predictions to {output_path}", flush=True)
+
+    return {"predictions": predictions, "saved_to": str(output_path)}
+
+
+def get_eval_predictions(params: Dict):
+    """
+    Fetch saved eval predictions from persistent storage.
+    Called after run_eval_inference completes asynchronously.
+
+    Required params:
+        run_id: the Cerebrium run_id used when calling run_eval_inference
+    """
+    run_id = params.get("run_id")
+    print(f"get_eval_predictions: run_id={run_id}", flush=True)
+
+    # List all saved predictions for debugging
+    pred_dir = Path("/persistent-storage/eval-predictions")
+    if pred_dir.exists():
+        files = list(pred_dir.glob("*.json"))
+        print(f"get_eval_predictions: {len(files)} files in {pred_dir}:", flush=True)
+        for f in files:
+            print(f"  {f.name} ({f.stat().st_size} bytes)", flush=True)
+    else:
+        print(f"get_eval_predictions: {pred_dir} does not exist", flush=True)
+
+    if not run_id:
+        return {"error": "run_id is required"}
+
+    path = Path(f"/persistent-storage/eval-predictions/{run_id}.json")
+    print(f"get_eval_predictions: looking for {path} (exists={path.exists()})", flush=True)
+
+    if not path.exists():
+        return {"error": f"No predictions found for run_id {run_id}", "status": "not_found"}
+
+    data = json.loads(path.read_text())
+    count = len(data.get("predictions", []))
+    print(f"get_eval_predictions: returning {count} predictions", flush=True)
+    return data
 
 
 SYSTEM_MSG = (

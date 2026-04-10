@@ -6,15 +6,18 @@
  * the held-out test split of our CDP dataset. Reports per-method accuracy,
  * required-parameter coverage, and a sample of failures.
  *
- * Bun handles all orchestration: dataset loading, train/test splitting,
- * downloading the LoRA from HF Hub, comparing predictions, and writing
- * reports. The actual model forward pass is delegated to a Python helper
- * (scripts/eval-inference.py) since the inference stack is Python-only.
+ * Remote (Cerebrium GPU) — two-step async flow:
+ *   bun run eval --remote              # trigger eval for latest finished W&B run
+ *   bun run eval --remote kdi0mc6u     # trigger eval for a specific W&B run
+ *   bun run eval --fetch <run_id>      # fetch results once Cerebrium finishes
  *
- * Usage:
- *   bun run scripts/eval.ts --hub-repo your-username/chrome-diopside-cdp
- *   bun run scripts/eval.ts --lora-dir ./model
- *   bun run scripts/eval.ts --hub-repo ... --refresh-base
+ * Local:
+ *   bun run eval --hub-repo your-username/chrome-diopside-cdp
+ *   bun run eval --lora-dir ./model
+ *
+ * The --remote flow fires run_eval_inference async on Cerebrium, which saves
+ * predictions to persistent storage. --fetch retrieves them and runs judging
+ * locally. This avoids Bun's 300s fetch timeout on long inference runs.
  */
 
 import { downloadFile, listFiles } from "@huggingface/hub";
@@ -105,7 +108,10 @@ interface Metrics {
   total: number;
   toolMatch: number;
   paramsMatch: number;
-  perMethod: Record<string, { total: number; toolMatch: number; paramsMatch: number }>;
+  perMethod: Record<
+    string,
+    { total: number; toolMatch: number; paramsMatch: number }
+  >;
 }
 
 // ---------------------------------------------------------------------------
@@ -115,7 +121,9 @@ interface Metrics {
 interface CliArgs {
   hubRepo?: string;
   loraDir?: string;
-  remote?: string;  // Cerebrium endpoint URL for GPU inference
+  remote: boolean;
+  remoteRunId?: string; // W&B run ID — omit for latest finished run
+  fetch: boolean;       // fetch saved predictions from pending.json
   refreshBase: boolean;
   maxFailures: number;
   numDistractors: number;
@@ -124,6 +132,7 @@ interface CliArgs {
 
 function parseArgs(): CliArgs {
   const args: CliArgs = {
+    remote: false,
     refreshBase: false,
     maxFailures: 10,
     numDistractors: 2,
@@ -149,8 +158,18 @@ function parseArgs(): CliArgs {
       case "--num-distractors":
         args.numDistractors = Number(argv[++i]);
         break;
-      case "--remote":
-        args.remote = argv[++i];
+      case "--remote": {
+        args.remote = true;
+        const next = argv[i + 1];
+        // If next arg exists and isn't a flag, treat as run ID
+        if (next && !next.startsWith("-")) {
+          args.remoteRunId = next;
+          i++;
+        }
+        break;
+      }
+      case "--fetch":
+        args.fetch = true;
         break;
       case "--python":
         args.pythonBin = argv[++i];
@@ -158,18 +177,95 @@ function parseArgs(): CliArgs {
       case "-h":
       case "--help":
         console.log(
-          "Usage: bun run scripts/eval.ts (--hub-repo <id> | --lora-dir <path> | --remote <url>) [--refresh-base] [--max-failures N] [--num-distractors N] [--python python3]"
+          "Usage:\n" +
+            "  bun run eval --remote              # trigger base + fine-tuned inference (async)\n" +
+            "  bun run eval --remote <run_id>      # same, for a specific W&B run\n" +
+            "  bun run eval --fetch               # fetch results from pending runs, judge, report\n" +
+            "  bun run eval --hub-repo <id>        # eval from HuggingFace Hub (local)\n" +
+            "  bun run eval --lora-dir <path>      # eval from local LoRA dir\n" +
+            "\n" +
+            "Options:\n" +
+            "  --refresh-base       Re-run base model inference (ignore cache)\n" +
+            "  --max-failures N     Max failures to show in report (default: 10)\n" +
+            "  --num-distractors N  Distractor tools per example (default: 2)",
         );
         process.exit(0);
     }
   }
 
-  if (!args.hubRepo && !args.loraDir && !args.remote) {
-    console.error("Error: must pass either --hub-repo, --lora-dir, or --remote");
+  if (!args.hubRepo && !args.loraDir && !args.remote && !args.fetch) {
+    console.error(
+      "Error: must pass either --remote, --fetch, --hub-repo, or --lora-dir",
+    );
     process.exit(1);
   }
 
   return args;
+}
+
+// ---------------------------------------------------------------------------
+// W&B lookup (for --remote without explicit run ID)
+// ---------------------------------------------------------------------------
+
+const WANDB_ENTITY = process.env.WANDB_ENTITY ?? "";
+const WANDB_PROJECT = process.env.WANDB_PROJECT ?? "chrome-diopside";
+const WANDB_API = "https://api.wandb.ai/graphql";
+
+async function resolveWandbRunId(
+  runId?: string,
+): Promise<{ id: string; displayName: string }> {
+  const key = process.env.WANDB_API_KEY;
+  if (!key) throw new Error("WANDB_API_KEY is required for --remote");
+
+  const gql = async (query: string, variables?: Record<string, unknown>) => {
+    const res = await fetch(WANDB_API, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Basic ${btoa(`api:${key}`)}`,
+      },
+      body: JSON.stringify({ query, variables }),
+    });
+    if (!res.ok) throw new Error(`W&B API ${res.status}`);
+    const body = (await res.json()) as any;
+    if (body.errors) throw new Error(`W&B: ${body.errors[0].message}`);
+    return body.data;
+  };
+
+  if (runId) {
+    const data = await gql(
+      `query($runId: String!) {
+        project(name: "${WANDB_PROJECT}", entityName: "${WANDB_ENTITY}") {
+          run(name: $runId) { name displayName state }
+        }
+      }`,
+      { runId },
+    );
+    const run = data.project.run;
+    if (!run) throw new Error(`Run ${runId} not found`);
+    return { id: run.name, displayName: run.displayName || run.name };
+  }
+
+  // No run ID — find latest finished run
+  const data = await gql(`{
+    project(name: "${WANDB_PROJECT}", entityName: "${WANDB_ENTITY}") {
+      runs(first: 20, order: "-created_at") {
+        edges { node { name displayName state summaryMetrics } }
+      }
+    }
+  }`);
+  const runs = data.project.runs.edges.map((e: any) => e.node);
+  const finished = runs.filter((r: any) => r.state === "finished");
+  if (finished.length === 0) throw new Error("No finished runs found in W&B");
+
+  // Pick lowest eval/loss
+  const best = finished.sort((a: any, b: any) => {
+    const la = JSON.parse(a.summaryMetrics || "{}")["eval/loss"] ?? Infinity;
+    const lb = JSON.parse(b.summaryMetrics || "{}")["eval/loss"] ?? Infinity;
+    return la - lb;
+  })[0];
+
+  return { id: best.name, displayName: best.displayName || best.name };
 }
 
 // ---------------------------------------------------------------------------
@@ -194,10 +290,10 @@ function loadTestSplit(): EvalSample[] {
   const fs = require("node:fs") as typeof import("node:fs");
 
   const singleStep: Conversation[] = JSON.parse(
-    fs.readFileSync(join(DATASET_DIR, "single-step.json"), "utf-8")
+    fs.readFileSync(join(DATASET_DIR, "single-step.json"), "utf-8"),
   );
   const multiStep: Conversation[] = JSON.parse(
-    fs.readFileSync(join(DATASET_DIR, "multi-step.json"), "utf-8")
+    fs.readFileSync(join(DATASET_DIR, "multi-step.json"), "utf-8"),
   );
 
   const all: Conversation[] = [...singleStep, ...multiStep];
@@ -213,7 +309,7 @@ function loadTestSplit(): EvalSample[] {
     const conversation = all[idx];
     const userMsg = conversation.find((m) => m.role === "user");
     const assistantMsg = conversation.find(
-      (m) => m.role === "assistant" && m.tool_calls
+      (m) => m.role === "assistant" && m.tool_calls,
     );
 
     return {
@@ -269,7 +365,11 @@ async function ensureLoraDir(args: CliArgs): Promise<string> {
     ? { accessToken: process.env.HF_TOKEN }
     : undefined;
 
-  const localDir = join(OUTPUT_DIR, "downloaded-lora", args.hubRepo!.replace("/", "_"));
+  const localDir = join(
+    OUTPUT_DIR,
+    "downloaded-lora",
+    args.hubRepo!.replace("/", "_"),
+  );
   mkdirSync(localDir, { recursive: true });
 
   console.log(`Downloading ${args.hubRepo} → ${localDir}`);
@@ -309,8 +409,10 @@ async function runInference(
   allTools: ToolSchema[],
   numDistractors: number,
   loraDir: string | null,
-  pythonBin: string
+  pythonBin: string,
 ): Promise<InferenceResult[]> {
+  console.log(`Running inference with ${samples.length} samples`);
+
   const pythonArgs = [join(ROOT, "scripts", "eval-inference.py")];
   if (loraDir) {
     pythonArgs.push("--lora-dir", loraDir);
@@ -339,7 +441,10 @@ async function runInference(
 
     // Pick random distractors
     const shuffled = [...otherTools].sort(() => rand() - 0.5);
-    const distractors = shuffled.slice(0, Math.min(numDistractors, shuffled.length));
+    const distractors = shuffled.slice(
+      0,
+      Math.min(numDistractors, shuffled.length),
+    );
 
     // Combine and shuffle so position doesn't leak the answer
     const tools = [...usedTools, ...distractors].sort(() => rand() - 0.5);
@@ -403,58 +508,96 @@ async function runInference(
 // Remote inference (Cerebrium GPU)
 // ---------------------------------------------------------------------------
 
+const PENDING_PATH = join(ROOT, "outputs", "eval", "pending.json");
+
+interface PendingEval {
+  baseRunId: string;
+  fineRunId: string;
+  loraPath: string;
+  evalSource: string;
+  startedAt: string;
+}
+
 /**
- * Run inference on Cerebrium's run_eval_inference endpoint. The test split,
- * tool subsetting, and model loading all happen server-side — we just POST
- * the lora_path and get back predictions.
- *
- * Much faster than local inference (~2 min on GPU vs ~20 min on MPS).
+ * Fire a single async run_eval_inference call on Cerebrium.
+ * Returns the run_id immediately.
  */
-async function runRemoteInference(
-  loraPath: string,
-  numDistractors: number
-): Promise<InferenceResult[]> {
-  const endpointBase = process.env.CEREBRIUM_ENDPOINT_URL
-    ?? "https://api.aws.us-east-1.cerebrium.ai/v4/p-xxxxxxxx/chrome-diopside-train";
-  const url = endpointBase.replace(/\/train_model.*$/, "/run_eval_inference").replace(/\?.*$/, "");
+async function fireRemoteInference(
+  loraPath: string | null,
+  numDistractors: number,
+): Promise<string> {
+  const endpointBase = (
+    process.env.CEREBRIUM_ENDPOINT_URL ??
+    "https://api.aws.us-east-1.cerebrium.ai/v4/p-xxxxxxxx/chrome-diopside-train"
+  ).replace(/\/$/, "");
+  const url = `${endpointBase}/run_eval_inference`;
 
   const apiKey = process.env.CEREBRIUM_API_KEY;
-  if (!apiKey) {
-    throw new Error("CEREBRIUM_API_KEY is required for --remote");
-  }
+  if (!apiKey) throw new Error("CEREBRIUM_API_KEY is required");
 
-  console.log(`POST ${url}`);
-  console.log(`  lora_path: ${loraPath}`);
-  console.log(`  num_distractors: ${numDistractors}`);
+  console.log(`  POST ${url}?async=true`);
+  console.log(`    lora_path: ${loraPath ?? "(base model)"}`);
 
-  const response = await fetch(url, {
+  const res = await fetch(`${url}?async=true`, {
     method: "POST",
     headers: {
-      "Authorization": `Bearer ${apiKey}`,
+      Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      params: {
-        lora_path: loraPath,
-        num_distractors: numDistractors,
-      },
+      params: { lora_path: loraPath, num_distractors: numDistractors },
     }),
   });
 
-  if (!response.ok) {
-    const text = await response.text();
-    throw new Error(`Cerebrium returned ${response.status}: ${text}`);
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Cerebrium returned ${res.status}: ${text}`);
   }
 
-  const body = await response.json() as any;
+  const body = (await res.json()) as any;
+  const runId = body.run_id;
+  if (!runId) throw new Error(`No run_id in response: ${JSON.stringify(body)}`);
 
-  if (body.result?.error) {
-    throw new Error(`Cerebrium error: ${body.result.error}`);
+  console.log(`    run_id: ${runId}`);
+  return runId;
+}
+
+/**
+ * Fetch saved predictions from Cerebrium's persistent storage.
+ */
+async function fetchPredictions(runId: string): Promise<InferenceResult[]> {
+  const endpointBase = (
+    process.env.CEREBRIUM_ENDPOINT_URL ??
+    "https://api.aws.us-east-1.cerebrium.ai/v4/p-xxxxxxxx/chrome-diopside-train"
+  ).replace(/\/$/, "");
+  const apiKey = process.env.CEREBRIUM_API_KEY;
+  if (!apiKey) throw new Error("CEREBRIUM_API_KEY is required");
+
+  const url = `${endpointBase}/get_eval_predictions`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ params: { run_id: runId } }),
+    signal: AbortSignal.timeout(30_000),
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`get_eval_predictions returned ${res.status}: ${text}`);
   }
 
-  const predictions = body.result?.predictions ?? [];
-  console.log(`Remote inference returned ${predictions.length} predictions`);
-  return predictions;
+  const body = (await res.json()) as any;
+  const result = body.result ?? body;
+  if (result.error || result.status === "not_found") {
+    throw new Error(
+      `Predictions not ready for run ${runId}. Is it still running?`,
+    );
+  }
+
+  return result.predictions ?? [];
 }
 
 // ---------------------------------------------------------------------------
@@ -473,7 +616,7 @@ async function runRemoteInference(
 function judge(
   expected: ParsedToolCall[],
   predicted: ParsedToolCall[],
-  toolSchemas: Map<string, ToolSchema>
+  toolSchemas: Map<string, ToolSchema>,
 ): { toolMatch: boolean; paramsMatch: boolean } {
   if (expected.length === 0 || predicted.length === 0) {
     return { toolMatch: false, paramsMatch: false };
@@ -531,12 +674,13 @@ function buildMarkdownReport(
   baseMetrics: Metrics,
   fineMetrics: Metrics,
   fineFailures: JudgedSample[],
-  args: CliArgs
+  source: string,
+  maxFailures: number = 10,
 ): string {
   const lines: string[] = [];
   lines.push(`# Chrome Diopside Eval`);
   lines.push("");
-  lines.push(`Source: ${args.hubRepo ?? args.loraDir}`);
+  lines.push(`Source: ${source}`);
   lines.push(`Test set size: ${baseMetrics.total}`);
   lines.push("");
 
@@ -547,33 +691,39 @@ function buildMarkdownReport(
   lines.push(
     `| Tool name accuracy | ${pct(baseMetrics.toolMatch, baseMetrics.total)} | ${pct(
       fineMetrics.toolMatch,
-      fineMetrics.total
-    )} | ${pct(fineMetrics.toolMatch - baseMetrics.toolMatch, baseMetrics.total)} |`
+      fineMetrics.total,
+    )} | ${pct(fineMetrics.toolMatch - baseMetrics.toolMatch, baseMetrics.total)} |`,
   );
   lines.push(
     `| Required params present | ${pct(baseMetrics.paramsMatch, baseMetrics.total)} | ${pct(
       fineMetrics.paramsMatch,
-      fineMetrics.total
-    )} | ${pct(fineMetrics.paramsMatch - baseMetrics.paramsMatch, baseMetrics.total)} |`
+      fineMetrics.total,
+    )} | ${pct(fineMetrics.paramsMatch - baseMetrics.paramsMatch, baseMetrics.total)} |`,
   );
   lines.push("");
 
   lines.push(`## Per-method accuracy`);
   lines.push("");
-  lines.push(`| Method | N | Base tool | Fine tool | Base params | Fine params |`);
+  lines.push(
+    `| Method | N | Base tool | Fine tool | Base params | Fine params |`,
+  );
   lines.push(`| --- | --- | --- | --- | --- | --- |`);
 
   const methods = Object.keys(fineMetrics.perMethod).sort(
-    (a, b) => fineMetrics.perMethod[b].total - fineMetrics.perMethod[a].total
+    (a, b) => fineMetrics.perMethod[b].total - fineMetrics.perMethod[a].total,
   );
   for (const method of methods) {
     const fine = fineMetrics.perMethod[method];
-    const base = baseMetrics.perMethod[method] ?? { total: 0, toolMatch: 0, paramsMatch: 0 };
+    const base = baseMetrics.perMethod[method] ?? {
+      total: 0,
+      toolMatch: 0,
+      paramsMatch: 0,
+    };
     lines.push(
       `| ${method} | ${fine.total} | ${pct(base.toolMatch, fine.total)} | ${pct(
         fine.toolMatch,
-        fine.total
-      )} | ${pct(base.paramsMatch, fine.total)} | ${pct(fine.paramsMatch, fine.total)} |`
+        fine.total,
+      )} | ${pct(base.paramsMatch, fine.total)} | ${pct(fine.paramsMatch, fine.total)} |`,
     );
   }
   lines.push("");
@@ -581,20 +731,20 @@ function buildMarkdownReport(
   if (fineFailures.length > 0) {
     lines.push(`## Failure samples (fine-tuned)`);
     lines.push("");
-    for (const f of fineFailures.slice(0, args.maxFailures)) {
+    for (const f of fineFailures.slice(0, maxFailures)) {
       lines.push(`### #${f.id}`);
       lines.push(`- **user**: ${f.user}`);
       lines.push(
         `- **expected**: \`${f.expected[0]?.name ?? "—"}\` ${JSON.stringify(
-          f.expected[0]?.arguments ?? {}
-        )}`
+          f.expected[0]?.arguments ?? {},
+        )}`,
       );
       lines.push(
         `- **got**: ${
           f.predicted[0]
             ? `\`${f.predicted[0].name}\` ${JSON.stringify(f.predicted[0].arguments)}`
             : "_no tool call parsed_"
-        }`
+        }`,
       );
       lines.push(`- **raw**: \`${f.raw.slice(0, 300).replace(/\n/g, "\\n")}\``);
       lines.push("");
@@ -616,58 +766,162 @@ async function main() {
   const allTools = loadAllTools();
   const toolSchemas = new Map(allTools.map((t) => [t.function.name, t]));
 
-  console.log(`Loaded ${samples.length} test examples`);
+  // --remote: fire both base + fine-tuned async, save run_ids, exit
+  if (args.remote) {
+    const run = await resolveWandbRunId(args.remoteRunId);
+    const loraPath = `/persistent-storage/functiongemma-cdp-${run.id}/lora`;
+    const evalSource = `${run.displayName} (${run.id})`;
 
-  // Base model: cached unless --refresh-base
+    console.log(`Target: ${evalSource}`);
+    console.log(`LoRA path: ${loraPath}\n`);
+    console.log(`Triggering async inference on Cerebrium...\n`);
+
+    const [baseRunId, fineRunId] = await Promise.all([
+      fireRemoteInference(null, args.numDistractors),
+      fireRemoteInference(loraPath, args.numDistractors),
+    ]);
+
+    const pending: PendingEval = {
+      baseRunId,
+      fineRunId,
+      loraPath,
+      evalSource,
+      startedAt: new Date().toISOString(),
+    };
+    mkdirSync(join(ROOT, "outputs", "eval"), { recursive: true });
+    await Bun.write(PENDING_PATH, JSON.stringify(pending, null, 2));
+
+    console.log(`\nBoth runs triggered. Saved to ${PENDING_PATH}`);
+    console.log(`When both finish, run:\n`);
+    console.log(`  bun run eval --fetch\n`);
+    return;
+  }
+
+  // --fetch: read pending.json, fetch both sets of predictions, judge locally
+  if (args.fetch) {
+    if (!existsSync(PENDING_PATH)) {
+      throw new Error(
+        `No pending eval found. Run 'bun run eval --remote' first.`,
+      );
+    }
+    const pending: PendingEval = JSON.parse(
+      require("node:fs").readFileSync(PENDING_PATH, "utf-8"),
+    );
+    console.log(`Fetching results for: ${pending.evalSource}`);
+    console.log(`  base run:  ${pending.baseRunId}`);
+    console.log(`  fine run:  ${pending.fineRunId}\n`);
+
+    const [basePredictions, finePredictions] = await Promise.all([
+      fetchPredictions(pending.baseRunId),
+      fetchPredictions(pending.fineRunId),
+    ]);
+
+    console.log(
+      `Base: ${basePredictions.length}, Fine-tuned: ${finePredictions.length} predictions`,
+    );
+
+    // Build samples from the predictions (they include expected + user
+    // from the server-side test split).
+    const fetchedSamples: EvalSample[] = finePredictions.map((p: any) => ({
+      id: p.id,
+      user: p.user ?? "",
+      expected: p.expected ?? [],
+      conversation: [],
+    }));
+
+    await judgeAndReport(
+      fetchedSamples,
+      basePredictions,
+      finePredictions,
+      allTools,
+      toolSchemas,
+      pending.evalSource,
+      args,
+    );
+    return;
+  }
+
+  // Local inference (--hub-repo or --lora-dir)
+  const evalSource = args.hubRepo ?? args.loraDir ?? "unknown";
+
   let basePredictions: InferenceResult[];
   if (!args.refreshBase && existsSync(BASE_PREDICTIONS_PATH)) {
-    console.log(`Loading cached base predictions from ${BASE_PREDICTIONS_PATH}`);
+    console.log(
+      `Loading cached base predictions from ${BASE_PREDICTIONS_PATH}`,
+    );
     basePredictions = JSON.parse(
-      require("node:fs").readFileSync(BASE_PREDICTIONS_PATH, "utf-8")
+      require("node:fs").readFileSync(BASE_PREDICTIONS_PATH, "utf-8"),
     );
   } else {
-    console.log("Running base model inference...");
-    basePredictions = await runInference(samples, allTools, args.numDistractors, null, args.pythonBin);
-    console.log(`Base inference returned ${basePredictions.length} predictions`);
-    await Bun.write(BASE_PREDICTIONS_PATH, JSON.stringify(basePredictions, null, 2));
+    console.log("Running base model inference locally...");
+    basePredictions = await runInference(
+      samples,
+      allTools,
+      args.numDistractors,
+      null,
+      args.pythonBin,
+    );
+    await Bun.write(
+      BASE_PREDICTIONS_PATH,
+      JSON.stringify(basePredictions, null, 2),
+    );
     console.log(`Cached base predictions to ${BASE_PREDICTIONS_PATH}`);
   }
 
-  // Fine-tuned model — either via remote Cerebrium endpoint or local Python
-  let finePredictions: InferenceResult[];
-  if (args.remote) {
-    console.log(`Running fine-tuned inference on Cerebrium...`);
-    finePredictions = await runRemoteInference(args.remote, args.numDistractors);
-  } else {
-    console.log("Downloading LoRA adapter...");
-    const loraDir = await ensureLoraDir(args);
-    console.log(`LoRA at ${loraDir}`);
-    console.log("Running fine-tuned model inference locally...");
-    finePredictions = await runInference(samples, allTools, args.numDistractors, loraDir, args.pythonBin);
-  }
+  console.log("Downloading LoRA adapter...");
+  const loraDir = await ensureLoraDir(args);
+  console.log(`LoRA at ${loraDir}`);
+  console.log("Running fine-tuned model inference locally...");
+  const finePredictions = await runInference(
+    samples,
+    allTools,
+    args.numDistractors,
+    loraDir,
+    args.pythonBin,
+  );
 
-  console.log(`Base predictions: ${basePredictions.length}, Fine-tuned predictions: ${finePredictions.length}`);
+  await judgeAndReport(
+    samples,
+    basePredictions,
+    finePredictions,
+    allTools,
+    toolSchemas,
+    evalSource,
+    args,
+  );
+}
 
-  if (basePredictions.length === 0 || finePredictions.length === 0) {
-    console.error("Error: no predictions returned from inference. Check Python stderr above for errors.");
-    process.exit(1);
-  }
+async function judgeAndReport(
+  samples: EvalSample[],
+  basePredictions: InferenceResult[],
+  finePredictions: InferenceResult[],
+  allTools: ToolSchema[],
+  toolSchemas: Map<string, ToolSchema>,
+  evalSource: string,
+  args: CliArgs,
+) {
+  console.log(`Judging ${finePredictions.length} samples`);
 
-  // Judge both sets
   const sampleById = new Map(samples.map((s) => [s.id, s]));
   const judge_ = (predictions: InferenceResult[]): JudgedSample[] =>
-    predictions.map((p) => {
-      const sample = sampleById.get(p.id)!;
-      const verdict = judge(sample.expected, p.tool_calls, toolSchemas);
-      return {
-        id: p.id,
-        user: sample.user,
-        expected: sample.expected,
-        predicted: p.tool_calls,
-        raw: p.raw,
-        ...verdict,
-      };
-    });
+    predictions
+      .map((p) => {
+        // For --fetch, predictions carry their own expected/user fields.
+        // For local runs, we look up the sample by ID.
+        const sample = sampleById.get(p.id);
+        const expected = (p as any).expected ?? sample?.expected ?? [];
+        const user = (p as any).user ?? sample?.user ?? "";
+        const verdict = judge(expected, p.tool_calls, toolSchemas);
+        return {
+          id: p.id,
+          user,
+          expected,
+          predicted: p.tool_calls,
+          raw: p.raw,
+          ...verdict,
+        };
+      })
+      .filter((j) => j.expected.length > 0);
 
   const baseJudged = judge_(basePredictions);
   const fineJudged = judge_(finePredictions);
@@ -677,31 +931,39 @@ async function main() {
 
   const fineFailures = fineJudged.filter((s) => !s.toolMatch);
 
-  // Write reports
-  const markdown = buildMarkdownReport(baseMetrics, fineMetrics, fineFailures, args);
+  const markdown = buildMarkdownReport(
+    baseMetrics,
+    fineMetrics,
+    fineFailures,
+    evalSource,
+    args.maxFailures,
+  );
   await Bun.write(REPORT_MD, markdown);
   await Bun.write(
     REPORT_JSON,
     JSON.stringify(
       {
-        source: args.hubRepo ?? args.loraDir,
+        source: evalSource,
         testSetSize: samples.length,
         base: baseMetrics,
         fineTuned: fineMetrics,
         failures: fineFailures.slice(0, args.maxFailures),
       },
       null,
-      2
-    )
+      2,
+    ),
   );
 
   console.log(`\nReport written to ${REPORT_MD}`);
   console.log(`           and to ${REPORT_JSON}`);
 
-  // Print summary to stdout
   console.log("");
-  console.log(`Tool name accuracy:    base=${pct(baseMetrics.toolMatch, baseMetrics.total)} → fine=${pct(fineMetrics.toolMatch, fineMetrics.total)}`);
-  console.log(`Required params:       base=${pct(baseMetrics.paramsMatch, baseMetrics.total)} → fine=${pct(fineMetrics.paramsMatch, fineMetrics.total)}`);
+  console.log(
+    `Tool name accuracy:    base=${pct(baseMetrics.toolMatch, baseMetrics.total)} → fine=${pct(fineMetrics.toolMatch, fineMetrics.total)}`,
+  );
+  console.log(
+    `Required params:       base=${pct(baseMetrics.paramsMatch, baseMetrics.total)} → fine=${pct(fineMetrics.paramsMatch, fineMetrics.total)}`,
+  );
 }
 
 main()

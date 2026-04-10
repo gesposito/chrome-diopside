@@ -258,22 +258,34 @@ source .venv/bin/activate
 uv pip install torch transformers peft
 ```
 
-**Run** — three modes depending on where the LoRA lives:
+**Run** — remote (recommended) or local:
 
 ```bash
-# From HuggingFace Hub (requires HF_TOKEN in .env if repo is private)
+# Remote: two-step async flow
+bun run eval --remote              # triggers base + fine-tuned inference (async)
+bun run eval --remote kdi0mc6u     # same, for a specific W&B run
+# → both Cerebrium runs fire in parallel, run_ids saved to outputs/eval/pending.json
+# → wait for both to finish (check Cerebrium dashboard)
+bun run eval --fetch               # reads pending.json, fetches both, judges, reports
+
+# Local: from HuggingFace Hub (requires HF_TOKEN in .env if repo is private)
 bun run eval --hub-repo your-username/chrome-diopside-cdp --python .venv/bin/python
 
-# From a local directory
+# Local: from a directory
 bun run eval --lora-dir ./model --python .venv/bin/python
-
-# On Cerebrium GPU (~2-3 min vs ~20 min locally)
-bun run eval --remote /persistent-storage/functiongemma-cdp-WANDB_RUN_ID/lora
 ```
 
-The `--remote` flag sends inference to Cerebrium's `run_eval_inference` endpoint instead of running local Python. Requires `CEREBRIUM_API_KEY` and `CEREBRIUM_ENDPOINT_URL` in `.env`. Much faster for iterating on dataset changes or comparing sweep runs.
+`--remote` queries W&B for the run ID, fires both base and fine-tuned `run_eval_inference` calls async on Cerebrium (two parallel replicas), and saves both `run_id`s to `outputs/eval/pending.json`. `--fetch` reads that file, fetches both prediction sets via `get_eval_predictions`, and judges locally. Requires `CEREBRIUM_API_KEY`, `CEREBRIUM_ENDPOINT_URL`, and `WANDB_API_KEY` in `.env`.
 
-First run with `--hub-repo` or `--lora-dir` is slow (~20 min on Apple Silicon) because it runs base model inference locally on ~200 test examples. Base predictions are cached in `outputs/eval/base-predictions.json` — subsequent runs reuse them and only run the fine-tuned model.
+**Base predictions** are cached in `outputs/eval/base-predictions.json`:
+
+| Scenario | What happens |
+|---|---|
+| `--remote` | Always triggers a fresh base run on Cerebrium (no local cache used) |
+| `--fetch` | Fetches base predictions from the Cerebrium run saved in `pending.json` |
+| Local + cache exists | Reused (fast) |
+| Local + cache missing | Generated locally via Python (~10 min on Apple Silicon) |
+| `--refresh-base` (local) | Regenerated regardless of cache |
 
 **Output**:
 
@@ -286,9 +298,10 @@ First run with `--hub-repo` or `--lora-dir` is slow (~20 min on Apple Silicon) b
 
 | Flag | Description |
 |---|---|
+| `--remote [run_id]` | Trigger base + fine-tuned inference async on Cerebrium. Saves run_ids to `pending.json`. No argument = latest finished W&B run. |
+| `--fetch` | Fetch predictions for both runs in `pending.json`, judge locally, write report. |
 | `--hub-repo <id>` | Download LoRA from HuggingFace Hub (local inference) |
 | `--lora-dir <path>` | Use a local LoRA directory (local inference) |
-| `--remote <lora_path>` | Run inference on Cerebrium GPU. Pass the `/persistent-storage/...` path. |
 | `--python <path>` | Python binary for local inference (default: `python3`, use `.venv/bin/python` for the venv) |
 | `--refresh-base` | Re-run base model inference instead of using cache |
 | `--num-distractors <n>` | Random extra tools per example (default: 2). Must fit in 8k context (~4 tools max). |
@@ -297,13 +310,14 @@ First run with `--hub-repo` or `--lora-dir` is slow (~20 min on Apple Silicon) b
 ## Project structure
 
 ```
-main.py                 # Cerebrium training endpoint + push_lora helper
+main.py                 # Cerebrium endpoint: train_model, run_eval_inference, get_eval_predictions, push_lora
 run.py                  # Local W&B sweep orchestrator
 cerebrium.toml          # Cerebrium deployment config
 requirements.txt        # Python deps for Cerebrium image
 scripts/
-  eval.ts               # Bun — eval orchestrator (dataset split, comparison, report)
-  eval-inference.py     # Python — model forward pass (spawned by eval.ts)
+  status.tsx            # Ink CLI — list W&B runs, select to eval
+  eval.ts               # Bun — eval orchestrator (trigger, fetch, judge, report)
+  eval-inference.py     # Python — model forward pass (spawned by eval.ts for local mode)
   run-tests.ts          # runs test suites, captures raw CDP logs
   format-dataset.ts     # formats raw logs into training data splits
   list-cdp-commands.ts  # extracts unique CDP commands used

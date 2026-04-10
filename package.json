@@ -11,15 +11,19 @@
     "commands": "bun scripts/list-cdp-commands.ts",
     "tools": "bun scripts/build-tools.ts",
     "build": "bun run format && bun run commands && bun run tools",
-    "eval": "bun scripts/eval.ts"
+    "eval": "bun scripts/eval.ts",
+    "status": "bun scripts/status.tsx"
   },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "@types/react": "^19.2.14"
   },
   "peerDependencies": {
     "typescript": "^5"
   },
   "dependencies": {
-    "@huggingface/hub": "^2.11.0"
+    "@huggingface/hub": "^2.11.0",
+    "ink": "^7.0.0",
+    "react": "^19.2.5"
   }
 }
