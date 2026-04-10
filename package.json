@@ -11,6 +11,7 @@
     "commands": "bun scripts/list-cdp-commands.ts",
     "tools": "bun scripts/build-tools.ts",
     "build": "bun run format && bun run commands && bun run tools",
+    "push-dataset": "bun scripts/push-dataset.ts",
     "eval": "bun scripts/eval.ts",
     "status": "bun scripts/status.tsx"
   },

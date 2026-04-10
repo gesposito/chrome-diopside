@@ -22,9 +22,14 @@ bun run dataset:playwright   # playwright only
 
 # 2. Build training data + commands list + tool definitions
 bun run build                # runs format → commands → tools
+
+# 3. Push dataset to HuggingFace Hub
+bun run push-dataset         # uploads dataset/formatted/ to HF
 ```
 
 You can also run each step individually: `bun run format`, `bun run commands`, `bun run tools`.
+
+Dataset changes only need `bun run build && bun run push-dataset` — no `cerebrium deploy` required. The training endpoint downloads the dataset from HuggingFace Hub at runtime.
 
 ## Output
 
@@ -84,23 +89,25 @@ The training pattern follows Cerebrium's endpoint-based model:
 │  W&B sweep agent         │ HTTP    │  main.py                 │
 │  ├─ pick hyperparams ────┼────────►│  └─ train_model(params)  │
 │  ├─ trigger experiment   │ async   │     ├─ load FunctionGemma│
-│  └─ poll W&B for results │         │     ├─ load CDP dataset  │
+│  └─ poll W&B for results │         │     ├─ download dataset  │
 │                          │ ◄───────┤     ├─ SFTTrainer w/ LoRA│
-│                          │ wandb   │     ├─ save LoRA + GGUF  │
+│                          │ wandb   │     ├─ save LoRA         │
 └──────────────────────────┘         │     └─ report to W&B     │
                                      └──────────────────────────┘
 ```
 
-- **`main.py`** — exposes `train_model(params)`. When deployed, Cerebrium turns this Python function into an HTTP endpoint. Each call spins up a fresh GPU replica.
+- **`main.py`** — exposes `train_model(params)`, `run_eval_inference(params)`, `get_eval_predictions(params)`, and `push_lora(params)`. When deployed, Cerebrium turns each into an HTTP endpoint. Each call spins up a fresh GPU replica.
 - **`run.py`** — runs locally. Defines a W&B sweep config, then for each experiment posts the chosen hyperparameters to the Cerebrium endpoint asynchronously.
-- **`cerebrium.toml`** — deployment config: GPU type (A10), scaling (0–5 replicas), 1-hour response grace period for long training runs.
+- **`cerebrium.toml`** — deployment config: GPU type (A10), scaling (0–3 replicas), 1-hour response grace period for long training runs.
 - **`requirements.txt`** — pip dependencies installed into the Cerebrium image.
+
+The dataset is NOT bundled in the Cerebrium image. It's hosted on [HuggingFace Hub](https://huggingface.co/datasets/gesposito/chrome-diopside-dataset) and downloaded at runtime by `main.py`. This means dataset changes only need `bun run push-dataset`, not a full `cerebrium deploy`.
 
 ### Files
 
 | File               | Where it runs   | Purpose                               |
 | ------------------ | --------------- | ------------------------------------- |
-| `main.py`          | Cerebrium GPU   | Training function exposed as endpoint |
+| `main.py`          | Cerebrium GPU   | Training + eval + push endpoints      |
 | `run.py`           | Your Mac        | W&B sweep orchestrator                |
 | `cerebrium.toml`   | —               | Deployment config                     |
 | `requirements.txt` | Cerebrium image | Pip dependencies                      |
@@ -122,8 +129,9 @@ The training pattern follows Cerebrium's endpoint-based model:
    The same keys also need to be set as **Cerebrium secrets** (in their dashboard) so `main.py` can use them at training time:
 
    ```
-   HF_TOKEN          # write-enabled — used to download model AND push trained adapters
+   HF_TOKEN          # write-enabled — download model + dataset, push trained adapters
    WANDB_API_KEY     # to report metrics
+   HF_DATASET_REPO   # e.g. gesposito/chrome-diopside-dataset (optional, has default)
    ```
 
 4. **Install Cerebrium CLI**:
@@ -132,13 +140,23 @@ The training pattern follows Cerebrium's endpoint-based model:
    cerebrium login
    ```
 
+### Push the dataset
+
+```bash
+bun run push-dataset
+```
+
+Uploads `dataset/formatted/` to a private HuggingFace dataset repo. Each push is a git commit, giving automatic versioning. `main.py` downloads the dataset from this repo at training and eval time.
+
 ### Deploy the training endpoint
 
 ```bash
 cerebrium deploy
 ```
 
-This bundles `main.py`, `cerebrium.toml`, `requirements.txt`, and `dataset/formatted/` into a container, builds the image, and prints the endpoint URL. Copy it into `run.py`'s `ENDPOINT_URL`.
+Bundles `main.py`, `cerebrium.toml`, and `requirements.txt` into a container image and prints the endpoint URL. Copy it into `run.py`'s `ENDPOINT_URL`.
+
+Only needed when **code** changes (`main.py`, `cerebrium.toml`, `requirements.txt`). Dataset changes only need `bun run push-dataset`.
 
 ### Run a hyperparameter sweep
 
@@ -310,11 +328,12 @@ bun run eval --lora-dir ./model --python .venv/bin/python
 ## Project structure
 
 ```
-main.py                 # Cerebrium endpoint: train_model, run_eval_inference, get_eval_predictions, push_lora
+main.py                 # Cerebrium endpoints: train, eval inference, push_lora, get predictions
 run.py                  # Local W&B sweep orchestrator
-cerebrium.toml          # Cerebrium deployment config
+cerebrium.toml          # Cerebrium deployment config (code only, no dataset)
 requirements.txt        # Python deps for Cerebrium image
 scripts/
+  push-dataset.ts       # Upload dataset/formatted/ to HuggingFace Hub
   status.tsx            # Ink CLI — list W&B runs, select to eval
   eval.ts               # Bun — eval orchestrator (trigger, fetch, judge, report)
   eval-inference.py     # Python — model forward pass (spawned by eval.ts for local mode)
@@ -325,7 +344,7 @@ scripts/
 dataset/
   puppeteer/            # raw CDP logs from puppeteer tests
   playwright/           # raw CDP logs from playwright tests
-  formatted/            # training-ready output
+  formatted/            # training-ready output (also pushed to HF Hub)
 vendor/
   puppeteer.md          # setup + patch docs for puppeteer
   playwright.md         # setup + patch docs for playwright

@@ -144,9 +144,19 @@ const RUNTIME_PARAMS = new Set([
 
 function stripRuntimeParams(params: any): any {
   if (params == null || typeof params !== "object") return params;
-  const cleaned = { ...params };
-  for (const key of RUNTIME_PARAMS) {
-    delete cleaned[key];
+  if (Array.isArray(params)) return params.map(stripRuntimeParams).filter((v: any) => v != null);
+  const cleaned: Record<string, any> = {};
+  for (const [key, value] of Object.entries(params)) {
+    if (RUNTIME_PARAMS.has(key)) continue;
+    if (value === null || value === undefined) continue;
+    if (typeof value === "object") {
+      const sub = stripRuntimeParams(value);
+      // Drop objects that became empty after cleaning
+      if (typeof sub === "object" && !Array.isArray(sub) && Object.keys(sub).length === 0) continue;
+      cleaned[key] = sub;
+    } else {
+      cleaned[key] = value;
+    }
   }
   return cleaned;
 }

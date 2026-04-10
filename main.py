@@ -191,7 +191,7 @@ def run_eval_inference(params: Dict, run_id: str = ""):
     dataset = load_cdp_dataset()
     print(f"Dataset loaded: {len(dataset)} examples", flush=True)
 
-    all_tools = json.loads((DATASET_DIR / "tools.json").read_text())
+    all_tools = json.loads((get_dataset_dir() / "tools.json").read_text())
     print(f"Tools loaded: {len(all_tools)}", flush=True)
 
     # Reproduce the same train/test split
@@ -350,9 +350,58 @@ SYSTEM_MSG = (
     "into Chrome DevTools Protocol commands."
 )
 
-# Path inside the Cerebrium container where the bundled dataset lives.
-# Files are included via `cerebrium.toml` -> [cerebrium.deployment].include.
-DATASET_DIR = Path("dataset/formatted")
+# Dataset repo on HuggingFace Hub. Pushed via `bun run push-dataset`.
+# Downloaded at runtime so dataset changes don't require a `cerebrium deploy`.
+HF_DATASET_REPO = os.getenv("HF_DATASET_REPO", "gesposito/chrome-diopside-dataset")
+
+_dataset_dir: Path | None = None
+
+
+def get_dataset_dir() -> Path:
+    """Download the dataset from HuggingFace Hub (cached after first call)."""
+    global _dataset_dir
+    if _dataset_dir and _dataset_dir.exists():
+        return _dataset_dir
+
+    from huggingface_hub import snapshot_download
+    local_path = snapshot_download(
+        repo_id=HF_DATASET_REPO,
+        repo_type="dataset",
+        token=os.getenv("HF_TOKEN"),
+        # Cache to ephemeral /tmp instead of persistent storage. Cerebrium
+        # sets HF_HOME to /persistent-storage/.cache/huggingface/ which
+        # makes the cache survive across containers. Good for the base model
+        # (avoids re-downloading 500 MB each time), bad for the dataset
+        # (serves stale data after `bun run push-dataset`). Using /tmp
+        # forces a fresh download on each new container.
+        cache_dir="/tmp/hf_dataset_cache",
+    )
+    _dataset_dir = Path(local_path)
+    print(f"Dataset loaded from {HF_DATASET_REPO} → {_dataset_dir}", flush=True)
+    _diagnose_dataset(_dataset_dir)
+    return _dataset_dir
+
+
+def _diagnose_dataset(dataset_dir: Path) -> None:
+    """Print a quick check of dataset quality — catches stale cache issues."""
+    data = json.loads((dataset_dir / "single-step.json").read_text())
+    null_count = 0
+    total_params = 0
+    for ex in data[:20]:
+        for msg in ex:
+            if msg.get("tool_calls"):
+                for tc in msg["tool_calls"]:
+                    for k, v in tc["function"]["arguments"].items():
+                        total_params += 1
+                        if v is None:
+                            null_count += 1
+    first_args = {}
+    for msg in data[0]:
+        if msg.get("tool_calls"):
+            first_args = msg["tool_calls"][0]["function"]["arguments"]
+            break
+    print(f"[dataset] first 20 examples: {total_params} params, {null_count} nulls", flush=True)
+    print(f"[dataset] example args: {json.dumps(first_args)}", flush=True)
 
 
 def load_cdp_dataset() -> Dataset:
@@ -368,9 +417,10 @@ def load_cdp_dataset() -> Dataset:
     catalog attached. The actual subset of tools used per example is decided
     later in `format_example` (per-example tool subsetting).
     """
-    tools = json.loads((DATASET_DIR / "tools.json").read_text())
-    single_step = json.loads((DATASET_DIR / "single-step.json").read_text())
-    multi_step = json.loads((DATASET_DIR / "multi-step.json").read_text())
+    dataset_dir = get_dataset_dir()
+    tools = json.loads((dataset_dir / "tools.json").read_text())
+    single_step = json.loads((dataset_dir / "single-step.json").read_text())
+    multi_step = json.loads((dataset_dir / "multi-step.json").read_text())
 
     examples = []
     for conversation in single_step + multi_step:
