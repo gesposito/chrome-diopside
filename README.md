@@ -21,7 +21,7 @@ bun run build                # 2. format → commands → tools
 bun run push-dataset         # 3. upload to HuggingFace Hub
 
 # ── Training ─────────────────────────────────────────────────
-cerebrium deploy             # deploy code (only when main.py etc change)
+bun run deploy             # deploy code (only when main.py etc change)
 bun run train --name v9      # single training run
 bun run sweep                # hyperparameter sweep (5 runs, Bayesian)
 bun run dashboard               # monitor W&B runs
@@ -36,7 +36,7 @@ bun run convert <wandb_id>   # merge LoRA + export ONNX (on Cerebrium)
 bun run infer "message"      # local inference (pure Bun, no Python)
 ```
 
-Dataset changes only need `bun run build && bun run push-dataset` — no `cerebrium deploy` required. The training endpoint downloads the dataset from HuggingFace Hub at runtime. Code changes (`main.py`, `cerebrium.toml`, `requirements.txt`) need `cerebrium deploy`.
+Dataset changes only need `bun run build && bun run push-dataset` — no `bun run deploy` required. The training endpoint downloads the dataset from HuggingFace Hub at runtime. Code changes (`main.py`, `cerebrium.toml`) or Python dep changes need `bun run deploy`.
 
 `bun run dashboard` is the interactive control panel — select a run and eval, push, or convert it without manually copying IDs between commands.
 
@@ -108,9 +108,9 @@ The training pattern follows Cerebrium's endpoint-based model:
 - **`main.py`** — exposes `train_model(params)`, `run_eval_inference(params)`, `get_eval_predictions(params)`, and `push_lora(params)`. When deployed, Cerebrium turns each into an HTTP endpoint. Each call spins up a fresh GPU replica.
 - **`run.py`** — runs locally. Defines a W&B sweep config, then for each experiment posts the chosen hyperparameters to the Cerebrium endpoint asynchronously.
 - **`cerebrium.toml`** — deployment config: GPU type (A10), scaling (0–3 replicas), 1-hour response grace period for long training runs.
-- **`requirements.txt`** — pip dependencies installed into the Cerebrium image.
+- **`pyproject.toml` + `uv.lock`** — Python dependencies managed by [uv](https://docs.astral.sh/uv/). `requirements.txt` is auto-generated from the lockfile for Cerebrium.
 
-The dataset is NOT bundled in the Cerebrium image. It's hosted on [HuggingFace Hub](https://huggingface.co/datasets/gesposito/chrome-diopside-dataset) and downloaded at runtime by `main.py`. This means dataset changes only need `bun run push-dataset`, not a full `cerebrium deploy`.
+The dataset is NOT bundled in the Cerebrium image. It's hosted on [HuggingFace Hub](https://huggingface.co/datasets/gesposito/chrome-diopside-dataset) and downloaded at runtime by `main.py`. This means dataset changes only need `bun run push-dataset`, not a full `bun run deploy`.
 
 ### Files
 
@@ -119,7 +119,9 @@ The dataset is NOT bundled in the Cerebrium image. It's hosted on [HuggingFace H
 | `main.py`          | Cerebrium GPU   | Training + eval + push endpoints      |
 | `run.py`           | Your Mac        | W&B sweep orchestrator                |
 | `cerebrium.toml`   | —               | Deployment config                     |
-| `requirements.txt` | Cerebrium image | Pip dependencies                      |
+| `pyproject.toml`   | —               | Python dependencies (source of truth) |
+| `uv.lock`          | —               | Pinned dependency lockfile            |
+| `requirements.txt` | Cerebrium image | Auto-generated from uv.lock           |
 
 ### Setup
 
@@ -145,8 +147,8 @@ The dataset is NOT bundled in the Cerebrium image. It's hosted on [HuggingFace H
 
 4. **Install Cerebrium CLI**:
    ```bash
-   pip install cerebrium
-   cerebrium login
+   uv tool install cerebrium
+   uv tool run cerebrium login
    ```
 
 ### Push the dataset
@@ -160,12 +162,29 @@ Uploads `dataset/formatted/` to a private HuggingFace dataset repo. Each push is
 ### Deploy the training endpoint
 
 ```bash
-cerebrium deploy
+bun run deploy
 ```
 
 Bundles `main.py`, `cerebrium.toml`, and `requirements.txt` into a container image and prints the endpoint URL. Copy it into `run.py`'s `ENDPOINT_URL`.
 
-Only needed when **code** changes (`main.py`, `cerebrium.toml`, `requirements.txt`). Dataset changes only need `bun run push-dataset`.
+Only needed when **code** changes (`main.py`, `cerebrium.toml`) or **Python dependencies** change. Dataset changes only need `bun run push-dataset`.
+
+### Python dependencies
+
+Managed with [uv](https://docs.astral.sh/uv/). The lockfile is the source of truth:
+
+```bash
+uv add torch          # add a dep → updates pyproject.toml + uv.lock + installs
+uv remove peft        # remove a dep
+uv sync               # install from lockfile (e.g. after git pull)
+uv run python main.py # run with the managed venv
+```
+
+**Never use `uv pip`** — it bypasses the lockfile. Deps installed with `uv pip` will be wiped on the next `uv sync`.
+
+Cerebrium doesn't support uv natively, so we export a `requirements.txt` from the lockfile:
+
+`bun run deploy` handles the export automatically — it runs `uv export` then `cerebrium deploy` in one step.
 
 ### Run a hyperparameter sweep
 
@@ -284,10 +303,14 @@ Each test example gets the tools it actually needs plus `--num-distractors` rand
 **Setup** — local eval and sweep need a Python venv (inference does NOT need Python):
 
 ```bash
-uv venv .venv
-source .venv/bin/activate
-uv pip install torch transformers peft requests wandb
+uv sync    # installs base deps from pyproject.toml
 ```
+
+Python dependencies are split into two groups in `pyproject.toml`:
+- **Base** (`uv sync`) — torch, transformers, peft, wandb. For local eval + sweep.
+- **Cerebrium** (`uv sync --extra cerebrium`) — adds unsloth, trl, optimum, etc. Only needed if running training locally.
+
+The `bun run deploy` script auto-exports the full Cerebrium deps to `requirements.txt`.
 
 **Run** — remote (recommended) or local:
 
@@ -344,7 +367,9 @@ bun run eval --lora-dir ./model --python .venv/bin/python
 main.py                 # Cerebrium endpoints: train, eval inference, push_lora, get predictions
 run.py                  # W&B Bayesian sweep agent (spawned by sweep.ts)
 cerebrium.toml          # Cerebrium deployment config (code only, no dataset)
-requirements.txt        # Python deps for Cerebrium image
+pyproject.toml          # Python deps (source of truth, managed by uv)
+uv.lock                 # Pinned dependency lockfile
+requirements.txt        # Auto-generated from uv.lock (for Cerebrium)
 scripts/
   train.ts              # Trigger a single training run on Cerebrium
   sweep.ts              # Launch hyperparameter sweep (spawns run.py)

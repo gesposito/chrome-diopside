@@ -20,7 +20,8 @@
     "push": "bun scripts/push-lora.ts",
     "convert": "bun scripts/convert.ts",
     "infer": "bun scripts/infer.ts",
-    "dashboard": "bun scripts/dashboard.tsx"
+    "dashboard": "bun scripts/dashboard.tsx",
+    "deploy": "uv export --extra cerebrium --format requirements-txt --no-hashes > requirements.txt && uv tool run cerebrium deploy"
   },
   "devDependencies": {
     "@types/bun": "latest",
