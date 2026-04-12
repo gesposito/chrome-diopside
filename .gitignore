@@ -5,6 +5,8 @@ node_modules
 out
 dist
 outputs
+outputs/onnx
+outputs/hf-cache
 *.tgz
 
 # python venv

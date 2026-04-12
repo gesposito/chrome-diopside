@@ -32,7 +32,8 @@ bun run eval:fetch           # fetch results + write report
 
 # ── Ship ─────────────────────────────────────────────────────
 bun run push <wandb_run_id>  # push winning LoRA to HuggingFace Hub
-bun run convert              # download LoRA + merge + export GGUF
+bun run convert <wandb_id>   # merge LoRA + export ONNX (on Cerebrium)
+bun run infer "message"      # local inference (pure Bun, no Python)
 ```
 
 Dataset changes only need `bun run build && bun run push-dataset` — no `cerebrium deploy` required. The training endpoint downloads the dataset from HuggingFace Hub at runtime. Code changes (`main.py`, `cerebrium.toml`, `requirements.txt`) need `cerebrium deploy`.
@@ -239,28 +240,40 @@ Fires `train_model` async on Cerebrium. All hyperparameters default to the value
 
 ### Push and convert the trained model
 
-After training, push the winning LoRA to HuggingFace Hub and convert to GGUF for local inference:
+After training, push the winning LoRA to HuggingFace Hub and convert to ONNX for local inference:
 
 ```bash
 # Push LoRA from Cerebrium persistent storage to HF Hub
 bun run push lpm34vo5                              # W&B run ID
 bun run push lpm34vo5 --repo gesposito/my-model    # custom repo
 
-# Convert: download LoRA → merge into base model → export GGUF
-bun run convert                                     # from default HF repo
-bun run convert --hub-repo gesposito/chrome-diopside
-bun run convert --lora-dir ./model                  # from local directory
-bun run convert --quantize Q4_K_M                   # default: Q8_0
+# Convert: merge LoRA + export ONNX (runs on Cerebrium, uploads to HF Hub)
+bun run convert lpm34vo5                            # W&B run ID
+bun run convert --path /persistent-storage/.../lora # explicit path
 ```
 
-The convert step runs locally on your Mac — it downloads the LoRA from HF Hub, merges it into FunctionGemma, and exports a single GGUF file to `outputs/gguf/`. Requires `gguf` in the Python venv:
+The convert step runs on Cerebrium — it merges the LoRA into the base model, exports to ONNX, and uploads to `{hub_repo}-onnx` on HuggingFace Hub. No local Python needed.
+
+### Local inference
+
+After conversion, inference runs in pure Bun via `@huggingface/transformers` + `onnxruntime-node`. No Python at runtime:
 
 ```bash
-source .venv/bin/activate
-pip install gguf
+bun run infer "navigate to github.com"
+bun run infer "click the submit button"
+echo "reload the page" | bun run infer
 ```
 
-The GGUF can be run locally via [llama.cpp](https://github.com/ggerganov/llama.cpp), [Ollama](https://ollama.com), or [node-llama-cpp](https://github.com/withcatai/node-llama-cpp) for Bun integration.
+Output:
+```json
+{
+  "tool": "Page.navigate",
+  "arguments": { "url": "https://github.com" },
+  "latency_ms": 142
+}
+```
+
+The ONNX model is downloaded from HF Hub on first run and cached locally. Cross-platform: runs on Mac, Windows, Linux, and browser (via `onnxruntime-web`).
 
 ### Evaluate the trained model
 
@@ -268,12 +281,12 @@ The eval script compares the fine-tuned model against the base FunctionGemma on 
 
 Each test example gets the tools it actually needs plus `--num-distractors` random others (default: 2), matching how the model would be used in production with a tool pre-filter. The full 79-tool catalog doesn't fit in the model's 8k context (~137k tokens), so per-example tool subsetting is required at inference time, not just at training time.
 
-**Setup** — local eval, sweep, and GGUF conversion need a Python venv:
+**Setup** — local eval and sweep need a Python venv (inference does NOT need Python):
 
 ```bash
 uv venv .venv
 source .venv/bin/activate
-uv pip install torch transformers peft requests wandb gguf
+uv pip install torch transformers peft requests wandb
 ```
 
 **Run** — remote (recommended) or local:
@@ -340,7 +353,8 @@ scripts/
   eval-inference.py     # Python — model forward pass (local mode only)
   push-dataset.ts       # Upload dataset/formatted/ to HuggingFace Hub
   push-lora.ts          # Push trained LoRA from Cerebrium to HF Hub
-  convert.ts            # Download LoRA + merge + export GGUF
+  convert.ts            # Merge LoRA + export ONNX (on Cerebrium)
+  infer.ts              # Local inference (pure Bun, no Python)
   run-tests.ts          # Run test suites, capture raw CDP logs
   format-dataset.ts     # Format raw logs into training data splits
   list-cdp-commands.ts  # Extract unique CDP commands used
@@ -351,7 +365,8 @@ dataset/
   formatted/            # training-ready output (also pushed to HF Hub)
 outputs/                # gitignored
   eval/                 # eval reports + cached predictions
-  gguf/                 # merged model + GGUF files
+  onnx/                 # ONNX model (after conversion)
+  hf-cache/             # cached HF models for local inference
 vendor/
   puppeteer.md          # setup + patch docs for puppeteer
   playwright.md         # setup + patch docs for playwright

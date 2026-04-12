@@ -19,6 +19,7 @@
     "train": "bun scripts/train.ts",
     "push": "bun scripts/push-lora.ts",
     "convert": "bun scripts/convert.ts",
+    "infer": "bun scripts/infer.ts",
     "dashboard": "bun scripts/dashboard.tsx"
   },
   "devDependencies": {
@@ -30,8 +31,9 @@
   },
   "dependencies": {
     "@huggingface/hub": "^2.11.0",
+    "@huggingface/transformers": "^4.0.1",
     "ink": "^7.0.0",
-    "node-llama-cpp": "^3.18.1",
+    "onnxruntime-node": "^1.24.3",
     "react": "^19.2.5"
   }
 }

@@ -92,6 +92,116 @@ class MemoryLoggingCallback(TrainerCallback):
 
 # System prompt prepended to every training example. The model is being taught
 # to map natural-language browser automation requests to CDP commands.
+def convert_to_onnx(params: Dict):
+    """
+    Merge a LoRA adapter into the base model and export as ONNX.
+
+    Runs on Cerebrium GPU, uploads the ONNX model + tokenizer to HuggingFace
+    Hub for download. The ONNX model runs cross-platform in pure JS via
+    @huggingface/transformers + onnxruntime-node — no Python at runtime.
+
+    Required params:
+        lora_path:  path on persistent storage
+        hub_repo:   HF repo to upload the ONNX model to
+
+    Optional params:
+        onnx_repo:  separate HF repo for ONNX (default: {hub_repo}-onnx)
+    """
+    if os.getenv("HF_TOKEN"):
+        login(token=os.getenv("HF_TOKEN"))
+
+    lora_path = params["lora_path"]
+    hub_repo = params["hub_repo"]
+    onnx_repo = params.get("onnx_repo", f"{hub_repo}-onnx")
+    base_model = "unsloth/functiongemma-270m-it"
+
+    print(f"Converting to ONNX:", flush=True)
+    print(f"  LoRA: {lora_path}", flush=True)
+    print(f"  Upload to: {onnx_repo}", flush=True)
+
+    # Step 1: Merge LoRA into base model
+    print("Loading base model...", flush=True)
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from peft import PeftModel
+
+    base = AutoModelForCausalLM.from_pretrained(base_model, dtype=torch.float32)
+    tokenizer = AutoTokenizer.from_pretrained(base_model)
+
+    print(f"Applying LoRA from {lora_path}...", flush=True)
+    model = PeftModel.from_pretrained(base, lora_path)
+
+    print("Merging...", flush=True)
+    merged = model.merge_and_unload()
+
+    merged_path = f"/tmp/functiongemma-merged-{os.getpid()}"
+    print(f"Saving merged model to {merged_path}...", flush=True)
+    merged.save_pretrained(merged_path)
+    tokenizer.save_pretrained(merged_path)
+
+    # Step 2: Export to ONNX in a clean subprocess.
+    # Unsloth patches torch with dynamo optimizations at import time, which
+    # conflicts with ONNX tracing ("FX to torch.jit.trace a dynamo-optimized
+    # function"). Running the export in a fresh Python process avoids this.
+    onnx_path = f"/tmp/functiongemma-onnx-{os.getpid()}"
+    print(f"Exporting to ONNX (subprocess to avoid Unsloth/dynamo conflict)...", flush=True)
+
+    import subprocess, sys
+    export_script = f"""
+import os, subprocess, sys
+os.environ["TRANSFORMERS_NO_TORCH_COMPILE"] = "1"
+
+# Ensure optimum is installed (may not be in the image if requirements.txt
+# install failed or was cached from a previous deploy)
+try:
+    from optimum.onnxruntime import ORTModelForCausalLM
+except ImportError:
+    print("Installing optimum...", flush=True)
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "optimum[onnxruntime-gpu]", "-q"])
+    from optimum.onnxruntime import ORTModelForCausalLM
+
+from transformers import AutoTokenizer
+
+print("Loading merged model for ONNX export...", flush=True)
+model = ORTModelForCausalLM.from_pretrained("{merged_path}", export=True)
+model.save_pretrained("{onnx_path}")
+
+tokenizer = AutoTokenizer.from_pretrained("{merged_path}")
+tokenizer.save_pretrained("{onnx_path}")
+
+# @huggingface/transformers JS expects the ONNX file at onnx/model.onnx.
+# Optimum saves it at the root. Move it into the expected subdirectory.
+import shutil, glob
+os.makedirs("{onnx_path}/onnx", exist_ok=True)
+for f in glob.glob("{onnx_path}/*.onnx"):
+    dest = "{onnx_path}/onnx/" + os.path.basename(f)
+    shutil.move(f, dest)
+    print(f"Moved {{f}} → {{dest}}", flush=True)
+
+print("ONNX export done.", flush=True)
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", export_script],
+        capture_output=False,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(f"ONNX export failed with exit code {result.returncode}")
+
+    # Step 3: Upload to HF Hub
+    print(f"Uploading to {onnx_repo}...", flush=True)
+    api = HfApi(token=os.getenv("HF_TOKEN"))
+    api.create_repo(repo_id=onnx_repo, exist_ok=True, private=True)
+    api.upload_folder(
+        folder_path=onnx_path,
+        repo_id=onnx_repo,
+        commit_message="ONNX export",
+    )
+
+    hub_url = f"https://huggingface.co/{onnx_repo}"
+    print(f"Uploaded to {hub_url}", flush=True)
+
+    return {"status": "success", "hub_url": hub_url, "onnx_repo": onnx_repo}
+
+
 def push_lora(params: Dict):
     """
     Push an already-saved LoRA adapter from Cerebrium's persistent storage to
@@ -708,10 +818,8 @@ def train_model(params: Dict):
     # ------------------------------------------------------------------
     # 5. Persist the trained adapter
     # ------------------------------------------------------------------
-    # Save the LoRA adapter to Cerebrium's persistent volume. We deliberately
-    # don't run GGUF conversion here — Unsloth's GGUF export builds llama.cpp
-    # from source, which requires system packages the slim Debian image
-    # doesn't ship with. Convert locally on Mac after downloading.
+    # Save the LoRA adapter to Cerebrium's persistent volume. ONNX export
+    # is handled by the convert_to_onnx endpoint separately.
     lora_dir = f"{output_dir}/lora"
     model.save_pretrained(lora_dir)
     tokenizer.save_pretrained(lora_dir)

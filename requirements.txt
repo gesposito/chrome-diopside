@@ -10,3 +10,4 @@ huggingface_hub
 sentencepiece
 protobuf
 psutil
+optimum[onnxruntime-gpu]
