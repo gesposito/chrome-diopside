@@ -40,6 +40,7 @@ function parseArgs(): Record<string, unknown> {
           "  --learning-rate <n>        Learning rate (default: 2e-4)\n" +
           "  --num-train-epochs <n>     Epochs (default: 3)\n" +
           "  --batch-size <n>           Per-device batch size (default: 1)\n" +
+          "  --max-examples-per-tool <n> Cap examples per tool (default: 50, 0=off)\n" +
           "  --lr-scheduler-type <s>    constant|linear|cosine (default: linear)\n",
       );
       process.exit(0);
@@ -70,6 +71,9 @@ function parseArgs(): Record<string, unknown> {
         break;
       case "--batch-size":
         params.batch_size = Number(value);
+        break;
+      case "--max-examples-per-tool":
+        params.max_examples_per_tool = Number(value);
         break;
       case "--lr-scheduler-type":
         params.lr_scheduler_type = value;

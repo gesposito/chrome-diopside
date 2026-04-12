@@ -302,6 +302,7 @@ def run_eval_inference(params: Dict, run_id: str = ""):
         "lora_path": params.get("lora_path"),
         "num_distractors": params.get("num_distractors", 2),
         "max_new_tokens": params.get("max_new_tokens", 1024),
+        "max_examples_per_tool": params.get("max_examples_per_tool", 50),
         "seed": params.get("seed", 3407),
     }
     print("Resolved eval config:", flush=True)
@@ -336,6 +337,9 @@ def run_eval_inference(params: Dict, run_id: str = ""):
     # Load the raw dataset (plain list, not HF Dataset — avoids null padding)
     print("Loading dataset...", flush=True)
     raw_examples = load_cdp_dataset()
+    raw_examples = balance_examples(
+        raw_examples, resolved["max_examples_per_tool"], seed,
+    )
     print(f"Dataset loaded: {len(raw_examples)} examples", flush=True)
 
     all_tools = json.loads((get_dataset_dir() / "tools.json").read_text())
@@ -563,6 +567,46 @@ def _diagnose_dataset(dataset_dir: Path) -> None:
     print(f"[dataset] example args: {json.dumps(first_args)}", flush=True)
 
 
+def balance_examples(raw_examples: list[dict], max_per_tool: int, seed: int) -> list[dict]:
+    """
+    Cap examples per primary tool to reduce class imbalance.
+
+    Page.navigate is 87% of single-step examples. Without capping, the
+    model spends most gradient updates on navigation and underlearns
+    rarer tools. Grouping is by the first tool_call in the assistant
+    message.
+    """
+    if max_per_tool <= 0:
+        return raw_examples
+
+    from collections import defaultdict
+
+    by_tool = defaultdict(list)
+    for ex in raw_examples:
+        primary = None
+        for msg in ex["messages"]:
+            if msg.get("tool_calls"):
+                primary = msg["tool_calls"][0]["function"]["name"]
+                break
+        by_tool[primary or "unknown"].append(ex)
+
+    print(f"[balance] before: {len(raw_examples)} examples across {len(by_tool)} tools", flush=True)
+    for name, exs in sorted(by_tool.items(), key=lambda x: -len(x[1])):
+        print(f"  {name}: {len(exs)}", flush=True)
+
+    balanced = []
+    rng = random.Random(seed)
+    for tool, examples in by_tool.items():
+        if len(examples) > max_per_tool:
+            rng.shuffle(examples)
+            balanced.extend(examples[:max_per_tool])
+        else:
+            balanced.extend(examples)
+
+    print(f"[balance] after: {len(balanced)} examples (cap={max_per_tool}/tool)", flush=True)
+    return balanced
+
+
 def load_cdp_dataset() -> list[dict]:
     """
     Load the CDP training data as a plain Python list.
@@ -638,6 +682,7 @@ def train_model(params: Dict):
         "warmup_steps": params.get("warmup_steps", 10),
         "weight_decay": params.get("weight_decay", 0.001),
         "lr_scheduler_type": params.get("lr_scheduler_type", "linear"),
+        "max_examples_per_tool": params.get("max_examples_per_tool", 50),
     }
 
     print("Resolved training config:")
@@ -700,6 +745,9 @@ def train_model(params: Dict):
     # 3. Load and format the dataset
     # ------------------------------------------------------------------
     raw_examples = load_cdp_dataset()
+    raw_examples = balance_examples(
+        raw_examples, resolved["max_examples_per_tool"], resolved["seed"],
+    )
 
     # Per-example tool subsetting:
     # The chat template wraps every tool definition's string values in
