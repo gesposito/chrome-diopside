@@ -1,13 +1,13 @@
 #!/usr/bin/env bun
 /**
- * Convert a trained LoRA to ONNX for cross-platform local inference.
+ * Merge a LoRA adapter into the base model and push to HuggingFace Hub.
  *
- * Calls the convert_to_onnx endpoint on Cerebrium, which merges the LoRA
- * into the base model and exports ONNX. The result is uploaded to a
- * HuggingFace Hub repo for download.
+ * Calls the merge_and_push endpoint on Cerebrium. The merged model
+ * (safetensors + tokenizer) loads directly in @huggingface/transformers
+ * in Bun/Node — no ONNX/GGUF conversion needed.
  *
- * After conversion, inference runs in pure Bun/Node via
- * @huggingface/transformers + onnxruntime-node. No Python at runtime.
+ * This bypasses all conversion compatibility issues with FunctionGemma's
+ * custom tokenizer and Gemma 3 architecture.
  *
  * Usage:
  *   bun run convert lpm34vo5                          # W&B run ID
@@ -73,12 +73,12 @@ function parseArgs(): CliArgs {
 
 async function main() {
   const args = parseArgs();
-  const onnxRepo = `${args.hubRepo}-onnx`;
-  const url = `${ENDPOINT_BASE}/convert_to_onnx`;
+  const mergedRepo = `${args.hubRepo}-merged`;
+  const url = `${ENDPOINT_BASE}/merge_and_push`;
 
-  console.log(`Converting to ONNX on Cerebrium:`);
+  console.log(`Merging LoRA + pushing to HF Hub:`);
   console.log(`  LoRA: ${args.loraPath}`);
-  console.log(`  Upload to: ${onnxRepo}\n`);
+  console.log(`  Upload to: ${mergedRepo}\n`);
 
   const res = await fetch(url, {
     method: "POST",
@@ -92,7 +92,7 @@ async function main() {
         hub_repo: args.hubRepo,
       },
     }),
-    signal: AbortSignal.timeout(15 * 60 * 1000), // 15 min
+    signal: AbortSignal.timeout(10 * 60 * 1000),
   });
 
   if (!res.ok) {
@@ -105,14 +105,13 @@ async function main() {
   const result = body.result ?? body;
 
   if (result.error) {
-    console.error(`Conversion failed: ${result.error}`);
+    console.error(`Failed: ${result.error}`);
     process.exit(1);
   }
 
-  console.log(`\nONNX model uploaded to: ${result.hub_url}`);
-  console.log(`\nTo run inference in Bun (no Python needed):`);
-  console.log(`  import { pipeline } from "@huggingface/transformers";`);
-  console.log(`  const generator = await pipeline("text-generation", "${onnxRepo}");`);
+  console.log(`\nMerged model uploaded to: ${result.hub_url}`);
+  console.log(`\nRun inference in Bun (no Python needed):`);
+  console.log(`  bun run infer "navigate to github.com"`);
 }
 
 main().catch((err) => {

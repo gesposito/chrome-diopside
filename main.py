@@ -92,34 +92,31 @@ class MemoryLoggingCallback(TrainerCallback):
 
 # System prompt prepended to every training example. The model is being taught
 # to map natural-language browser automation requests to CDP commands.
-def convert_to_onnx(params: Dict):
+def merge_and_push(params: Dict):
     """
-    Merge a LoRA adapter into the base model and export as ONNX.
+    Merge a LoRA adapter into the base model and push to HuggingFace Hub.
 
-    Runs on Cerebrium GPU, uploads the ONNX model + tokenizer to HuggingFace
-    Hub for download. The ONNX model runs cross-platform in pure JS via
-    @huggingface/transformers + onnxruntime-node — no Python at runtime.
+    The merged model (safetensors + tokenizer) can be loaded directly by
+    @huggingface/transformers in Bun/Node — no ONNX/GGUF conversion needed.
+    This bypasses all conversion compatibility issues with FunctionGemma.
 
     Required params:
         lora_path:  path on persistent storage
-        hub_repo:   HF repo to upload the ONNX model to
-
-    Optional params:
-        onnx_repo:  separate HF repo for ONNX (default: {hub_repo}-onnx)
+        hub_repo:   HF repo for the merged model (default: {original}-merged)
     """
     if os.getenv("HF_TOKEN"):
         login(token=os.getenv("HF_TOKEN"))
 
     lora_path = params["lora_path"]
     hub_repo = params["hub_repo"]
-    onnx_repo = params.get("onnx_repo", f"{hub_repo}-onnx")
+    merged_repo = params.get("merged_repo", f"{hub_repo}-merged")
     base_model = "unsloth/functiongemma-270m-it"
 
-    print(f"Converting to ONNX:", flush=True)
+    print(f"Merge and push:", flush=True)
     print(f"  LoRA: {lora_path}", flush=True)
-    print(f"  Upload to: {onnx_repo}", flush=True)
+    print(f"  Upload to: {merged_repo}", flush=True)
 
-    # Step 1: Merge LoRA into base model
+    # Merge LoRA into base model
     print("Loading base model...", flush=True)
     from transformers import AutoModelForCausalLM, AutoTokenizer
     from peft import PeftModel
@@ -138,87 +135,20 @@ def convert_to_onnx(params: Dict):
     merged.save_pretrained(merged_path)
     tokenizer.save_pretrained(merged_path)
 
-    # Step 2: Export to ONNX in a clean subprocess.
-    # Unsloth patches torch with dynamo optimizations at import time, which
-    # conflicts with ONNX tracing ("FX to torch.jit.trace a dynamo-optimized
-    # function"). Running the export in a fresh Python process avoids this.
-    onnx_path = f"/tmp/functiongemma-onnx-{os.getpid()}"
-    print(f"Exporting to ONNX (subprocess to avoid Unsloth/dynamo conflict)...", flush=True)
-
-    import subprocess, sys
-    export_script = f"""
-import os, shutil, subprocess, sys
-os.environ["TRANSFORMERS_NO_TORCH_COMPILE"] = "1"
-
-# torch.onnx.export in PyTorch 2.10+ requires onnxscript
-try:
-    import onnxscript
-except ImportError:
-    print("Installing onnxscript...", flush=True)
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "onnxscript", "-q"])
-
-import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
-
-print("Loading merged model for ONNX export...", flush=True)
-model = AutoModelForCausalLM.from_pretrained("{merged_path}", torch_dtype=torch.float32)
-tokenizer = AutoTokenizer.from_pretrained("{merged_path}")
-model.eval()
-model.config.use_cache = False  # DynamicCache breaks the ONNX exporter
-
-print("Exporting to ONNX...", flush=True)
-os.makedirs("{onnx_path}/onnx", exist_ok=True)
-onnx_file = "{onnx_path}/onnx/model.onnx"
-
-dummy_input = torch.zeros(1, 16, dtype=torch.long)
-attention_mask = torch.ones(1, 16, dtype=torch.long)
-
-with torch.no_grad():
-    torch.onnx.export(
-        model,
-        (dummy_input, attention_mask),
-        onnx_file,
-        input_names=["input_ids", "attention_mask"],
-        output_names=["logits"],
-        dynamic_axes={{
-            "input_ids": {{0: "batch_size", 1: "sequence_length"}},
-            "attention_mask": {{0: "batch_size", 1: "sequence_length"}},
-            "logits": {{0: "batch_size", 1: "sequence_length"}},
-        }},
-        opset_version=14,
-        dynamo=False,
-    )
-print(f"ONNX model saved: {{os.path.getsize(onnx_file) / 1024 / 1024:.1f}} MB", flush=True)
-
-# Save tokenizer + config alongside for @huggingface/transformers JS
-tokenizer.save_pretrained("{onnx_path}")
-shutil.copy("{merged_path}/config.json", "{onnx_path}/config.json")
-if os.path.exists("{merged_path}/generation_config.json"):
-    shutil.copy("{merged_path}/generation_config.json", "{onnx_path}/generation_config.json")
-
-print("ONNX export done.", flush=True)
-"""
-    result = subprocess.run(
-        [sys.executable, "-c", export_script],
-        capture_output=False,
-    )
-    if result.returncode != 0:
-        raise RuntimeError(f"ONNX export failed with exit code {result.returncode}")
-
-    # Step 3: Upload to HF Hub
-    print(f"Uploading to {onnx_repo}...", flush=True)
+    # Upload to HF Hub
+    print(f"Uploading to {merged_repo}...", flush=True)
     api = HfApi(token=os.getenv("HF_TOKEN"))
-    api.create_repo(repo_id=onnx_repo, exist_ok=True, private=True)
+    api.create_repo(repo_id=merged_repo, exist_ok=True, private=True)
     api.upload_folder(
-        folder_path=onnx_path,
-        repo_id=onnx_repo,
-        commit_message="ONNX export",
+        folder_path=merged_path,
+        repo_id=merged_repo,
+        commit_message="Merged model (base + LoRA)",
     )
 
-    hub_url = f"https://huggingface.co/{onnx_repo}"
+    hub_url = f"https://huggingface.co/{merged_repo}"
     print(f"Uploaded to {hub_url}", flush=True)
 
-    return {"status": "success", "hub_url": hub_url, "onnx_repo": onnx_repo}
+    return {"status": "success", "hub_url": hub_url, "merged_repo": merged_repo}
 
 
 def push_lora(params: Dict):

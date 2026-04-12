@@ -1,13 +1,13 @@
 #!/usr/bin/env bun
 /**
- * Run CDP tool-call inference locally using the ONNX model.
+ * Run CDP tool-call inference locally.
  *
- * Pure Bun — no Python needed. Uses @huggingface/transformers for both
- * tokenization and ONNX inference.
+ * Uses @huggingface/transformers to load the merged model (safetensors)
+ * directly in Bun — no Python, no ONNX, no GGUF conversion needed.
  *
  * Usage:
  *   bun run infer "navigate to github.com"
- *   bun run infer "click the submit button" --tools tools.json
+ *   bun run infer "click the submit button" --num-tools 3
  *   echo "navigate to github.com" | bun run infer
  */
 
@@ -15,7 +15,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(import.meta.dirname, "..");
-const DEFAULT_MODEL = "gesposito/chrome-diopside-onnx";
+const DEFAULT_MODEL = "gesposito/chrome-diopside-merged";
 const DEFAULT_TOOLS_PATH = join(ROOT, "dataset", "formatted", "tools.json");
 const SYSTEM_MSG =
   "You are a browser automation assistant that translates user requests " +
@@ -57,7 +57,7 @@ function parseArgs(): CliArgs {
         console.log(
           "Usage: bun run infer <message> [options]\n\n" +
             "Options:\n" +
-            '  --model <id>        ONNX model (default: gesposito/chrome-diopside-onnx)\n' +
+            '  --model <id>        HF model (default: gesposito/chrome-diopside-merged)\n' +
             "  --tools <path>      Tools JSON file (default: dataset/formatted/tools.json)\n" +
             "  --num-tools <n>     Max tools in prompt (default: 4, fits 8k context)\n" +
             "  --max-tokens <n>    Max tokens to generate (default: 256)\n",
@@ -117,7 +117,7 @@ async function main() {
   console.error("Loading tokenizer...");
   const tokenizer = await AutoTokenizer.from_pretrained(args.model);
 
-  console.error("Loading ONNX model...");
+  console.error("Loading model...");
   const model = await AutoModelForCausalLM.from_pretrained(args.model, {
     dtype: "fp32",
   });
