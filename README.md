@@ -105,7 +105,7 @@ The training pattern follows Cerebrium's endpoint-based model:
                                      └──────────────────────────┘
 ```
 
-- **`main.py`** — exposes `train_model(params)`, `run_eval_inference(params)`, `get_eval_predictions(params)`, and `push_lora(params)`. When deployed, Cerebrium turns each into an HTTP endpoint. Each call spins up a fresh GPU replica.
+- **`main.py`** — exposes `train_model`, `run_eval_inference`, `get_eval_predictions`, `push_lora`, `convert_to_onnx`, and `merge_and_push`. When deployed, Cerebrium turns each into an HTTP endpoint.
 - **`run.py`** — runs locally. Defines a W&B sweep config, then for each experiment posts the chosen hyperparameters to the Cerebrium endpoint asynchronously.
 - **`cerebrium.toml`** — deployment config: GPU type (A10), scaling (0–3 replicas), 1-hour response grace period for long training runs.
 - **`pyproject.toml` + `uv.lock`** — Python dependencies managed by [uv](https://docs.astral.sh/uv/). `requirements.txt` is auto-generated from the lockfile for Cerebrium.
@@ -279,7 +279,7 @@ After conversion, inference runs in pure Bun via `@huggingface/transformers` + `
 
 ```bash
 bun run infer "navigate to github.com"
-bun run infer "click the submit button"
+bun run infer "click the submit button" --num-tools 4
 echo "reload the page" | bun run infer
 ```
 
@@ -292,7 +292,9 @@ Output:
 }
 ```
 
-The ONNX model is downloaded from HF Hub on first run and cached locally. Cross-platform: runs on Mac, Windows, Linux, and browser (via `onnxruntime-web`).
+**Embedding-based tool pre-filter** — the full 63-tool catalog doesn't fit in the model's 8k context. Before running the fine-tuned model, `infer.ts` uses a sentence embedding model ([all-MiniLM-L6-v2](https://huggingface.co/Xenova/all-MiniLM-L6-v2)) to rank all tools by semantic similarity to the user's message and picks the top `--num-tools` (default: 8). This matches how the model was trained — each training example included only the relevant tools plus a few distractors.
+
+Both the ONNX generation model and the embedding model are downloaded from HF Hub on first run and cached in `outputs/hf-cache/`. Cross-platform: runs on Mac, Windows, and Linux.
 
 ### Evaluate the trained model
 

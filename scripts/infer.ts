@@ -11,12 +11,14 @@
  *   echo "navigate to github.com" | bun run infer
  */
 
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { createHash } from "node:crypto";
 
 const ROOT = join(import.meta.dirname, "..");
 const DEFAULT_MODEL = "gesposito/chrome-diopside-onnx";
 const DEFAULT_TOOLS_PATH = join(ROOT, "dataset", "formatted", "tools.json");
+const TOOL_EMBEDDINGS_PATH = join(ROOT, "outputs", "tool-embeddings.json");
 const SYSTEM_MSG =
   "You are a browser automation assistant that translates user requests " +
   "into Chrome DevTools Protocol commands.";
@@ -33,7 +35,7 @@ function parseArgs(): CliArgs {
   const args: CliArgs = {
     model: process.env.CDP_MODEL ?? DEFAULT_MODEL,
     toolsPath: DEFAULT_TOOLS_PATH,
-    numTools: 4,
+    numTools: 8,
     maxTokens: 256,
   };
 
@@ -57,9 +59,9 @@ function parseArgs(): CliArgs {
         console.log(
           "Usage: bun run infer <message> [options]\n\n" +
             "Options:\n" +
-            '  --model <id>        HF model (default: gesposito/chrome-diopside-merged)\n' +
+            "  --model <id>        HF model (default: gesposito/chrome-diopside-merged)\n" +
             "  --tools <path>      Tools JSON file (default: dataset/formatted/tools.json)\n" +
-            "  --num-tools <n>     Max tools in prompt (default: 4, fits 8k context)\n" +
+            "  --num-tools <n>     Max tools in prompt (default: 8)\n" +
             "  --max-tokens <n>    Max tokens to generate (default: 256)\n",
         );
         process.exit(0);
@@ -71,6 +73,18 @@ function parseArgs(): CliArgs {
   }
 
   return args;
+}
+
+function cosineSimilarity(a: number[], b: number[]): number {
+  let dot = 0,
+    normA = 0,
+    normB = 0;
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i] * b[i];
+    normA += a[i] * a[i];
+    normB += b[i] * b[i];
+  }
+  return dot / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
 async function main() {
@@ -98,21 +112,70 @@ async function main() {
   }
   const allTools = JSON.parse(readFileSync(args.toolsPath, "utf-8"));
 
-  // Select a subset of tools that fit in context (8k limit)
-  // In production, use an embedding pre-filter to pick relevant tools.
-  // For now, take the first N tools as a simple demo.
-  const tools = allTools.slice(0, args.numTools);
-
-  console.error(`Loading model: ${args.model}`);
-  console.error(`Tools: ${tools.length}/${allTools.length}`);
   console.error(`Message: ${message}\n`);
 
   // Dynamic import — @huggingface/transformers is heavy, only load when needed
-  const { AutoTokenizer, AutoModelForCausalLM, env } = await import(
-    "@huggingface/transformers"
-  );
+  const { AutoTokenizer, AutoModelForCausalLM, pipeline, env } =
+    await import("@huggingface/transformers");
 
   env.cacheDir = join(ROOT, "outputs", "hf-cache");
+
+  // Select tools by semantic similarity to the user's message
+  let tools: any[];
+  if (args.numTools >= allTools.length) {
+    tools = allTools;
+  } else {
+    console.error("Loading embedding model...");
+    const embedder = await pipeline(
+      "feature-extraction",
+      "Xenova/all-MiniLM-L6-v2",
+      { dtype: "fp32" },
+    );
+
+    // Cache tool embeddings keyed by a hash of tools.json
+    const toolsHash = createHash("sha256")
+      .update(readFileSync(args.toolsPath))
+      .digest("hex")
+      .slice(0, 16);
+
+    let toolEmbs: number[][];
+    let cache: { hash: string; embeddings: number[][] } | null = null;
+    if (existsSync(TOOL_EMBEDDINGS_PATH)) {
+      cache = JSON.parse(readFileSync(TOOL_EMBEDDINGS_PATH, "utf-8"));
+    }
+
+    if (cache && cache.hash === toolsHash) {
+      console.error("Using cached tool embeddings");
+      toolEmbs = cache.embeddings;
+    } else {
+      console.error("Computing tool embeddings...");
+      const toolTexts = allTools.map(
+        (t: any) => `${t.function.name}: ${t.function.description}`,
+      );
+      toolEmbs = (
+        await embedder(toolTexts, { pooling: "mean", normalize: true })
+      ).tolist();
+      writeFileSync(
+        TOOL_EMBEDDINGS_PATH,
+        JSON.stringify({ hash: toolsHash, embeddings: toolEmbs }),
+      );
+    }
+
+    const queryEmb: number[] = (
+      await embedder([message], { pooling: "mean", normalize: true })
+    ).tolist()[0];
+
+    tools = allTools
+      .map((tool: any, i: number) => ({
+        tool,
+        score: cosineSimilarity(queryEmb, toolEmbs[i]),
+      }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, args.numTools)
+      .map((s) => s.tool);
+  }
+
+  console.error(`Tools: ${tools.map((t: any) => t.function.name).join(", ")}`);
 
   // Load tokenizer from the base model — the ONNX export may strip the
   // chat template from the tokenizer config. The base model's tokenizer
@@ -148,10 +211,6 @@ async function main() {
     ...inputs,
     max_new_tokens: args.maxTokens,
     do_sample: false,
-    // The ONNX model may not have KV cache outputs (exported without
-    // past_key_values). Disable cache to avoid "Unable to determine
-    // sequence length" errors. Slower but works.
-    use_cache: false,
   });
   const latencyMs = performance.now() - start;
 

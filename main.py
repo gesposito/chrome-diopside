@@ -148,11 +148,11 @@ python = os.path.join(venv_path, "bin", "python")
 print("Installing transformers<5 + optimum...", flush=True)
 subprocess.check_call([pip, "install", "-q", "transformers<5", "optimum[onnxruntime]", "torch", "sentencepiece", "protobuf"])
 
-print("Running ONNX export...", flush=True)
+print("Running ONNX export (with KV cache for generation)...", flush=True)
 subprocess.check_call([
     python, "-m", "optimum.exporters.onnx",
     "--model", "{merged_path}",
-    "--task", "text-generation",
+    "--task", "text-generation-with-past",
     "{onnx_path}",
 ])
 print("ONNX export done.", flush=True)
