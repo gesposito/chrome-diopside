@@ -147,35 +147,54 @@ def convert_to_onnx(params: Dict):
 
     import subprocess, sys
     export_script = f"""
-import os, subprocess, sys
+import os, shutil, subprocess, sys
 os.environ["TRANSFORMERS_NO_TORCH_COMPILE"] = "1"
 
-# Ensure optimum is installed (may not be in the image if requirements.txt
-# install failed or was cached from a previous deploy)
+# torch.onnx.export in PyTorch 2.10+ requires onnxscript
 try:
-    from optimum.onnxruntime import ORTModelForCausalLM
+    import onnxscript
 except ImportError:
-    print("Installing optimum...", flush=True)
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "optimum[onnxruntime-gpu]", "-q"])
-    from optimum.onnxruntime import ORTModelForCausalLM
+    print("Installing onnxscript...", flush=True)
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "onnxscript", "-q"])
 
-from transformers import AutoTokenizer
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
 
 print("Loading merged model for ONNX export...", flush=True)
-model = ORTModelForCausalLM.from_pretrained("{merged_path}", export=True)
-model.save_pretrained("{onnx_path}")
-
+model = AutoModelForCausalLM.from_pretrained("{merged_path}", torch_dtype=torch.float32)
 tokenizer = AutoTokenizer.from_pretrained("{merged_path}")
-tokenizer.save_pretrained("{onnx_path}")
+model.eval()
+model.config.use_cache = False  # DynamicCache breaks the ONNX exporter
 
-# @huggingface/transformers JS expects the ONNX file at onnx/model.onnx.
-# Optimum saves it at the root. Move it into the expected subdirectory.
-import shutil, glob
+print("Exporting to ONNX...", flush=True)
 os.makedirs("{onnx_path}/onnx", exist_ok=True)
-for f in glob.glob("{onnx_path}/*.onnx"):
-    dest = "{onnx_path}/onnx/" + os.path.basename(f)
-    shutil.move(f, dest)
-    print(f"Moved {{f}} → {{dest}}", flush=True)
+onnx_file = "{onnx_path}/onnx/model.onnx"
+
+dummy_input = torch.zeros(1, 16, dtype=torch.long)
+attention_mask = torch.ones(1, 16, dtype=torch.long)
+
+with torch.no_grad():
+    torch.onnx.export(
+        model,
+        (dummy_input, attention_mask),
+        onnx_file,
+        input_names=["input_ids", "attention_mask"],
+        output_names=["logits"],
+        dynamic_axes={{
+            "input_ids": {{0: "batch_size", 1: "sequence_length"}},
+            "attention_mask": {{0: "batch_size", 1: "sequence_length"}},
+            "logits": {{0: "batch_size", 1: "sequence_length"}},
+        }},
+        opset_version=14,
+        dynamo=False,
+    )
+print(f"ONNX model saved: {{os.path.getsize(onnx_file) / 1024 / 1024:.1f}} MB", flush=True)
+
+# Save tokenizer + config alongside for @huggingface/transformers JS
+tokenizer.save_pretrained("{onnx_path}")
+shutil.copy("{merged_path}/config.json", "{onnx_path}/config.json")
+if os.path.exists("{merged_path}/generation_config.json"):
+    shutil.copy("{merged_path}/generation_config.json", "{onnx_path}/generation_config.json")
 
 print("ONNX export done.", flush=True)
 """

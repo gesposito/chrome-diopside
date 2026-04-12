@@ -41,8 +41,6 @@ colorama==0.4.6 ; sys_platform == 'win32'
     # via
     #   click
     #   tqdm
-coloredlogs==15.0.1
-    # via optimum
 cuda-bindings==12.9.4 ; platform_machine == 'x86_64' and sys_platform == 'linux'
     # via torch
 cuda-pathfinder==1.5.2 ; platform_machine == 'x86_64' and sys_platform == 'linux'
@@ -52,8 +50,6 @@ cut-cross-entropy==25.1.1
 datasets==4.3.0
     # via
     #   chrome-diopside
-    #   evaluate
-    #   optimum
     #   trl
     #   unsloth
     #   unsloth-zoo
@@ -62,12 +58,9 @@ diffusers==0.37.1
 dill==0.4.0
     # via
     #   datasets
-    #   evaluate
     #   multiprocess
 docstring-parser==0.17.0
     # via tyro
-evaluate==0.4.6
-    # via optimum
 filelock==3.25.2
     # via
     #   datasets
@@ -75,8 +68,6 @@ filelock==3.25.2
     #   huggingface-hub
     #   torch
     #   unsloth-zoo
-flatbuffers==25.12.19
-    # via onnxruntime
 frozenlist==1.8.0
     # via
     #   aiohttp
@@ -84,7 +75,6 @@ frozenlist==1.8.0
 fsspec==2025.9.0
     # via
     #   datasets
-    #   evaluate
     #   huggingface-hub
     #   torch
 gitdb==4.0.12
@@ -111,15 +101,11 @@ huggingface-hub==1.10.1
     #   accelerate
     #   datasets
     #   diffusers
-    #   evaluate
-    #   optimum
     #   peft
     #   tokenizers
     #   transformers
     #   unsloth
     #   unsloth-zoo
-humanfriendly==10.0
-    # via coloredlogs
 idna==3.11
     # via
     #   anyio
@@ -136,8 +122,6 @@ markupsafe==3.0.3
     # via jinja2
 mdurl==0.1.2
     # via markdown-it-py
-ml-dtypes==0.5.4
-    # via onnx
 mpmath==1.3.0
     # via sympy
 msgspec==0.21.0
@@ -147,9 +131,7 @@ multidict==6.7.1
     #   aiohttp
     #   yarl
 multiprocess==0.70.16
-    # via
-    #   datasets
-    #   evaluate
+    # via datasets
 nest-asyncio==1.6.0
     # via unsloth
 networkx==3.6.1
@@ -160,11 +142,6 @@ numpy==2.4.4
     #   bitsandbytes
     #   datasets
     #   diffusers
-    #   evaluate
-    #   ml-dtypes
-    #   onnx
-    #   onnxruntime
-    #   optimum
     #   pandas
     #   peft
     #   torchvision
@@ -211,21 +188,12 @@ nvidia-nvshmem-cu12==3.4.5 ; platform_machine == 'x86_64' and sys_platform == 'l
     # via torch
 nvidia-nvtx-cu12==12.8.90 ; platform_machine == 'x86_64' and sys_platform == 'linux'
     # via torch
-onnx==1.21.0
-    # via optimum
-onnxruntime==1.24.4
-    # via optimum
-optimum==1.17.1
-    # via chrome-diopside
 packaging==26.0
     # via
     #   accelerate
     #   bitsandbytes
     #   datasets
-    #   evaluate
     #   huggingface-hub
-    #   onnxruntime
-    #   optimum
     #   peft
     #   transformers
     #   unsloth
@@ -233,9 +201,7 @@ packaging==26.0
     #   wandb
     #   wheel
 pandas==3.0.2
-    # via
-    #   datasets
-    #   evaluate
+    # via datasets
 peft==0.18.1
     # via
     #   chrome-diopside
@@ -255,10 +221,6 @@ propcache==0.4.1
 protobuf==6.33.6
     # via
     #   chrome-diopside
-    #   onnx
-    #   onnxruntime
-    #   optimum
-    #   transformers
     #   unsloth
     #   unsloth-zoo
     #   wandb
@@ -279,8 +241,6 @@ pydantic-core==2.41.5
     # via pydantic
 pygments==2.20.0
     # via rich
-pyreadline3==3.5.4 ; sys_platform == 'win32'
-    # via humanfriendly
 python-dateutil==2.9.0.post0
     # via pandas
 pyyaml==6.0.3
@@ -302,7 +262,6 @@ requests==2.33.1
     #   chrome-diopside
     #   datasets
     #   diffusers
-    #   evaluate
     #   wandb
 rich==15.0.0
     # via typer
@@ -315,7 +274,6 @@ safetensors==0.7.0
 sentencepiece==0.2.1
     # via
     #   chrome-diopside
-    #   transformers
     #   unsloth
     #   unsloth-zoo
 sentry-sdk==2.57.0
@@ -329,10 +287,7 @@ six==1.17.0
 smmap==5.0.3
     # via gitdb
 sympy==1.14.0
-    # via
-    #   onnxruntime
-    #   optimum
-    #   torch
+    # via torch
 tokenizers==0.22.2
     # via transformers
 torch==2.10.0
@@ -341,7 +296,6 @@ torch==2.10.0
     #   bitsandbytes
     #   chrome-diopside
     #   cut-cross-entropy
-    #   optimum
     #   peft
     #   torchvision
     #   unsloth
@@ -354,7 +308,6 @@ torchvision==0.25.0
 tqdm==4.67.3
     # via
     #   datasets
-    #   evaluate
     #   huggingface-hub
     #   peft
     #   transformers
@@ -363,7 +316,6 @@ tqdm==4.67.3
 transformers==5.5.0
     # via
     #   chrome-diopside
-    #   optimum
     #   peft
     #   trl
     #   unsloth
@@ -393,7 +345,6 @@ typing-extensions==4.15.0
     #   aiosignal
     #   anyio
     #   huggingface-hub
-    #   onnx
     #   pydantic
     #   pydantic-core
     #   torch
@@ -427,9 +378,7 @@ wheel==0.46.3
 xformers==0.0.35 ; (platform_machine == 'AMD64' and 'linux' in sys_platform) or (platform_machine == 'x86_64' and 'linux' in sys_platform) or (platform_machine == 'AMD64' and sys_platform == 'win32') or (platform_machine == 'x86_64' and sys_platform == 'win32')
     # via unsloth
 xxhash==3.6.0
-    # via
-    #   datasets
-    #   evaluate
+    # via datasets
 yarl==1.23.0
     # via aiohttp
 zipp==3.23.0

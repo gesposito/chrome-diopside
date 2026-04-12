@@ -21,7 +21,6 @@ cerebrium = [
     "accelerate>=1.13.0",
     "bitsandbytes>=0.49.0",
     "datasets>=4.3.0",
-    "optimum[onnxruntime]",
     "protobuf>=6.0.0",
     "psutil>=7.0.0",
     "sentencepiece>=0.2.0",
