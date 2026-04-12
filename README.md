@@ -15,21 +15,29 @@ Then set up each vendor — see [vendor/puppeteer.md](vendor/puppeteer.md) and [
 ## Pipeline
 
 ```bash
-# 1. Run tests and capture raw CDP logs
-bun run dataset              # both libraries
-bun run dataset:puppeteer    # puppeteer only
-bun run dataset:playwright   # playwright only
+# ── Dataset ──────────────────────────────────────────────────
+bun run dataset              # 1. capture raw CDP logs from tests
+bun run build                # 2. format → commands → tools
+bun run push-dataset         # 3. upload to HuggingFace Hub
 
-# 2. Build training data + commands list + tool definitions
-bun run build                # runs format → commands → tools
+# ── Training ─────────────────────────────────────────────────
+cerebrium deploy             # deploy code (only when main.py etc change)
+bun run train --name v9      # single training run
+bun run sweep                # hyperparameter sweep (5 runs, Bayesian)
+bun run dashboard               # monitor W&B runs
 
-# 3. Push dataset to HuggingFace Hub
-bun run push-dataset         # uploads dataset/formatted/ to HF
+# ── Evaluation ───────────────────────────────────────────────
+bun run eval:remote          # trigger eval on Cerebrium GPU
+bun run eval:fetch           # fetch results + write report
+
+# ── Ship ─────────────────────────────────────────────────────
+bun run push <wandb_run_id>  # push winning LoRA to HuggingFace Hub
+bun run convert              # download LoRA + merge + export GGUF
 ```
 
-You can also run each step individually: `bun run format`, `bun run commands`, `bun run tools`.
+Dataset changes only need `bun run build && bun run push-dataset` — no `cerebrium deploy` required. The training endpoint downloads the dataset from HuggingFace Hub at runtime. Code changes (`main.py`, `cerebrium.toml`, `requirements.txt`) need `cerebrium deploy`.
 
-Dataset changes only need `bun run build && bun run push-dataset` — no `cerebrium deploy` required. The training endpoint downloads the dataset from HuggingFace Hub at runtime.
+`bun run dashboard` is the interactive control panel — select a run and eval, push, or convert it without manually copying IDs between commands.
 
 ## Output
 
@@ -219,48 +227,40 @@ These are baked into `main.py` and verified on L40 (48 GB):
 | `num_train_epochs` | 3 | Loss plateaus around epoch 2-3 |
 | `learning_rate` | 2e-4 | Standard for LoRA on small models |
 
-### Single run (no sweep)
-
-Trigger a single training run by hitting the deployed endpoint with curl. Pass `hub_repo` so the trained adapters get pushed to your HuggingFace account (auto-created if missing):
+### Single run
 
 ```bash
-curl -X POST "https://api.aws.us-east-1.cerebrium.ai/v4/p-xxxxxxxx/chrome-diopside-train/train_model?async=true" \
-  -H "Authorization: Bearer $CEREBRIUM_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"params": {"run_name": "test-1", "hub_repo": "your-username/chrome-diopside-cdp"}}'
+bun run train --name v9
+bun run train --name v9 --hub-repo gesposito/chrome-diopside
+bun run train --name v9 --num-distractors 5 --lora-r 64
 ```
 
-Note the `{"params": {...}}` wrapper — Cerebrium maps JSON body keys to function kwargs, and `train_model(params)` expects a single `params` argument.
+Fires `train_model` async on Cerebrium. All hyperparameters default to the values in the defaults table above. Monitor with `bun run dashboard`.
 
-Returns a `run_id` immediately. Watch progress in the [Cerebrium dashboard](https://dashboard.cerebrium.ai) or the W&B run.
+### Push and convert the trained model
 
-Drop `?async=true` if you want the request to block until training finishes (capped by `response_grace_period` in `cerebrium.toml`). **Async is strongly recommended** — sync requests time out at the gateway after a few minutes regardless of `response_grace_period`, killing the training job mid-run.
-
-### Retrieve the trained model
-
-If you passed `hub_repo` during training, the LoRA adapters are already on HuggingFace Hub. Download them locally:
+After training, push the winning LoRA to HuggingFace Hub and convert to GGUF for local inference:
 
 ```bash
-huggingface-cli download your-username/chrome-diopside-cdp --local-dir ./model
+# Push LoRA from Cerebrium persistent storage to HF Hub
+bun run push lpm34vo5                              # W&B run ID
+bun run push lpm34vo5 --repo gesposito/my-model    # custom repo
+
+# Convert: download LoRA → merge into base model → export GGUF
+bun run convert                                     # from default HF repo
+bun run convert --hub-repo gesposito/chrome-diopside
+bun run convert --lora-dir ./model                  # from local directory
+bun run convert --quantize Q4_K_M                   # default: Q8_0
 ```
 
-Or from Bun/Node using `@huggingface/hub`:
+The convert step runs locally on your Mac — it downloads the LoRA from HF Hub, merges it into FunctionGemma, and exports a single GGUF file to `outputs/gguf/`. Requires `gguf` in the Python venv:
 
-```typescript
-import { downloadFile, listFiles } from "@huggingface/hub";
-
-const repo = { name: "your-username/chrome-diopside-cdp" };
-const credentials = { accessToken: process.env.HF_TOKEN };
-
-for await (const file of listFiles({ repo, credentials })) {
-  const blob = await downloadFile({ repo, path: file.path, credentials });
-  await Bun.write(`./model/${file.path}`, blob!);
-}
+```bash
+source .venv/bin/activate
+pip install gguf
 ```
 
-The downloaded artifacts are LoRA adapters — to run inference locally on Mac, you'll need to merge them into the base model and convert to GGUF (see [llama.cpp](https://github.com/ggerganov/llama.cpp) / [Ollama](https://ollama.com) / [node-llama-cpp](https://github.com/withcatai/node-llama-cpp)).
-
-> GGUF conversion is **not** done on Cerebrium. It requires building llama.cpp from source, which needs system packages the slim Debian image doesn't have. Convert locally instead — your Mac already has the build tools.
+The GGUF can be run locally via [llama.cpp](https://github.com/ggerganov/llama.cpp), [Ollama](https://ollama.com), or [node-llama-cpp](https://github.com/withcatai/node-llama-cpp) for Bun integration.
 
 ### Evaluate the trained model
 
@@ -268,12 +268,12 @@ The eval script compares the fine-tuned model against the base FunctionGemma on 
 
 Each test example gets the tools it actually needs plus `--num-distractors` random others (default: 2), matching how the model would be used in production with a tool pre-filter. The full 79-tool catalog doesn't fit in the model's 8k context (~137k tokens), so per-example tool subsetting is required at inference time, not just at training time.
 
-**Setup** — inference needs PyTorch + HuggingFace in a local Python venv:
+**Setup** — local eval, sweep, and GGUF conversion need a Python venv:
 
 ```bash
 uv venv .venv
 source .venv/bin/activate
-uv pip install torch transformers peft
+uv pip install torch transformers peft requests wandb gguf
 ```
 
 **Run** — remote (recommended) or local:
@@ -329,22 +329,29 @@ bun run eval --lora-dir ./model --python .venv/bin/python
 
 ```
 main.py                 # Cerebrium endpoints: train, eval inference, push_lora, get predictions
-run.py                  # Local W&B sweep orchestrator
+run.py                  # W&B Bayesian sweep agent (spawned by sweep.ts)
 cerebrium.toml          # Cerebrium deployment config (code only, no dataset)
 requirements.txt        # Python deps for Cerebrium image
 scripts/
+  train.ts              # Trigger a single training run on Cerebrium
+  sweep.ts              # Launch hyperparameter sweep (spawns run.py)
+  dashboard.tsx            # Ink CLI — list W&B runs, select to eval
+  eval.ts               # Eval orchestrator (trigger, fetch, judge, report)
+  eval-inference.py     # Python — model forward pass (local mode only)
   push-dataset.ts       # Upload dataset/formatted/ to HuggingFace Hub
-  status.tsx            # Ink CLI — list W&B runs, select to eval
-  eval.ts               # Bun — eval orchestrator (trigger, fetch, judge, report)
-  eval-inference.py     # Python — model forward pass (spawned by eval.ts for local mode)
-  run-tests.ts          # runs test suites, captures raw CDP logs
-  format-dataset.ts     # formats raw logs into training data splits
-  list-cdp-commands.ts  # extracts unique CDP commands used
-  build-tools.ts        # builds tool definitions from CDP protocol spec
+  push-lora.ts          # Push trained LoRA from Cerebrium to HF Hub
+  convert.ts            # Download LoRA + merge + export GGUF
+  run-tests.ts          # Run test suites, capture raw CDP logs
+  format-dataset.ts     # Format raw logs into training data splits
+  list-cdp-commands.ts  # Extract unique CDP commands used
+  build-tools.ts        # Build tool definitions from CDP protocol spec
 dataset/
   puppeteer/            # raw CDP logs from puppeteer tests
   playwright/           # raw CDP logs from playwright tests
   formatted/            # training-ready output (also pushed to HF Hub)
+outputs/                # gitignored
+  eval/                 # eval reports + cached predictions
+  gguf/                 # merged model + GGUF files
 vendor/
   puppeteer.md          # setup + patch docs for puppeteer
   playwright.md         # setup + patch docs for playwright

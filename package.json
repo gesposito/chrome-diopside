@@ -16,8 +16,10 @@
     "eval:remote": "bun scripts/eval.ts --remote",
     "eval:fetch": "bun scripts/eval.ts --fetch",
     "sweep": "bun scripts/sweep.ts",
+    "train": "bun scripts/train.ts",
     "push": "bun scripts/push-lora.ts",
-    "status": "bun scripts/status.tsx"
+    "convert": "bun scripts/convert.ts",
+    "dashboard": "bun scripts/dashboard.tsx"
   },
   "devDependencies": {
     "@types/bun": "latest",
@@ -29,6 +31,7 @@
   "dependencies": {
     "@huggingface/hub": "^2.11.0",
     "ink": "^7.0.0",
+    "node-llama-cpp": "^3.18.1",
     "react": "^19.2.5"
   }
 }
