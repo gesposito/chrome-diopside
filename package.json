@@ -15,6 +15,8 @@
     "eval": "bun scripts/eval.ts",
     "eval:remote": "bun scripts/eval.ts --remote",
     "eval:fetch": "bun scripts/eval.ts --fetch",
+    "sweep": "bun scripts/sweep.ts",
+    "push": "bun scripts/push-lora.ts",
     "status": "bun scripts/status.tsx"
   },
   "devDependencies": {

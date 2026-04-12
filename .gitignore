@@ -10,6 +10,9 @@ outputs
 # python venv
 .venv
 
+# wandb local logs (created by sweep agent)
+wandb/
+
 # code coverage
 coverage
 *.lcov

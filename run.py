@@ -1,24 +1,37 @@
 """
 Local W&B sweep orchestrator for the chrome-diopside training endpoint.
 
-This script runs on a developer machine (e.g. your Mac) and drives a Bayesian
+This script runs on a developer machine (e.g. your Mac) and drives a
 hyperparameter sweep over the FunctionGemma fine-tuning task. For each
 experiment, it:
 
     1. Asks Weights & Biases for the next hyperparameter combination
     2. POSTs those parameters to the deployed Cerebrium training endpoint
     3. Cerebrium spins up a fresh GPU replica and runs `main.train_model`
-    4. Metrics stream back to the W&B run as training progresses
-    5. The trained LoRA adapter is uploaded to a HuggingFace Hub repo
+    4. Metrics stream to a SEPARATE W&B run created by main.py on Cerebrium
 
-Calls are made asynchronously: each POST returns a `run_id` immediately
-without waiting for training to finish, so the sweep agent can fan out
-multiple experiments in parallel up to Cerebrium's concurrency limit.
+KNOWN LIMITATION: The Bayesian optimizer does not receive training metrics.
+The sweep agent creates a local W&B run, fires an async Cerebrium call, and
+closes the local run immediately (no metrics). The actual training metrics go
+to a separate W&B run on Cerebrium. This means the sweep is effectively
+RANDOM SEARCH — the optimizer can't learn from previous results.
+
+To fix this, main.py would need to resume the sweep agent's W&B run instead
+of creating a new one. This requires passing the sweep run ID + resume token
+to Cerebrium:
+    1. The sweep agent creates a run: wandb.init(sweep_id=...) → run.id
+    2. Pass run.id + run.resume_token to Cerebrium as params
+    3. main.py calls wandb.init(id=run_id, resume="must") instead of
+       creating a fresh run
+    4. Training metrics attach to the sweep agent's run
+    5. Bayesian optimizer sees results and makes informed choices
+
+Until fixed, use this for parallel random search. For Bayesian optimization,
+run the sweep synchronously (remove ?async=true) — slower but the optimizer
+sees each result before picking the next config.
 
 Usage:
-    export CEREBRIUM_API_KEY=...
-    export WANDB_API_KEY=...
-    python run.py
+    bun run sweep
 """
 
 import os
@@ -30,13 +43,13 @@ import wandb
 
 CEREBRIUM_API_KEY = os.getenv("CEREBRIUM_API_KEY")
 
-# URL of the deployed Cerebrium endpoint. The `?async=true` query parameter
-# is critical: without it, the gateway times out the connection after a few
-# minutes and Cerebrium kills the container mid-training.
-ENDPOINT_URL = os.getenv(
+# Base URL of the deployed Cerebrium app. The train_model endpoint and
+# ?async=true are appended below.
+ENDPOINT_BASE = os.getenv(
     "CEREBRIUM_ENDPOINT_URL",
-    "https://api.aws.us-east-1.cerebrium.ai/v4/p-xxxxxxxx/chrome-diopside-train/train_model?async=true",
-)
+    "https://api.aws.us-east-1.cerebrium.ai/v4/p-xxxxxxxx/chrome-diopside-train",
+).rstrip("/")
+ENDPOINT_URL = f"{ENDPOINT_BASE}/train_model?async=true"
 
 WANDB_PROJECT = "chrome-diopside"
 
@@ -105,6 +118,7 @@ def main():
                 "wandb_project": WANDB_PROJECT,
                 "base_model": "unsloth/functiongemma-270m-it",
                 "run_name": f"sweep-{run.id}",
+                "num_distractors": 3,
                 "test_size": 0.2,
                 "seed": 3407,
             })
@@ -116,10 +130,11 @@ def main():
                 print(f"Failed to trigger run: {e}")
                 run.finish(exit_code=1)
 
-    # Number of experiments to run. Each one trains for ~15-60 minutes
-    # depending on the chosen epoch count and dataset size, so 10 runs
-    # spread across 3 parallel replicas takes a few hours wall-clock.
-    wandb.agent(sweep_id, function=sweep_iteration, count=10)
+    # Number of experiments to run. Each one trains for ~30-60 minutes
+    # depending on the chosen epoch count and dataset size. With
+    # max_replicas=5 in cerebrium.toml, up to 5 run in parallel.
+    # Start with a small count to verify the sweep works end-to-end.
+    wandb.agent(sweep_id, function=sweep_iteration, count=5)
 
 
 if __name__ == "__main__":

@@ -161,17 +161,13 @@ Only needed when **code** changes (`main.py`, `cerebrium.toml`, `requirements.tx
 ### Run a hyperparameter sweep
 
 ```bash
-python run.py
+bun run sweep              # 5 experiments (default)
+bun run sweep --count 10   # more experiments
 ```
 
-`run.py` defines a Bayesian sweep over learning rate, epochs, batch size, LoRA rank/alpha, warmup steps, and LR scheduler. Each sweep iteration:
+Fires N training runs on Cerebrium with hyperparameters sampled by W&B's sweep agent. Each run trains in parallel (up to `max_replicas` in `cerebrium.toml`).
 
-1. W&B picks the next set of hyperparameters
-2. `run.py` posts them to the Cerebrium endpoint (async — returns immediately)
-3. Cerebrium spins up a fresh GPU replica
-4. `main.py` trains FunctionGemma 270M with LoRA on the CDP dataset
-5. Metrics stream back to the W&B run
-6. Trained LoRA adapters are saved to `/persistent-storage/`
+> **Known limitation:** the sweep currently runs as parallel **random search**, not true Bayesian optimization. The W&B sweep agent creates a local run, fires an async Cerebrium call, and closes immediately — the training metrics go to a separate W&B run on Cerebrium, so the optimizer never sees results. See the `run.py` docstring for the fix (passing the sweep run ID to Cerebrium so `main.py` resumes it instead of creating a new run).
 
 Replicas scale to zero between runs — you only pay for actual GPU seconds.
 
