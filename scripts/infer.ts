@@ -108,13 +108,18 @@ async function main() {
   console.error(`Message: ${message}\n`);
 
   // Dynamic import — @huggingface/transformers is heavy, only load when needed
-  const { pipeline, env } = await import("@huggingface/transformers");
+  const { AutoTokenizer, AutoModelForCausalLM, env } = await import(
+    "@huggingface/transformers"
+  );
 
-  // Disable local model caching progress bars
   env.cacheDir = join(ROOT, "outputs", "hf-cache");
 
-  const generator = await pipeline("text-generation", args.model, {
-    device: "auto",
+  console.error("Loading tokenizer...");
+  const tokenizer = await AutoTokenizer.from_pretrained(args.model);
+
+  console.error("Loading ONNX model...");
+  const model = await AutoModelForCausalLM.from_pretrained(args.model, {
+    dtype: "fp32",
   });
 
   // Build the prompt using the chat template
@@ -123,18 +128,25 @@ async function main() {
     { role: "user", content: message },
   ];
 
+  const inputs = tokenizer.apply_chat_template(messages, {
+    tools,
+    add_generation_prompt: true,
+    return_dict: true,
+    return_tensors: "pt",
+  });
+
   const start = performance.now();
-  const result = await generator(messages as any, {
+  const outputTokens = await model.generate({
+    ...inputs,
     max_new_tokens: args.maxTokens,
     do_sample: false,
-    tools,
   });
   const latencyMs = performance.now() - start;
 
-  // Extract generated text
-  const output = Array.isArray(result)
-    ? (result[0] as any)?.generated_text ?? result
-    : result;
+  // Strip prompt tokens, decode only the generated part
+  const promptLength = inputs.input_ids.dims[1];
+  const generated = outputTokens.slice(null, [promptLength, null]);
+  const output = tokenizer.decode(generated[0], { skip_special_tokens: false });
 
   // Parse tool calls from FunctionGemma format
   const toolCallRegex =
