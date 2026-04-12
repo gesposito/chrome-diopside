@@ -73,12 +73,12 @@ function parseArgs(): CliArgs {
 
 async function main() {
   const args = parseArgs();
-  const mergedRepo = `${args.hubRepo}-merged`;
-  const url = `${ENDPOINT_BASE}/merge_and_push`;
+  const onnxRepo = `${args.hubRepo}-onnx`;
+  const url = `${ENDPOINT_BASE}/convert_to_onnx`;
 
-  console.log(`Merging LoRA + pushing to HF Hub:`);
+  console.log(`Converting to ONNX on Cerebrium (transformers 4.x):`);
   console.log(`  LoRA: ${args.loraPath}`);
-  console.log(`  Upload to: ${mergedRepo}\n`);
+  console.log(`  Upload to: ${onnxRepo}\n`);
 
   const res = await fetch(url, {
     method: "POST",

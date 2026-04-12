@@ -92,6 +92,94 @@ class MemoryLoggingCallback(TrainerCallback):
 
 # System prompt prepended to every training example. The model is being taught
 # to map natural-language browser automation requests to CDP commands.
+def convert_to_onnx(params: Dict):
+    """
+    Merge LoRA + export ONNX using a pinned transformers<5 environment.
+
+    The main Cerebrium image has transformers 5.x which is incompatible with
+    optimum's ONNX exporter. This endpoint creates a temporary venv with
+    transformers 4.x + optimum, runs the export there, and uploads the result.
+
+    Required params:
+        lora_path:  path on persistent storage
+        hub_repo:   HF repo base name (ONNX uploaded to {hub_repo}-onnx)
+    """
+    if os.getenv("HF_TOKEN"):
+        login(token=os.getenv("HF_TOKEN"))
+
+    lora_path = params["lora_path"]
+    hub_repo = params["hub_repo"]
+    onnx_repo = params.get("onnx_repo", f"{hub_repo}-onnx")
+    base_model = "unsloth/functiongemma-270m-it"
+
+    print(f"Convert to ONNX (transformers 4.x subprocess):", flush=True)
+    print(f"  LoRA: {lora_path}", flush=True)
+    print(f"  Upload to: {onnx_repo}", flush=True)
+
+    # Step 1: Merge LoRA (uses the main environment's transformers 5.x)
+    print("Merging LoRA...", flush=True)
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from peft import PeftModel
+
+    base = AutoModelForCausalLM.from_pretrained(base_model, dtype=torch.float32)
+    tokenizer = AutoTokenizer.from_pretrained(base_model)
+    model = PeftModel.from_pretrained(base, lora_path)
+    merged = model.merge_and_unload()
+
+    merged_path = f"/tmp/functiongemma-merged-{os.getpid()}"
+    merged.save_pretrained(merged_path)
+    tokenizer.save_pretrained(merged_path)
+    print(f"Merged model saved to {merged_path}", flush=True)
+
+    # Step 2: ONNX export in a clean subprocess with pinned transformers<5
+    onnx_path = f"/tmp/functiongemma-onnx-{os.getpid()}"
+    print("Creating export environment + running ONNX export...", flush=True)
+
+    import subprocess, sys
+    export_script = f"""
+import subprocess, sys, os
+
+# Create a temporary venv with transformers<5 + optimum
+venv_path = "/tmp/onnx-export-venv"
+subprocess.check_call([sys.executable, "-m", "venv", venv_path])
+pip = os.path.join(venv_path, "bin", "pip")
+python = os.path.join(venv_path, "bin", "python")
+
+print("Installing transformers<5 + optimum...", flush=True)
+subprocess.check_call([pip, "install", "-q", "transformers<5", "optimum[onnxruntime]", "torch", "sentencepiece", "protobuf"])
+
+print("Running ONNX export...", flush=True)
+subprocess.check_call([
+    python, "-m", "optimum.exporters.onnx",
+    "--model", "{merged_path}",
+    "--task", "text-generation",
+    "{onnx_path}",
+])
+print("ONNX export done.", flush=True)
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", export_script],
+        capture_output=False,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(f"ONNX export failed with exit code {result.returncode}")
+
+    # Step 3: Upload to HF Hub
+    print(f"Uploading to {onnx_repo}...", flush=True)
+    api = HfApi(token=os.getenv("HF_TOKEN"))
+    api.create_repo(repo_id=onnx_repo, exist_ok=True, private=True)
+    api.upload_folder(
+        folder_path=onnx_path,
+        repo_id=onnx_repo,
+        commit_message="ONNX export (transformers 4.x)",
+    )
+
+    hub_url = f"https://huggingface.co/{onnx_repo}"
+    print(f"Uploaded to {hub_url}", flush=True)
+
+    return {"status": "success", "hub_url": hub_url, "onnx_repo": onnx_repo}
+
+
 def merge_and_push(params: Dict):
     """
     Merge a LoRA adapter into the base model and push to HuggingFace Hub.

@@ -15,7 +15,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(import.meta.dirname, "..");
-const DEFAULT_MODEL = "gesposito/chrome-diopside-merged";
+const DEFAULT_MODEL = "gesposito/chrome-diopside-onnx";
 const DEFAULT_TOOLS_PATH = join(ROOT, "dataset", "formatted", "tools.json");
 const SYSTEM_MSG =
   "You are a browser automation assistant that translates user requests " +
@@ -114,12 +114,20 @@ async function main() {
 
   env.cacheDir = join(ROOT, "outputs", "hf-cache");
 
+  // Load tokenizer from the base model — the ONNX export may strip the
+  // chat template from the tokenizer config. The base model's tokenizer
+  // has the FunctionGemma tool-calling template we need.
   console.error("Loading tokenizer...");
-  const tokenizer = await AutoTokenizer.from_pretrained(args.model);
+  const tokenizer = await AutoTokenizer.from_pretrained(
+    "unsloth/functiongemma-270m-it",
+  );
 
   console.error("Loading model...");
   const model = await AutoModelForCausalLM.from_pretrained(args.model, {
     dtype: "fp32",
+    // optimum exports model.onnx at the root; @huggingface/transformers
+    // looks in onnx/ by default. subfolder="" tells it to look at the root.
+    subfolder: "",
   });
 
   // Build the prompt using the chat template
@@ -140,6 +148,10 @@ async function main() {
     ...inputs,
     max_new_tokens: args.maxTokens,
     do_sample: false,
+    // The ONNX model may not have KV cache outputs (exported without
+    // past_key_values). Disable cache to avoid "Unable to determine
+    // sequence length" errors. Slower but works.
+    use_cache: false,
   });
   const latencyMs = performance.now() - start;
 
