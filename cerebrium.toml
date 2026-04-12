@@ -8,15 +8,15 @@ exclude = [".*", "vendor", "node_modules", "outputs", "cerebriumai-examples"]
 
 [cerebrium.hardware]
 cpu = 4
-memory = 24.0
-compute = "AMPERE_A10"
+memory = 30.0
+compute = "ADA_L40"
 gpu_count = 1
 provider = "aws"
 region = "us-east-1"
 
 [cerebrium.scaling]
 min_replicas = 0
-max_replicas = 3
+max_replicas = 5
 cooldown = 30
 replica_concurrency = 1
 response_grace_period = 3600

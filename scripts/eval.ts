@@ -124,6 +124,8 @@ interface CliArgs {
   remote: boolean;
   remoteRunId?: string; // W&B run ID — omit for latest finished run
   fetch: boolean;       // fetch saved predictions from pending.json
+  fetchBase?: string;   // explicit Cerebrium run_id for base predictions
+  fetchFine?: string;   // explicit Cerebrium run_id for fine-tuned predictions
   refreshBase: boolean;
   maxFailures: number;
   numDistractors: number;
@@ -170,6 +172,12 @@ function parseArgs(): CliArgs {
       }
       case "--fetch":
         args.fetch = true;
+        break;
+      case "--base":
+        args.fetchBase = argv[++i];
+        break;
+      case "--fine":
+        args.fetchFine = argv[++i];
         break;
       case "--python":
         args.pythonBin = argv[++i];
@@ -258,14 +266,10 @@ async function resolveWandbRunId(
   const finished = runs.filter((r: any) => r.state === "finished");
   if (finished.length === 0) throw new Error("No finished runs found in W&B");
 
-  // Pick lowest eval/loss
-  const best = finished.sort((a: any, b: any) => {
-    const la = JSON.parse(a.summaryMetrics || "{}")["eval/loss"] ?? Infinity;
-    const lb = JSON.parse(b.summaryMetrics || "{}")["eval/loss"] ?? Infinity;
-    return la - lb;
-  })[0];
+  // Pick most recent finished run (already sorted by -created_at from the query)
+  const latest = finished[0];
 
-  return { id: best.name, displayName: best.displayName || best.name };
+  return { id: latest.name, displayName: latest.displayName || latest.name };
 }
 
 // ---------------------------------------------------------------------------
@@ -797,23 +801,38 @@ async function main() {
     return;
   }
 
-  // --fetch: read pending.json, fetch both sets of predictions, judge locally
+  // --fetch: fetch both sets of predictions, judge locally
+  // Use --base/--fine if provided, otherwise read from pending.json
   if (args.fetch) {
-    if (!existsSync(PENDING_PATH)) {
-      throw new Error(
-        `No pending eval found. Run 'bun run eval --remote' first.`,
+    let baseRunId: string;
+    let fineRunId: string;
+    let evalSource: string;
+
+    if (args.fetchBase && args.fetchFine) {
+      baseRunId = args.fetchBase;
+      fineRunId = args.fetchFine;
+      evalSource = "manual";
+    } else {
+      if (!existsSync(PENDING_PATH)) {
+        throw new Error(
+          `No pending eval found. Either pass --base and --fine, or run 'bun run eval --remote' first.`,
+        );
+      }
+      const pending: PendingEval = JSON.parse(
+        require("node:fs").readFileSync(PENDING_PATH, "utf-8"),
       );
+      baseRunId = pending.baseRunId;
+      fineRunId = pending.fineRunId;
+      evalSource = pending.evalSource;
     }
-    const pending: PendingEval = JSON.parse(
-      require("node:fs").readFileSync(PENDING_PATH, "utf-8"),
-    );
-    console.log(`Fetching results for: ${pending.evalSource}`);
-    console.log(`  base run:  ${pending.baseRunId}`);
-    console.log(`  fine run:  ${pending.fineRunId}\n`);
+
+    console.log(`Fetching results for: ${evalSource}`);
+    console.log(`  base run:  ${baseRunId}`);
+    console.log(`  fine run:  ${fineRunId}\n`);
 
     const [basePredictions, finePredictions] = await Promise.all([
-      fetchPredictions(pending.baseRunId),
-      fetchPredictions(pending.fineRunId),
+      fetchPredictions(baseRunId),
+      fetchPredictions(fineRunId),
     ]);
 
     console.log(
@@ -835,7 +854,7 @@ async function main() {
       finePredictions,
       allTools,
       toolSchemas,
-      pending.evalSource,
+      evalSource,
       args,
     );
     return;

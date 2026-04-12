@@ -177,8 +177,8 @@ Replicas scale to zero between runs — you only pay for actual GPU seconds.
 
 **Sweep runs do NOT push to HuggingFace Hub** (`hub_repo` is omitted). Each run saves its LoRA to Cerebrium's persistent volume only. After the sweep:
 
-1. Compare all runs in the W&B dashboard — sort by `eval/loss`
-2. Pick the winner
+1. Compare all runs in the W&B dashboard
+2. Pick the winner — use the `eval.ts` accuracy metrics, not just `eval/loss` (lower loss doesn't always mean higher accuracy)
 3. Push it to HuggingFace Hub using the `push_lora` endpoint:
 
 ```bash
@@ -194,28 +194,32 @@ The `wandb_run_id` is visible in both the W&B run URL and the Cerebrium run resp
 
 Each training example bakes the available tools into the prompt via the chat template. With all 79 CDP tool definitions attached, every example expanded to ~137k tokens (the chat template wraps each string value in `<escape>` tags, multiplying the JSON size). That's far too long for any reasonable `max_seq_length`.
 
-`format_example` in `main.py` solves this by attaching only the tools each example actually calls, plus `num_distractors` random others. With `num_distractors=0` (the MVP default), examples drop to ~2-6k tokens.
+`format_example` in `main.py` solves this by attaching only the tools each example actually calls, plus `num_distractors` random others so the model learns to discriminate between similar tools.
 
-| `num_distractors` | Typical example size | Trade-off |
-|---|---|---|
-| 0 (MVP) | 2-6k tokens | Fast, fits easily. Model never sees "wrong" tools so won't learn discrimination. Fine if you control the tool list at inference. |
-| 5 | 8-15k tokens | Better generalization, slower training, may not fit on smaller GPUs. |
-| All 79 | ~137k tokens | Doesn't fit. |
+| `num_distractors` | Tool accuracy | Params accuracy | Notes |
+|---|---|---|---|
+| 0 | 43.1% | 42.1% | No discrimination — model always calls the only listed tool |
+| 2 | 96.5% | 96.0% | Good, matches eval conditions |
+| **3 (default)** | **99.5%** | **99.0%** | **Sweet spot — best accuracy** |
+| 5 | 99.0% | 98.5% | Slightly worse — longer sequences add noise |
+| All 79 | — | — | Doesn't fit in 8k context (~137k tokens) |
 
-For production, raise `num_distractors` once you have a working baseline.
+Training with distractors requires a GPU with enough VRAM for the longer sequences. L4 (22 GB) works for `num_distractors=0-1`; L40 (48 GB) or A100 is needed for `num_distractors=2+`.
+
+> **Important:** examples must be formatted to text BEFORE creating a HuggingFace `Dataset`. `Dataset.from_list()` infers a unified schema across all examples' nested tool_call arguments, padding missing keys with `None`. This silently reintroduces null pollution even if the source JSON is clean. See the `[dataset] sanity check` log in `main.py` which catches this.
 
 ### Defaults that work
 
-These are baked into `main.py` and verified on an L4 (24 GB):
+These are baked into `main.py` and verified on L40 (48 GB):
 
 | Setting | Value | Why |
 |---|---|---|
 | `batch_size` | 1 | Larger batches OOM with long sequences |
 | `gradient_accumulation_steps` | 8 | Effective batch size of 8 |
-| `lora_r` | 32 | Smaller adapter footprint, sufficient for 270M model |
+| `lora_r` | 32 | Sufficient for 270M model |
 | `lora_alpha` | 64 | 2× rank |
 | `max_seq_length` | 8192 | Fits subsetted examples comfortably |
-| `num_distractors` | 0 | See above |
+| `num_distractors` | 3 | Best accuracy (see sweep above) |
 | `num_train_epochs` | 3 | Loss plateaus around epoch 2-3 |
 | `learning_rate` | 2e-4 | Standard for LoRA on small models |
 

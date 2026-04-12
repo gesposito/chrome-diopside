@@ -186,22 +186,32 @@ def run_eval_inference(params: Dict, run_id: str = ""):
     if hasattr(model, "generation_config"):
         model.generation_config.max_length = None
 
-    # Load and format test split (same logic as training)
+    # Load the raw dataset (plain list, not HF Dataset — avoids null padding)
     print("Loading dataset...", flush=True)
-    dataset = load_cdp_dataset()
-    print(f"Dataset loaded: {len(dataset)} examples", flush=True)
+    raw_examples = load_cdp_dataset()
+    print(f"Dataset loaded: {len(raw_examples)} examples", flush=True)
 
     all_tools = json.loads((get_dataset_dir() / "tools.json").read_text())
     print(f"Tools loaded: {len(all_tools)}", flush=True)
 
     # Reproduce the same train/test split
     rng_obj = random.Random(seed)
-    indices = list(range(len(dataset)))
+    indices = list(range(len(raw_examples)))
     rng_split = random.Random(seed)
     rng_split.shuffle(indices)
-    test_size = int(len(dataset) * 0.2)
+    test_size = int(len(raw_examples) * 0.2)
     test_indices = indices[:test_size]
     print(f"Test split: {len(test_indices)} examples", flush=True)
+
+    # Sanity check: verify no null pollution in the raw data
+    first_ex = raw_examples[test_indices[0]]
+    for msg in first_ex["messages"]:
+        if msg.get("tool_calls"):
+            args = msg["tool_calls"][0]["function"]["arguments"]
+            null_count = sum(1 for v in args.values() if v is None)
+            print(f"[dataset] first test example args: {len(args)} keys, {null_count} nulls", flush=True)
+            break
+
     print("Starting inference...", flush=True)
 
     # Tool call parsing regex (same as eval-inference.py)
@@ -233,7 +243,7 @@ def run_eval_inference(params: Dict, run_id: str = ""):
 
     predictions = []
     for i, idx in enumerate(test_indices):
-        example = dataset[idx]
+        example = raw_examples[idx]
 
         # Per-example tool subsetting
         used_names = set()
@@ -272,9 +282,11 @@ def run_eval_inference(params: Dict, run_id: str = ""):
         expected_calls = []
         for msg in example["messages"]:
             for tc in msg.get("tool_calls") or []:
+                # Defensive: strip any None values that might have leaked in
+                args = {k: v for k, v in tc["function"]["arguments"].items() if v is not None}
                 expected_calls.append({
                     "name": tc["function"]["name"],
-                    "arguments": tc["function"]["arguments"],
+                    "arguments": args,
                 })
 
         user_content = next(
@@ -404,18 +416,15 @@ def _diagnose_dataset(dataset_dir: Path) -> None:
     print(f"[dataset] example args: {json.dumps(first_args)}", flush=True)
 
 
-def load_cdp_dataset() -> Dataset:
+def load_cdp_dataset() -> list[dict]:
     """
-    Load the CDP training data and assemble it into the structure SFTTrainer
-    expects: a list of conversations, each tagged with the available tools.
+    Load the CDP training data as a plain Python list.
 
-    The raw dataset is split across two files:
-        single-step.json   — one user intent maps to one CDP tool call
-        multi-step.json    — one user intent maps to several sequential calls
-
-    Each example here gets the system prompt prepended and the full tool
-    catalog attached. The actual subset of tools used per example is decided
-    later in `format_example` (per-example tool subsetting).
+    Returns a list of dicts, each with "messages" and "tools" keys.
+    Deliberately NOT a HuggingFace Dataset — Dataset.from_list() infers a
+    unified schema across all examples and pads missing argument keys with
+    None, which reintroduces the null pollution we stripped in the formatter.
+    Callers convert to Dataset after rendering to flat text strings.
     """
     dataset_dir = get_dataset_dir()
     tools = json.loads((dataset_dir / "tools.json").read_text())
@@ -428,7 +437,7 @@ def load_cdp_dataset() -> Dataset:
         messages.extend(conversation)
         examples.append({"messages": messages, "tools": tools})
 
-    return Dataset.from_list(examples)
+    return examples
 
 
 def train_model(params: Dict):
@@ -467,7 +476,7 @@ def train_model(params: Dict):
         "run_name": params.get("run_name"),
         "hub_repo": params.get("hub_repo"),
         "max_seq_length": params.get("max_seq_length", 8192),
-        "num_distractors": params.get("num_distractors", 0),
+        "num_distractors": params.get("num_distractors", 3),
         "test_size": params.get("test_size", 0.2),
         "seed": params.get("seed", 3407),
         # LoRA
@@ -543,7 +552,7 @@ def train_model(params: Dict):
     # ------------------------------------------------------------------
     # 3. Load and format the dataset
     # ------------------------------------------------------------------
-    dataset = load_cdp_dataset()
+    raw_examples = load_cdp_dataset()
 
     # Per-example tool subsetting:
     # The chat template wraps every tool definition's string values in
@@ -552,10 +561,12 @@ def train_model(params: Dict):
     # well beyond any reasonable context length.
     #
     # Instead, attach only the tools the example actually calls, plus
-    # `num_distractors` random others so the model still learns to choose
-    # between similar options. With num_distractors=0 (the MVP default),
-    # examples drop to ~2-6k tokens. Raise this for production once a working
-    # baseline is established.
+    # `num_distractors` random others so the model learns to discriminate.
+    # Sweeping num_distractors on v8 showed 3 is optimal:
+    #   distractors=0 → 43.1% tool accuracy (no discrimination ability)
+    #   distractors=2 → 96.5%
+    #   distractors=3 → 99.5% ← sweet spot
+    #   distractors=5 → 99.0% (longer sequences = noisier signal)
     num_distractors = resolved["num_distractors"]
     rng = random.Random(resolved["seed"])
 
@@ -591,13 +602,24 @@ def train_model(params: Dict):
         ).removeprefix("<bos>")
         return {"text": chat_str}
 
-    dataset = dataset.map(format_example, remove_columns=dataset.column_names)
+    # Format each example to text BEFORE creating the Dataset. This avoids
+    # Dataset.from_list() inferring a unified schema across all examples'
+    # nested tool_call arguments, which pads missing keys with None and
+    # reintroduces the null pollution stripped by format-dataset.ts.
+    formatted = [format_example(ex) for ex in raw_examples]
+
+    # Sanity check: verify no "None" pollution leaked into the formatted text.
+    # This catches Dataset.from_list() regressions or upstream data issues.
+    none_count = sum(1 for f in formatted[:50] if ":None" in f["text"] or ",None" in f["text"])
+    if none_count > 0:
+        print(f"WARNING: {none_count}/50 formatted examples contain 'None' values — "
+              f"possible null pollution from Dataset.from_list() or upstream data", flush=True)
+    else:
+        print(f"[dataset] sanity check passed: 0/50 examples contain None values", flush=True)
+
+    dataset = Dataset.from_list(formatted)  # flat {"text": str} — no nesting issues
 
     # Defensive filter: drop any example that exceeds `max_seq_length`.
-    # Without this, SFTTrainer truncates them at the front, which can chop
-    # off the assistant's response. `train_on_responses_only` would then
-    # find no response tokens to train on and remove the example anyway —
-    # but only after a confusing crash. Filtering here is faster and clearer.
     def fits_in_context(example):
         return len(tokenizer(example["text"])["input_ids"]) <= max_seq_length
 
