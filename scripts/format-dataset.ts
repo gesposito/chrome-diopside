@@ -97,6 +97,36 @@ function isPlumbing(method: string): boolean {
   return PLUMBING_METHODS.has(method);
 }
 
+// Step labels from stepVariants whose primary CDP command is filtered as
+// plumbing (Runtime.evaluate, Target.closeTarget, etc). The surviving CDP
+// commands are unrelated side effects — the label "run a script on the page"
+// would get attached to an Input.dispatchMouseEvent, teaching the model wrong
+// associations. Drop these steps entirely.
+//
+// Derived from the stepVariants in vendor/puppeteer/test/build/mocha-utils.js.
+const POISONED_STEP_PATTERNS = [
+  // evaluate / evaluateHandle → Runtime.evaluate (filtered)
+  /\b(run|execute|evaluate)\b.*(script|javascript|code|function)/i,
+  // setContent → Page.setLifecycleEventsEnabled (filtered)
+  /\b(set|replace|load|update)\b.*(page\s+(content|html|markup))/i,
+  // title / content / url → reads via Runtime.evaluate (filtered)
+  /\b(get|read|check|grab)\b.*(page\s+(title|content|html|source|url))/i,
+  /\bsee what (url|page)/i,
+  // waitFor* → Runtime.evaluate polling (filtered)
+  /\b(wait|hold on)\b.*(appear|visible|shows? up|element.*load|condition|met|changes|navigation|finish|page\s+(loads?|navigate))/i,
+  // screenshot → Page.captureScreenshot (often filtered or parameterless)
+  /\b(take|capture|grab|snap)\b.*(screenshot|picture)/i,
+  /\bscreenshot\b/i,
+  // close → Target.closeTarget (filtered)
+  /\b(close|shut down)\b.*(page|tab)/i,
+  // bringToFront → internal page focus
+  /\b(bring.*front|switch.*tab|focus this page)/i,
+];
+
+function isPoisonedStep(intent: string): boolean {
+  return POISONED_STEP_PATTERNS.some((re) => re.test(intent));
+}
+
 function extractSteps(raw: RawLog): Step[] {
   const steps: Step[] = [];
   let currentStep = "";
@@ -111,7 +141,7 @@ function extractSteps(raw: RawLog): Step[] {
     if (JSON.stringify(entry.params ?? {}).length > MAX_PARAMS_BYTES) continue;
 
     if (entry.step !== currentStep) {
-      if (currentStep && currentCommands.length > 0) {
+      if (currentStep && currentCommands.length > 0 && !isPoisonedStep(currentStep)) {
         steps.push({ intent: currentStep, commands: currentCommands });
       }
       currentStep = entry.step;
@@ -120,7 +150,7 @@ function extractSteps(raw: RawLog): Step[] {
       currentCommands.push(entry);
     }
   }
-  if (currentStep && currentCommands.length > 0) {
+  if (currentStep && currentCommands.length > 0 && !isPoisonedStep(currentStep)) {
     steps.push({ intent: currentStep, commands: currentCommands });
   }
 
@@ -243,10 +273,23 @@ for (const library of ["puppeteer", "playwright"]) {
     continue;
   }
 
+  let totalSteps = 0;
+  let droppedPoisoned = 0;
   console.log(`Processing ${library}: ${files.length} files`);
 
   for (const file of files) {
     const raw: RawLog = JSON.parse(readFileSync(join(dir, file), "utf-8"));
+
+    // Count poisoned steps for logging
+    const allStepLabels = new Set<string>();
+    for (const entry of raw.commands) {
+      if (entry.step) allStepLabels.add(entry.step);
+    }
+    for (const label of allStepLabels) {
+      totalSteps++;
+      if (isPoisonedStep(label)) droppedPoisoned++;
+    }
+
     const steps = extractSteps(raw);
     if (steps.length === 0) continue;
 
@@ -274,6 +317,7 @@ for (const library of ["puppeteer", "playwright"]) {
       }
     }
   }
+  console.log(`  ${library}: ${totalSteps} total steps, ${droppedPoisoned} poisoned labels dropped`);
 }
 
 // Deduplicate before writing
