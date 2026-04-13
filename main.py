@@ -571,10 +571,9 @@ def balance_examples(raw_examples: list[dict], max_per_tool: int, seed: int) -> 
     """
     Cap examples per primary tool to reduce class imbalance.
 
-    Page.navigate is 87% of single-step examples. Without capping, the
-    model spends most gradient updates on navigation and underlearns
-    rarer tools. Grouping is by the first tool_call in the assistant
-    message.
+    The dataset is already deduplicated by phrasing template in
+    format-dataset.ts. This is a safety-net cap to prevent any single
+    tool from dominating training.
     """
     if max_per_tool <= 0:
         return raw_examples

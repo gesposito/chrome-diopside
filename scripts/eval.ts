@@ -513,6 +513,12 @@ async function runInference(
 // ---------------------------------------------------------------------------
 
 const PENDING_PATH = join(ROOT, "outputs", "eval", "pending.json");
+const BASE_CACHE_PATH = join(ROOT, "outputs", "eval", "base-cache.json");
+
+interface BaseCache {
+  runId: string;
+  config: { numDistractors: number };
+}
 
 interface PendingEval {
   baseRunId: string;
@@ -780,10 +786,33 @@ async function main() {
     console.log(`LoRA path: ${loraPath}\n`);
     console.log(`Triggering async inference on Cerebrium...\n`);
 
-    const [baseRunId, fineRunId] = await Promise.all([
-      fireRemoteInference(null, args.numDistractors),
-      fireRemoteInference(loraPath, args.numDistractors),
-    ]);
+    // Reuse cached base predictions if config matches (base model is
+    // deterministic — same dataset + seed + distractors = same output).
+    let baseRunId: string;
+    const currentConfig = { numDistractors: args.numDistractors };
+    let cachedBase: BaseCache | null = null;
+
+    if (!args.refreshBase && existsSync(BASE_CACHE_PATH)) {
+      cachedBase = JSON.parse(
+        require("node:fs").readFileSync(BASE_CACHE_PATH, "utf-8"),
+      );
+    }
+
+    if (
+      cachedBase &&
+      cachedBase.config.numDistractors === currentConfig.numDistractors
+    ) {
+      baseRunId = cachedBase.runId;
+      console.log(`  Reusing cached base predictions: ${baseRunId}`);
+    } else {
+      baseRunId = await fireRemoteInference(null, args.numDistractors);
+      await Bun.write(
+        BASE_CACHE_PATH,
+        JSON.stringify({ runId: baseRunId, config: currentConfig }, null, 2),
+      );
+    }
+
+    const fineRunId = await fireRemoteInference(loraPath, args.numDistractors);
 
     const pending: PendingEval = {
       baseRunId,

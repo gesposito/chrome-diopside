@@ -185,6 +185,47 @@ function stepToTurn(step: Step): [Message, Message] | null {
   ];
 }
 
+// ---------------------------------------------------------------------------
+// Deduplication — keep at most MAX_PER_TEMPLATE examples per (tool, phrasing)
+// combination. The vendor test patches generate diverse phrasings via
+// stepVariants (e.g. 9 variants of "navigate to {url}"), but each variant
+// appears ~70 times with different URLs. The model learns the phrasing from
+// one example — the rest are redundant and crowd out rarer tools.
+// ---------------------------------------------------------------------------
+
+const MAX_PER_TEMPLATE = 3;
+
+function normalizeUserMessage(msg: string): string {
+  let s = msg.toLowerCase().trim();
+  s = s.replace(/https?:\/\/\S+/g, "{url}");
+  s = s.replace(/"[^"]*"/g, "{sel}");
+  s = s.replace(/'[^']*'/g, "{sel}");
+  s = s.replace(/\b\d+(\.\d+)?\b/g, "{n}");
+  return s;
+}
+
+function deduplicateByTemplate(examples: Conversation[]): Conversation[] {
+  const byKey = new Map<string, Conversation[]>();
+
+  for (const ex of examples) {
+    const userMsg = ex.find((m) => m.role === "user")?.content ?? "";
+    const tool = ex.find((m) => m.role === "assistant")?.tool_calls?.[0]?.function.name ?? "";
+    const key = `${tool}::${normalizeUserMessage(userMsg)}`;
+
+    if (!byKey.has(key)) byKey.set(key, []);
+    byKey.get(key)!.push(ex);
+  }
+
+  const result: Conversation[] = [];
+  for (const [key, group] of byKey) {
+    if (group.length > MAX_PER_TEMPLATE) {
+      console.log(`  dedup: ${key} — ${group.length} → ${MAX_PER_TEMPLATE}`);
+    }
+    result.push(...group.slice(0, MAX_PER_TEMPLATE));
+  }
+  return result;
+}
+
 // --- Main ---
 
 mkdirSync(OUTPUT, { recursive: true });
@@ -235,13 +276,19 @@ for (const library of ["puppeteer", "playwright"]) {
   }
 }
 
+// Deduplicate before writing
+console.log(`\nBefore dedup: single=${singleStep.length}, multi=${multiStep.length}`);
+const dedupedSingle = deduplicateByTemplate(singleStep);
+const dedupedMulti = deduplicateByTemplate(multiStep);
+console.log(`After dedup:  single=${dedupedSingle.length}, multi=${dedupedMulti.length}`);
+
 writeFileSync(
   join(OUTPUT, "single-step.json"),
-  JSON.stringify(singleStep, null, 2),
+  JSON.stringify(dedupedSingle, null, 2),
 );
 writeFileSync(
   join(OUTPUT, "multi-step.json"),
-  JSON.stringify(multiStep, null, 2),
+  JSON.stringify(dedupedMulti, null, 2),
 );
 writeFileSync(
   join(OUTPUT, "multi-turn.json"),
@@ -249,7 +296,7 @@ writeFileSync(
 );
 
 console.log(`\nDone:`);
-console.log(`  single-step.json: ${singleStep.length} (1 user → 1 tool_call)`);
-console.log(`  multi-step.json:  ${multiStep.length} (1 user → N tool_calls)`);
+console.log(`  single-step.json: ${dedupedSingle.length} (1 user → 1 tool_call)`);
+console.log(`  multi-step.json:  ${dedupedMulti.length} (1 user → N tool_calls)`);
 console.log(`  multi-turn.json:  ${multiTurn.length} (N user→assistant exchanges)`);
 console.log(`  Written to dataset/formatted/`);
