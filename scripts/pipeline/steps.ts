@@ -1,0 +1,169 @@
+/**
+ * Pipeline stage and step definitions.
+ *
+ * Each stage groups related steps. Steps can run shell commands, prompt for
+ * arguments, or open interactive sub-views (e.g. the W&B run picker).
+ */
+
+export interface PipelineStep {
+  id: string;
+  name: string;
+  description: string;
+  /** Shell command to run. Omit for interactive-only steps (e.g. run picker). */
+  command?: string;
+  /** Opens an interactive sub-view instead of (or before) running a command. */
+  view?: "runs";
+  /** Optional argument appended to the command. */
+  arg?: {
+    label: string;
+    /** CLI flag prefix (e.g. "--name"). Omit for positional args. */
+    flag?: string;
+    /** Auto-fill from app context. "runId" = selected W&B run. */
+    from?: "runId";
+    required?: boolean;
+  };
+}
+
+export interface PipelineStage {
+  name: string;
+  color: string;
+  steps: PipelineStep[];
+}
+
+export const PIPELINE: PipelineStage[] = [
+  {
+    name: "Dataset",
+    color: "blue",
+    steps: [
+      {
+        id: "dataset",
+        name: "Capture CDP logs",
+        description: "Run Puppeteer + Playwright tests, capture raw CDP commands",
+        command: "bun run dataset",
+      },
+      {
+        id: "build",
+        name: "Format training data",
+        description: "format \u2192 commands \u2192 tools (runs all three)",
+        command: "bun run build",
+      },
+      {
+        id: "push-dataset",
+        name: "Push dataset to Hub",
+        description: "Upload dataset/formatted/ to HuggingFace Hub",
+        command: "bun run push-dataset",
+      },
+    ],
+  },
+  {
+    name: "Training",
+    color: "yellow",
+    steps: [
+      {
+        id: "deploy",
+        name: "Deploy to Cerebrium",
+        description: "Deploy main.py + deps (only when code changes)",
+        command: "bun run deploy",
+      },
+      {
+        id: "train",
+        name: "Single training run",
+        description: "Fire train_model on Cerebrium GPU",
+        command: "bun run train",
+        arg: { label: "Run name", flag: "--name", required: true },
+      },
+      {
+        id: "sweep",
+        name: "Hyperparameter sweep",
+        description: "Bayesian sweep via W\u0026B (5 runs default)",
+        command: "bun run sweep",
+      },
+      {
+        id: "select-run",
+        name: "Select W\u0026B run",
+        description: "Pick a finished run \u2192 sets active run ID for next steps",
+        view: "runs",
+      },
+    ],
+  },
+  {
+    name: "Evaluation",
+    color: "magenta",
+    steps: [
+      {
+        id: "clear-eval",
+        name: "Clear eval cache",
+        description: "Remove stale predictions, reports, and pending jobs from outputs/eval/",
+        command: "bun run clean:eval",
+      },
+      {
+        id: "eval:remote",
+        name: "Trigger remote eval",
+        description: "Fire base + fine-tuned inference async on Cerebrium",
+        command: "bun run eval:remote",
+        arg: { label: "W\u0026B run ID", from: "runId" },
+      },
+      {
+        id: "eval:fetch",
+        name: "Fetch eval results",
+        description: "Fetch predictions from Cerebrium, judge locally, write report",
+        command: "bun run eval:fetch",
+      },
+      {
+        id: "eval:exec",
+        name: "Execution-based eval",
+        description: "Run predictions against a real browser via Bun.WebView",
+        command: "bun run eval:exec",
+      },
+    ],
+  },
+  {
+    name: "Ship",
+    color: "green",
+    steps: [
+      {
+        id: "push",
+        name: "Push LoRA to Hub",
+        description: "Push trained LoRA from Cerebrium to HuggingFace Hub",
+        command: "bun run push",
+        arg: { label: "W\u0026B run ID", from: "runId", required: true },
+      },
+      {
+        id: "convert",
+        name: "Merge + export",
+        description: "Merge LoRA into base model, push safetensors to HF Hub",
+        command: "bun run convert",
+        arg: { label: "W\u0026B run ID", from: "runId", required: true },
+      },
+      {
+        id: "clear-model-cache",
+        name: "Clear model cache",
+        description: "Remove cached ONNX model so next inference downloads the fresh version",
+        command: "bun run clean:model",
+      },
+      {
+        id: "infer",
+        name: "Local inference",
+        description: "Pure Bun inference \u2014 no Python needed",
+        command: "bun run infer",
+        arg: { label: "Message", required: true },
+      },
+    ],
+  },
+];
+
+/** Flat list of all steps with stage metadata for easy indexing. */
+export const ALL_STEPS = PIPELINE.flatMap((stage) =>
+  stage.steps.map((step) => ({
+    ...step,
+    stageName: stage.name,
+    stageColor: stage.color,
+  })),
+);
+
+export function formatArgHint(step: PipelineStep): string {
+  if (!step.arg) return "";
+  if (step.arg.flag)
+    return ` ${step.arg.flag} <${step.arg.label.toLowerCase()}>`;
+  return ` <${step.arg.label.toLowerCase()}>`;
+}

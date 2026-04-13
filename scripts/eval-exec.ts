@@ -13,10 +13,11 @@
  */
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
-import { join } from "node:path";
+import { join, dirname } from "node:path";
 import {
   SYSTEM_MSG,
   loadModels,
+  makeProgressLogger,
   selectTools,
   generate,
   parseToolCalls,
@@ -485,7 +486,7 @@ async function main() {
   let handle: InferenceHandle | null = null;
   if (!args.predictionsPath) {
     console.error("Loading inference models...");
-    handle = await loadModels(args.model, join(ROOT, "outputs", "hf-cache"));
+    handle = await loadModels(args.model, join(ROOT, "outputs", "hf-cache"), makeProgressLogger());
   }
 
   // Load saved predictions if provided
@@ -609,6 +610,7 @@ async function main() {
   const failures = judged.filter((s) => !s.toolMatch || !s.predictedExec.ok);
   const reportMd = buildReport(metrics, failures, args.maxFailures);
 
+  mkdirSync(OUTPUT_DIR, { recursive: true });
   writeFileSync(EXEC_REPORT_MD, reportMd);
   writeFileSync(EXEC_REPORT_JSON, JSON.stringify({ metrics, judged }, null, 2));
 

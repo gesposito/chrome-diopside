@@ -61,6 +61,11 @@ async function main() {
   });
 
   console.log(`Pushed to https://huggingface.co/datasets/${repo}`);
+
+  // Touch marker so pipeline can detect dataset freshness
+  const marker = join(import.meta.dirname, "..", "outputs", ".last-push-dataset");
+  require("node:fs").mkdirSync(join(import.meta.dirname, "..", "outputs"), { recursive: true });
+  require("node:fs").writeFileSync(marker, new Date().toISOString());
 }
 
 main().catch((err) => {

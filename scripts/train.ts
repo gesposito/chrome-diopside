@@ -116,7 +116,7 @@ async function main() {
 
   const body = (await res.json()) as { run_id?: string };
   console.log(`Triggered → Cerebrium run_id: ${body.run_id}`);
-  console.log(`\nMonitor: bun run dashboard`);
+  console.log(`\nMonitor: bun run pipeline`);
   if (params.hub_repo) {
     console.log(`Model will be pushed to: ${params.hub_repo}`);
   }

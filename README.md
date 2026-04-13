@@ -24,7 +24,7 @@ bun run push-dataset         # 3. upload to HuggingFace Hub
 bun run deploy             # deploy code (only when main.py etc change)
 bun run train --name v9      # single training run
 bun run sweep                # hyperparameter sweep (5 runs, Bayesian)
-bun run dashboard               # monitor W&B runs
+bun run pipeline                # interactive pipeline control panel
 
 # ── Evaluation ───────────────────────────────────────────────
 bun run eval:remote          # trigger eval on Cerebrium GPU
@@ -38,7 +38,7 @@ bun run infer "message"      # local inference (pure Bun, no Python)
 
 Dataset changes only need `bun run build && bun run push-dataset` — no `bun run deploy` required. The training endpoint downloads the dataset from HuggingFace Hub at runtime. Code changes (`main.py`, `cerebrium.toml`) or Python dep changes need `bun run deploy`.
 
-`bun run dashboard` is the interactive control panel — select a run and eval, push, or convert it without manually copying IDs between commands.
+`bun run pipeline` is the interactive control panel — navigate all stages, fire each step sequentially, select a W&B run, and auto-fill its ID into eval/push/convert without manually copying IDs between commands.
 
 ## Output
 
@@ -255,7 +255,7 @@ bun run train --name v9 --hub-repo gesposito/chrome-diopside
 bun run train --name v9 --num-distractors 5 --lora-r 64
 ```
 
-Fires `train_model` async on Cerebrium. All hyperparameters default to the values in the defaults table above. Monitor with `bun run dashboard`.
+Fires `train_model` async on Cerebrium. All hyperparameters default to the values in the defaults table above. Monitor with `bun run pipeline`.
 
 ### Push and convert the trained model
 
@@ -375,7 +375,10 @@ requirements.txt        # Auto-generated from uv.lock (for Cerebrium)
 scripts/
   train.ts              # Trigger a single training run on Cerebrium
   sweep.ts              # Launch hyperparameter sweep (spawns run.py)
-  dashboard.tsx            # Ink CLI — list W&B runs, select to eval
+  pipeline.tsx             # Ink CLI — pipeline control panel
+  pipeline/wandb.ts        # W&B GraphQL client + helpers
+  pipeline/steps.ts        # Pipeline stage/step definitions
+  pipeline/components.tsx   # Shared UI components
   eval.ts               # Eval orchestrator (trigger, fetch, judge, report)
   eval-inference.py     # Python — model forward pass (local mode only)
   push-dataset.ts       # Upload dataset/formatted/ to HuggingFace Hub

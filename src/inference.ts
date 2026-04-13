@@ -49,12 +49,41 @@ function getToolEmbeddingsCachePath(cacheDir: string): string {
 // ── Core functions ─────────────────────────────────────────────────────────
 
 /**
+ * Build a progress callback that logs download progress to stderr.
+ * Only emits output during actual downloads (no-op when cached).
+ */
+export function makeProgressLogger(): (info: any) => void {
+  let lastStep = -1;
+  let lastName = "";
+  return (info: any) => {
+    if (info.status === "initiate" && info.name !== lastName) {
+      lastName = info.name;
+      lastStep = -1;
+    }
+    if (info.status === "progress") {
+      const pct = Math.round(info.progress);
+      const step = Math.floor(pct / 5) * 5;
+      if (step > lastStep) {
+        lastStep = step;
+        const mb = (info.loaded / 1024 / 1024).toFixed(1);
+        const totalMb = (info.total / 1024 / 1024).toFixed(1);
+        console.error(`  ${info.name} ${info.file} ${step}% (${mb}/${totalMb} MB)`);
+      }
+    }
+    if (info.status === "done") {
+      lastStep = -1;
+    }
+  };
+}
+
+/**
  * Load the tokenizer, ONNX generation model, and embedding model.
  * Call once, reuse the handle for multiple inferences.
  */
 export async function loadModels(
   modelId: string,
   cacheDir: string,
+  progress_callback?: (info: any) => void,
 ): Promise<InferenceHandle> {
   const { AutoTokenizer, AutoModelForCausalLM, pipeline, env } = await import(
     "@huggingface/transformers"
@@ -65,15 +94,19 @@ export async function loadModels(
   console.error("Loading embedding model...");
   const embedder = await pipeline("feature-extraction", EMBEDDING_MODEL, {
     dtype: "fp32",
+    progress_callback,
   });
 
   console.error("Loading tokenizer...");
-  const tokenizer = await AutoTokenizer.from_pretrained(BASE_TOKENIZER);
+  const tokenizer = await AutoTokenizer.from_pretrained(BASE_TOKENIZER, {
+    progress_callback,
+  });
 
   console.error("Loading model...");
   const model = await AutoModelForCausalLM.from_pretrained(modelId, {
     dtype: "fp32",
     subfolder: "",
+    progress_callback,
   });
 
   return {

@@ -16,6 +16,7 @@ import { join } from "node:path";
 import {
   SYSTEM_MSG,
   loadModels,
+  makeProgressLogger,
   selectTools,
   generate,
 } from "../src/inference.ts";
@@ -104,6 +105,7 @@ async function main() {
   const handle = await loadModels(
     args.model,
     join(ROOT, "outputs", "hf-cache"),
+    makeProgressLogger(),
   );
 
   const tools = await selectTools(
