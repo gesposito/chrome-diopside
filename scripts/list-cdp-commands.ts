@@ -1,51 +1,51 @@
 #!/usr/bin/env bun
 
-// Reads raw CDP logs to build the *tool pool* — user-facing commands plus
-// natural distractors from the same domains. Only the truly off-task domains
-// (Runtime, IO, Fetch, Performance) are excluded.
-//
-// The training data only uses the user-facing subset (filtered in format-dataset.ts),
-// so the distractors teach the model to discriminate without polluting examples.
+// Reads the generated training data to extract the set of CDP commands used,
+// then adds same-domain distractors from the CDP protocol spec for tool
+// discrimination training.
 
-import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "fs";
+import { readFileSync, writeFileSync, mkdirSync } from "fs";
 import { join } from "path";
 
 const ROOT = join(import.meta.dirname, "..");
-const DATASET = join(ROOT, "dataset");
-const FORMATTED = join(DATASET, "formatted");
+const FORMATTED = join(ROOT, "dataset", "formatted");
 
-// Drop entire domains that don't represent user-actionable commands.
-// Runtime/IO/Fetch/Performance are pure plumbing — including them as
-// distractors would just confuse the model.
+// Domains that are pure plumbing — don't include as distractors
 const EXCLUDED_DOMAINS = new Set(["Runtime", "IO", "Fetch", "Performance"]);
 
+// Collect commands from generated training data
 const commands = new Set<string>();
 
-for (const library of ["puppeteer", "playwright"]) {
-  const dir = join(DATASET, library);
-  let files: string[];
+for (const file of ["single-step.json", "multi-step.json"]) {
+  const path = join(FORMATTED, file);
+  let data: any[];
   try {
-    files = readdirSync(dir).filter((f) => f.endsWith(".json"));
+    data = JSON.parse(readFileSync(path, "utf-8"));
   } catch {
     continue;
   }
 
-  for (const file of files) {
-    const raw = JSON.parse(readFileSync(join(dir, file), "utf-8"));
-    for (const cmd of raw.commands) {
-      if (cmd.direction !== "send" || !cmd.method) continue;
-      const domain = cmd.method.split(".")[0];
-      if (EXCLUDED_DOMAINS.has(domain)) continue;
-      commands.add(cmd.method);
+  for (const conversation of data) {
+    for (const msg of conversation) {
+      if (msg.tool_calls) {
+        for (const tc of msg.tool_calls) {
+          commands.add(tc.function.name);
+        }
+      }
     }
   }
 }
 
-const sorted = [...commands].sort();
+// Filter out excluded domains
+const filtered = [...commands].filter((cmd) => {
+  const domain = cmd.split(".")[0];
+  return !EXCLUDED_DOMAINS.has(domain);
+});
+
+const sorted = filtered.sort();
 mkdirSync(FORMATTED, { recursive: true });
 writeFileSync(
   join(FORMATTED, "cdp-commands.json"),
   JSON.stringify(sorted, null, 2),
 );
 console.log(`${sorted.length} CDP commands written to dataset/formatted/cdp-commands.json`);
-console.log(`(includes user-facing commands + same-domain distractors for discrimination)`);

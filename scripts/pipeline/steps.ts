@@ -36,15 +36,15 @@ export const PIPELINE: PipelineStage[] = [
     color: "blue",
     steps: [
       {
-        id: "dataset",
-        name: "Capture CDP logs",
-        description: "Run Puppeteer + Playwright tests, capture raw CDP commands",
-        command: "bun run dataset",
+        id: "generate",
+        name: "Generate training data",
+        description: "Synthetic dataset via Claude API (~28 tools \u00d7 50 examples)",
+        command: "bun run generate",
       },
       {
         id: "build",
-        name: "Format training data",
-        description: "format \u2192 commands \u2192 tools (runs all three)",
+        name: "Build commands + tools",
+        description: "Extract command list + build tool schemas from CDP spec",
         command: "bun run build",
       },
       {
