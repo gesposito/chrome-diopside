@@ -113,7 +113,7 @@ const POISONED_STEP_PATTERNS = [
   /\b(get|read|check|grab)\b.*(page\s+(title|content|html|source|url))/i,
   /\bsee what (url|page)/i,
   // waitFor* → Runtime.evaluate polling (filtered)
-  /\b(wait|hold on)\b.*(appear|visible|shows? up|element.*load|condition|met|changes|navigation|finish|page\s+(loads?|navigate))/i,
+  /\b(wait|hold on)\b.*(appear|visible|shows? up|element.*load|condition|met|changes|navigation|navigate|finish|page.*(loads?|navigate))/i,
   // screenshot → Page.captureScreenshot (often filtered or parameterless)
   /\b(take|capture|grab|snap)\b.*(screenshot|picture)/i,
   /\bscreenshot\b/i,

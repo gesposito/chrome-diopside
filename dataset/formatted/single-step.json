@@ -776,46 +776,6 @@
   [
     {
       "role": "user",
-      "content": "wait for the page to navigate"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.reload",
-            "arguments": {
-              "ignoreCache": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "wait for the page to navigate"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.reload",
-            "arguments": {
-              "ignoreCache": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "open data:text/html,hello"
     },
     {
