@@ -134,6 +134,17 @@ export async function selectTools(
 ): Promise<any[]> {
   if (numTools >= allTools.length) return allTools;
 
+  // Always include these high-frequency tools regardless of embedding score.
+  // The embedding model struggles with generic verbs ("open", "pull up") that
+  // don't semantically match tool descriptions. These tools cover the most
+  // common user actions and should always be available for the model to choose.
+  const ALWAYS_INCLUDE = new Set([
+    "Page.navigate",
+    "Input.dispatchMouseEvent",
+    "Input.insertText",
+    "DOM.scrollIntoViewIfNeeded",
+  ]);
+
   // Compute or load cached tool embeddings
   let toolEmbs: number[][];
   const toolsJson = toolsPath
@@ -171,19 +182,44 @@ export async function selectTools(
     handle.toolsHash = toolsHash;
   }
 
-  // Embed the query and rank tools
+  // Strip URLs, selectors, and data: URIs from the message before embedding.
+  // The embedding model matches on surface tokens — "go to localhost/input/keyboard.html"
+  // would match Input.dispatchKeyEvent instead of Page.navigate because "input"
+  // and "keyboard" appear in the URL. Stripping leaves just the intent verb.
+  const stripped = message
+    .replace(/https?:\/\/\S+/g, "")        // URLs
+    .replace(/data:\S+/g, "")              // data: URIs
+    .replace(/about:\S+/g, "")             // about: pages
+    .replace(/chrome:\S+/g, "")            // chrome: pages
+    .replace(/"[^"]*"/g, "")               // quoted selectors
+    .replace(/'[^']*'/g, "")               // single-quoted selectors
+    .replace(/#[\w-]+/g, "")               // #id selectors
+    .replace(/\.[\w-]+(?=\s|$)/g, "")      // .class selectors
+    .replace(/\s+/g, " ")
+    .trim();
+
+  // Embed the cleaned query and rank tools
+  const queryText = stripped || message; // fall back to original if stripping removed everything
   const queryEmb: number[] = (
-    await handle.embedder([message], { pooling: "mean", normalize: true })
+    await handle.embedder([queryText], { pooling: "mean", normalize: true })
   ).tolist()[0];
 
-  return allTools
+  // Pin the always-included tools, then fill remaining slots by embedding score
+  const pinned = allTools.filter((t: any) => ALWAYS_INCLUDE.has(t.function.name));
+  const pinnedNames = new Set(pinned.map((t: any) => t.function.name));
+  const remainingSlots = numTools - pinned.length;
+
+  const ranked = allTools
     .map((tool: any, i: number) => ({
       tool,
       score: cosineSimilarity(queryEmb, toolEmbs[i]),
     }))
+    .filter((s) => !pinnedNames.has(s.tool.function.name))
     .sort((a, b) => b.score - a.score)
-    .slice(0, numTools)
+    .slice(0, Math.max(0, remainingSlots))
     .map((s) => s.tool);
+
+  return [...pinned, ...ranked];
 }
 
 /**
