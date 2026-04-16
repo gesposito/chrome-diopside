@@ -38,7 +38,8 @@ export const PIPELINE: PipelineStage[] = [
       {
         id: "generate",
         name: "Generate training data",
-        description: "Synthetic dataset via Claude API (~28 tools \u00d7 50 examples)",
+        description:
+          "Synthetic dataset via Claude API (~28 tools \u00d7 50 examples)",
         command: "bun run generate",
       },
       {
@@ -81,7 +82,8 @@ export const PIPELINE: PipelineStage[] = [
       {
         id: "select-run",
         name: "Select W\u0026B run",
-        description: "Pick a finished run \u2192 sets active run ID for next steps",
+        description:
+          "Pick a finished run \u2192 sets active run ID for next steps",
         view: "runs",
       },
     ],
@@ -92,8 +94,9 @@ export const PIPELINE: PipelineStage[] = [
     steps: [
       {
         id: "clear-eval",
-        name: "Clear eval cache",
-        description: "Remove stale predictions, reports, and pending jobs from outputs/eval/",
+        name: "Clear remote eval cache",
+        description:
+          "Remove stale Cerebrium predictions, reports, and pending jobs",
         command: "bun run clean:eval",
       },
       {
@@ -105,15 +108,10 @@ export const PIPELINE: PipelineStage[] = [
       },
       {
         id: "eval:fetch",
-        name: "Fetch eval results",
-        description: "Fetch predictions from Cerebrium, judge locally, write report",
+        name: "Fetch remote eval results",
+        description:
+          "Fetch predictions from Cerebrium, judge locally, write report",
         command: "bun run eval:fetch",
-      },
-      {
-        id: "eval:exec",
-        name: "Execution-based eval",
-        description: "Run predictions against a real browser via Bun.WebView",
-        command: "bun run eval:exec",
       },
     ],
   },
@@ -138,8 +136,16 @@ export const PIPELINE: PipelineStage[] = [
       {
         id: "clear-model-cache",
         name: "Clear model cache",
-        description: "Remove cached ONNX model so next inference downloads the fresh version",
+        description:
+          "Remove cached ONNX model so next inference downloads the fresh version",
         command: "bun run clean:model",
+      },
+      {
+        id: "eval:exec",
+        name: "Execution-based eval",
+        description:
+          "Run predictions against a real browser using the local ONNX model",
+        command: "bun run eval:exec",
       },
       {
         id: "infer",

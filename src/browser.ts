@@ -33,11 +33,7 @@ export interface CdpResult {
 export async function createBrowser(
   opts: BrowserOptions = {},
 ): Promise<InstanceType<typeof Bun.WebView>> {
-  const {
-    width = 1280,
-    height = 720,
-    initialUrl = "about:blank",
-  } = opts;
+  const { width = 1280, height = 720, initialUrl = "about:blank" } = opts;
 
   const view = new Bun.WebView({
     width,
@@ -55,14 +51,27 @@ export async function createBrowser(
  * For Page.navigate, also checks `errorText` in the response to detect
  * semantic failures (e.g., net::ERR_CONNECTION_REFUSED).
  */
+const DEFAULT_TIMEOUT_MS = 5000;
+
 export async function executeCdp(
   view: InstanceType<typeof Bun.WebView>,
   method: string,
   params: Record<string, unknown> = {},
+  timeoutMs = DEFAULT_TIMEOUT_MS,
 ): Promise<CdpResult> {
   const start = performance.now();
   try {
-    const data = (await view.cdp(method, params)) as Record<string, unknown>;
+    const cdpPromise = view.cdp(method, params) as Promise<
+      Record<string, unknown>
+    >;
+    const timeoutPromise = new Promise<never>((_, reject) =>
+      setTimeout(
+        () => reject(new Error(`CDP timeout after ${timeoutMs}ms`)),
+        timeoutMs,
+      ),
+    );
+
+    const data = await Promise.race([cdpPromise, timeoutPromise]);
     const latencyMs = performance.now() - start;
 
     // Page.navigate resolves even for network errors — check errorText
@@ -98,8 +107,6 @@ export async function resetBrowser(
 /**
  * Close the browser.
  */
-export function closeBrowser(
-  view: InstanceType<typeof Bun.WebView>,
-): void {
+export function closeBrowser(view: InstanceType<typeof Bun.WebView>): void {
   view.close();
 }

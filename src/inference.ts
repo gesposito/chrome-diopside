@@ -67,7 +67,9 @@ export function makeProgressLogger(): (info: any) => void {
         lastStep = step;
         const mb = (info.loaded / 1024 / 1024).toFixed(1);
         const totalMb = (info.total / 1024 / 1024).toFixed(1);
-        console.error(`  ${info.name} ${info.file} ${step}% (${mb}/${totalMb} MB)`);
+        console.error(
+          `  ${info.name} ${info.file} ${step}% (${mb}/${totalMb} MB)`,
+        );
       }
     }
     if (info.status === "done") {
@@ -85,9 +87,8 @@ export async function loadModels(
   cacheDir: string,
   progress_callback?: (info: any) => void,
 ): Promise<InferenceHandle> {
-  const { AutoTokenizer, AutoModelForCausalLM, pipeline, env } = await import(
-    "@huggingface/transformers"
-  );
+  const { AutoTokenizer, AutoModelForCausalLM, pipeline, env } =
+    await import("@huggingface/transformers");
 
   env.cacheDir = cacheDir;
 
@@ -145,13 +146,28 @@ export async function selectTools(
     "DOM.scrollIntoViewIfNeeded",
   ]);
 
+  // Load hints (natural-language phrasings per tool) if available.
+  // Hints are kept separate from tools.json so the schema stays clean;
+  // they're only used to enrich the embedding text, never shown to the model.
+  let toolHints: Record<string, string[]> = {};
+  if (toolsPath) {
+    const hintsPath = toolsPath.replace(/tools\.json$/, "tool-hints.json");
+    if (existsSync(hintsPath)) {
+      toolHints = JSON.parse(readFileSync(hintsPath, "utf-8"));
+    }
+  }
+
+  function toolEmbeddingText(t: any): string {
+    const hints = toolHints[t.function.name] ?? [];
+    const base = `${t.function.name}: ${t.function.description}`;
+    return hints.length ? `${base}\nExamples: ${hints.join("; ")}` : base;
+  }
+
   // Compute or load cached tool embeddings
   let toolEmbs: number[][];
-  const toolsJson = toolsPath
-    ? readFileSync(toolsPath)
-    : Buffer.from(JSON.stringify(allTools));
+  const embeddingTexts = allTools.map(toolEmbeddingText);
   const toolsHash = createHash("sha256")
-    .update(toolsJson)
+    .update(embeddingTexts.join("\n---\n"))
     .digest("hex")
     .slice(0, 16);
 
@@ -169,13 +185,16 @@ export async function selectTools(
       toolEmbs = cache.embeddings;
     } else {
       console.error("Computing tool embeddings...");
-      const toolTexts = allTools.map(
-        (t: any) => `${t.function.name}: ${t.function.description}`,
-      );
       toolEmbs = (
-        await handle.embedder(toolTexts, { pooling: "mean", normalize: true })
+        await handle.embedder(embeddingTexts, {
+          pooling: "mean",
+          normalize: true,
+        })
       ).tolist();
-      writeFileSync(cachePath, JSON.stringify({ hash: toolsHash, embeddings: toolEmbs }));
+      writeFileSync(
+        cachePath,
+        JSON.stringify({ hash: toolsHash, embeddings: toolEmbs }),
+      );
     }
 
     handle.toolEmbeddings = toolEmbs;
@@ -187,14 +206,14 @@ export async function selectTools(
   // would match Input.dispatchKeyEvent instead of Page.navigate because "input"
   // and "keyboard" appear in the URL. Stripping leaves just the intent verb.
   const stripped = message
-    .replace(/https?:\/\/\S+/g, "")        // URLs
-    .replace(/data:\S+/g, "")              // data: URIs
-    .replace(/about:\S+/g, "")             // about: pages
-    .replace(/chrome:\S+/g, "")            // chrome: pages
-    .replace(/"[^"]*"/g, "")               // quoted selectors
-    .replace(/'[^']*'/g, "")               // single-quoted selectors
-    .replace(/#[\w-]+/g, "")               // #id selectors
-    .replace(/\.[\w-]+(?=\s|$)/g, "")      // .class selectors
+    .replace(/https?:\/\/\S+/g, "") // URLs
+    .replace(/data:\S+/g, "") // data: URIs
+    .replace(/about:\S+/g, "") // about: pages
+    .replace(/chrome:\S+/g, "") // chrome: pages
+    .replace(/"[^"]*"/g, "") // quoted selectors
+    .replace(/'[^']*'/g, "") // single-quoted selectors
+    .replace(/#[\w-]+/g, "") // #id selectors
+    .replace(/\.[\w-]+(?=\s|$)/g, "") // .class selectors
     .replace(/\s+/g, " ")
     .trim();
 
@@ -205,7 +224,9 @@ export async function selectTools(
   ).tolist()[0];
 
   // Pin the always-included tools, then fill remaining slots by embedding score
-  const pinned = allTools.filter((t: any) => ALWAYS_INCLUDE.has(t.function.name));
+  const pinned = allTools.filter((t: any) =>
+    ALWAYS_INCLUDE.has(t.function.name),
+  );
   const pinnedNames = new Set(pinned.map((t: any) => t.function.name));
   const remainingSlots = numTools - pinned.length;
 
@@ -260,35 +281,133 @@ export async function generate(
 
 const TOOL_CALL_RE =
   /<start_function_call>call:(\w[\w.]+)\{(.*?)(?:\}<end_function_call>|\}?$)/s;
-const ARG_RE = /(\w+):(?:<escape>(.*?)<escape>|([^,}]*))/g;
 
 /**
  * Parse tool calls from FunctionGemma's output format:
  *   <start_function_call>call:ToolName{key:value,...}<end_function_call>
+ *
+ * Values can be primitives, <escape>-wrapped strings, arrays, or nested objects:
+ *   key:<escape>string value<escape>
+ *   key:[item1,item2]
+ *   key:{subkey:subvalue}
+ *   key:[{x:1,y:2},{x:3,y:4}]
  */
 export function parseToolCalls(raw: string): ParsedToolCall[] {
   const match = TOOL_CALL_RE.exec(raw);
   if (!match) return [];
 
-  const name = match[1];
-  const argsBody = match[2];
-  const args: Record<string, unknown> = {};
+  return [{ name: match[1], arguments: parseArgsBody(match[2]) }];
+}
 
-  let argMatch;
-  // Reset lastIndex since ARG_RE is global
-  ARG_RE.lastIndex = 0;
-  while ((argMatch = ARG_RE.exec(argsBody)) !== null) {
-    const key = argMatch[1];
-    const value = (argMatch[2] ?? argMatch[3]).trim();
-    if (value === "true") args[key] = true;
-    else if (value === "false") args[key] = false;
-    else if (value === "None" || value === "null") continue;
-    else if (/^\d+$/.test(value)) args[key] = parseInt(value);
-    else if (/^\d+\.\d+$/.test(value)) args[key] = parseFloat(value);
-    else args[key] = value.replace(/^['"]|['"]$/g, "");
+function parseArgsBody(body: string): Record<string, unknown> {
+  let pos = 0;
+
+  function peek(): string {
+    return body[pos] ?? "";
   }
 
-  return [{ name, arguments: args }];
+  function advance(): string {
+    return body[pos++] ?? "";
+  }
+
+  function skipWs(): void {
+    while (pos < body.length && " \t\n\r".includes(body[pos])) pos++;
+  }
+
+  function parseValue(): unknown {
+    skipWs();
+    if (body.startsWith("<escape>", pos)) return parseEscaped();
+    if (peek() === "[") return parseArray();
+    if (peek() === "{") return parseObject();
+    return parseLiteral();
+  }
+
+  function parseEscaped(): string {
+    pos += "<escape>".length;
+    const end = body.indexOf("<escape>", pos);
+    if (end === -1) {
+      const val = body.slice(pos);
+      pos = body.length;
+      return val;
+    }
+    const val = body.slice(pos, end);
+    pos = end + "<escape>".length;
+    return val;
+  }
+
+  function parseArray(): unknown[] {
+    advance(); // consume [
+    const items: unknown[] = [];
+    skipWs();
+    if (peek() === "]") {
+      advance();
+      return items;
+    }
+    items.push(parseValue());
+    while (peek() === ",") {
+      advance();
+      items.push(parseValue());
+    }
+    if (peek() === "]") advance();
+    return items;
+  }
+
+  function parseObject(): Record<string, unknown> {
+    advance(); // consume {
+    const obj: Record<string, unknown> = {};
+    skipWs();
+    if (peek() === "}") {
+      advance();
+      return obj;
+    }
+    parsePairInto(obj);
+    while (peek() === ",") {
+      advance();
+      parsePairInto(obj);
+    }
+    if (peek() === "}") advance();
+    return obj;
+  }
+
+  function parsePairInto(target: Record<string, unknown>): void {
+    skipWs();
+    let key = "";
+    while (pos < body.length && /\w/.test(peek())) key += advance();
+    skipWs();
+    if (peek() === ":") advance();
+    const value = parseValue();
+    if (key && value !== null) target[key] = value;
+  }
+
+  function parseLiteral(): unknown {
+    let val = "";
+    while (
+      pos < body.length &&
+      !",}]".includes(peek()) &&
+      !body.startsWith("<escape>", pos)
+    ) {
+      val += advance();
+    }
+    val = val.trim();
+    if (val === "true") return true;
+    if (val === "false") return false;
+    if (val === "None" || val === "null") return null;
+    if (/^-?\d+$/.test(val)) return parseInt(val, 10);
+    if (/^-?\d+\.\d+$/.test(val)) return parseFloat(val);
+    return val.replace(/^['"]|['"]$/g, "");
+  }
+
+  // Parse top-level key:value pairs
+  const result: Record<string, unknown> = {};
+  skipWs();
+  if (pos < body.length) {
+    parsePairInto(result);
+    while (peek() === ",") {
+      advance();
+      parsePairInto(result);
+    }
+  }
+  return result;
 }
 
 // ── Utilities ──────────────────────────────────────────────────────────────

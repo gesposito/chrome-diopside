@@ -58,7 +58,10 @@ type SyncStatus = "synced" | "dirty" | "unknown";
  * Check if source files are newer than a marker file.
  * The marker is touched by the corresponding push/deploy script.
  */
-function checkSyncStatus(markerPath: string, sourcePaths: string[]): SyncStatus {
+function checkSyncStatus(
+  markerPath: string,
+  sourcePaths: string[],
+): SyncStatus {
   if (!existsSync(markerPath)) return "unknown";
   const { statSync } = require("node:fs");
   const markerMtime = statSync(markerPath).mtimeMs;
@@ -119,7 +122,9 @@ function ModelStatusBadge({ status }: { status: ModelStatus }) {
         </Text>
       );
     case "not-cached":
-      return <Text color="yellow">model: not cached ({status.remote} on Hub)</Text>;
+      return (
+        <Text color="yellow">model: not cached ({status.remote} on Hub)</Text>
+      );
     case "error":
       return <Text dimColor>model: offline</Text>;
   }
@@ -129,7 +134,9 @@ function PipelineView() {
   const [cursor, setCursor] = useState(0);
   const [state, setState] = useState<PipelineState>({ type: "browsing" });
   const [runId, setRunId] = useState<string | null>(null);
-  const [modelStatus, setModelStatus] = useState<ModelStatus>({ state: "checking" });
+  const [modelStatus, setModelStatus] = useState<ModelStatus>({
+    state: "checking",
+  });
   const [datasetSync, setDatasetSync] = useState<SyncStatus>("unknown");
   const [deploySync, setDeploySync] = useState<SyncStatus>("unknown");
   const { exit } = useApp();
@@ -164,8 +171,7 @@ function PipelineView() {
   useInput((input, key) => {
     if (state.type !== "browsing") return;
     if (key.upArrow) setCursor((c) => Math.max(0, c - 1));
-    if (key.downArrow)
-      setCursor((c) => Math.min(ALL_STEPS.length - 1, c + 1));
+    if (key.downArrow) setCursor((c) => Math.min(ALL_STEPS.length - 1, c + 1));
     if (key.return) {
       const step = ALL_STEPS[cursor];
 
@@ -179,8 +185,7 @@ function PipelineView() {
 
       // Auto-fill run ID from context when available
       if (step.arg) {
-        const autoValue =
-          step.arg.from === "runId" ? runId : null;
+        const autoValue = step.arg.from === "runId" ? runId : null;
         if (autoValue) {
           const flag = step.arg.flag
             ? ` ${step.arg.flag} ${autoValue}`
@@ -283,7 +288,8 @@ function PipelineView() {
         command={state.command}
         step={step}
         onDone={() => {
-          if (step.id === "convert" || step.id === "infer") refreshModelStatus();
+          if (step.id === "convert" || step.id === "infer")
+            refreshModelStatus();
           if (step.id === "push-dataset" || step.id === "build")
             setDatasetSync(checkSyncStatus(DATASET_MARKER, DATASET_SOURCES));
           if (step.id === "deploy")
@@ -304,16 +310,14 @@ function PipelineView() {
         <Box>
           <Text bold>chrome-diopside</Text>
           <Text dimColor> {"\u2014"} pipeline</Text>
-          {runId && (
-            <>
-              <Text>{"  "}</Text>
-              <Text dimColor>run: </Text>
-              <Text color="cyan">{runId}</Text>
-            </>
-          )}
         </Box>
         <Box gap={2}>
           <Text>{"  "}</Text>
+          {runId ? (
+            <Text color="cyan">run: {runId}</Text>
+          ) : (
+            <Text dimColor>run: none</Text>
+          )}
           {datasetSync === "dirty" ? (
             <Text color="red">dataset: rebuilt, not pushed</Text>
           ) : datasetSync === "synced" ? (
@@ -332,11 +336,7 @@ function PipelineView() {
         </Box>
       </Box>
       {PIPELINE.map((stage, si) => (
-        <Box
-          key={stage.name}
-          flexDirection="column"
-          marginTop={si > 0 ? 1 : 0}
-        >
+        <Box key={stage.name} flexDirection="column" marginTop={si > 0 ? 1 : 0}>
           <Text bold color={stage.color}>
             {"  " + stage.name}
           </Text>
@@ -346,15 +346,17 @@ function PipelineView() {
             const pointer = isCurrent ? ">" : " ";
             return (
               <Box key={step.id}>
-                <Text
-                  color={isCurrent ? "cyan" : undefined}
-                  bold={isCurrent}
-                >
+                <Text color={isCurrent ? "cyan" : undefined} bold={isCurrent}>
                   {"    " + pointer + " " + step.name.padEnd(28)}
                 </Text>
                 <Text dimColor>
                   {step.command
-                    ? step.command + formatArgHint(step)
+                    ? step.command +
+                      (step.arg?.from === "runId" && runId
+                        ? step.arg.flag
+                          ? ` ${step.arg.flag} ${runId}`
+                          : ` ${runId}`
+                        : formatArgHint(step))
                     : runId
                       ? `(selected: ${runId})`
                       : "(select run)"}
@@ -368,9 +370,7 @@ function PipelineView() {
         <Text color={active.stageColor}>{active.description}</Text>
       </Box>
       <Box marginTop={1}>
-        <Text dimColor>
-          {"\u2191\u2193"} navigate  Enter run  q quit
-        </Text>
+        <Text dimColor>{"\u2191\u2193"} navigate Enter run q quit</Text>
       </Box>
     </Box>
   );
@@ -381,9 +381,7 @@ function PipelineView() {
 // ---------------------------------------------------------------------------
 
 function SweepApp({ sweepId }: { sweepId: string }) {
-  const [status, setStatus] = useState<"loading" | "done" | "error">(
-    "loading",
-  );
+  const [status, setStatus] = useState<"loading" | "done" | "error">("loading");
   const [runs, setRuns] = useState<WandbRun[]>([]);
   const [error, setError] = useState<string | null>(null);
 

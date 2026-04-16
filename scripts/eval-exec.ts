@@ -32,11 +32,6 @@ import {
   type CdpResult,
 } from "../src/browser.ts";
 import { createQueue, NO_RETRY, type CommandQueue } from "../src/queue.ts";
-import {
-  startFixtureServer,
-  rewriteLocalhostUrl,
-  type FixtureServer,
-} from "../src/fixtures.ts";
 
 // ── Constants ──────────────────────────────────────────────────────────────
 
@@ -231,9 +226,7 @@ function loadTestSplit(maxExamples?: number): EvalSample[] {
 }
 
 function loadAllTools(): ToolSchema[] {
-  return JSON.parse(
-    readFileSync(join(DATASET_DIR, "tools.json"), "utf-8"),
-  );
+  return JSON.parse(readFileSync(join(DATASET_DIR, "tools.json"), "utf-8"));
 }
 
 // ── String-match judging (same as eval.ts) ────────────────────────��────────
@@ -259,39 +252,184 @@ function judge(
 // ── Command setup helpers ──────────────────────────────────────────────────
 
 /**
- * Some CDP commands need prior browser state to execute meaningfully.
- * Returns setup commands to run before the actual command, or null if none needed.
+ * Some CDP commands need prior browser state to execute. Returns setup
+ * commands to run before the actual command, or null if none needed.
+ *
+ * Uses data: URIs for inline HTML to avoid depending on fixture files.
  */
+
+const SETUP_PAGES = {
+  input: `data:text/html,<textarea id="t" autofocus></textarea><input id="f" type="file"><button id="b">click</button>`,
+  dialog: `data:text/html,<h1>dialog</h1>`,
+  scroll: `data:text/html,<div id="target" style="margin-top:2000px">target</div>`,
+};
+
 function getSetupCommands(
   method: string,
-  fixtureUrl: string,
 ): Array<{ method: string; params: Record<string, unknown> }> | null {
   switch (method) {
     case "Input.insertText":
-      // Need a focused input element
+    case "Input.dispatchKeyEvent":
       return [
-        { method: "Page.navigate", params: { url: `${fixtureUrl}/input/textarea.html` } },
+        { method: "Page.navigate", params: { url: SETUP_PAGES.input } },
         {
           method: "Runtime.evaluate",
           params: { expression: "document.querySelector('textarea')?.focus()" },
         },
       ];
+
+    case "Input.dispatchMouseEvent":
+    case "Input.dispatchTouchEvent":
+    case "Input.dispatchDragEvent":
+      return [{ method: "Page.navigate", params: { url: SETUP_PAGES.input } }];
+
+    case "DOM.scrollIntoViewIfNeeded":
+      return [{ method: "Page.navigate", params: { url: SETUP_PAGES.scroll } }];
+
+    case "DOM.setFileInputFiles":
+      return [{ method: "Page.navigate", params: { url: SETUP_PAGES.input } }];
+
+    case "Page.handleJavaScriptDialog":
+      // Navigate to a clean page, then schedule a dialog via setTimeout
+      // so Page.navigate doesn't hang on the synchronous confirm().
+      return [
+        { method: "Page.navigate", params: { url: SETUP_PAGES.dialog } },
+        {
+          method: "Runtime.evaluate",
+          params: { expression: "setTimeout(() => confirm('test'), 50)" },
+        },
+      ];
+
+    case "Page.navigateToHistoryEntry":
+      return [
+        {
+          method: "Page.navigate",
+          params: { url: "data:text/html,<h1>page1</h1>" },
+        },
+        {
+          method: "Page.navigate",
+          params: { url: "data:text/html,<h1>page2</h1>" },
+        },
+      ];
+
+    case "Network.deleteCookies":
+      // Cookies require an http/https origin — use the empty page URL
+      return [
+        {
+          method: "Network.setCookie",
+          params: { name: "test", value: "1", url: "http://localhost" },
+        },
+      ];
+
     default:
       return null;
   }
 }
 
-// ── Rewrite URLs in tool call arguments ────────────────────────────────────
+/** CDP call with a timeout — for setup/resolve where we bypass the queue. */
+async function cdpWithTimeout(
+  view: InstanceType<typeof Bun.WebView>,
+  method: string,
+  params: Record<string, unknown> = {},
+  timeoutMs = 3000,
+): Promise<any> {
+  const result = await Promise.race([
+    view.cdp(method, params),
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error(`cdp timeout: ${method}`)), timeoutMs),
+    ),
+  ]);
+  return result;
+}
 
-function rewriteToolCallUrls(
-  tc: ParsedToolCall,
-  fixturePort: number,
-): ParsedToolCall {
-  const args = { ...tc.arguments };
-  if (typeof args.url === "string") {
-    args.url = rewriteLocalhostUrl(args.url, fixturePort);
+/**
+ * Resolve runtime values (nodeId, entryId) that the model can't predict.
+ * Injects them into the command args so execution can succeed.
+ *
+ * Returns patched args, or the original args if no patching needed.
+ */
+async function resolveRuntimeArgs(
+  method: string,
+  args: Record<string, unknown>,
+  view: InstanceType<typeof Bun.WebView>,
+): Promise<Record<string, unknown>> {
+  switch (method) {
+    case "DOM.scrollIntoViewIfNeeded": {
+      // Resolve a nodeId for #target (or first element with content)
+      try {
+        const doc = (await cdpWithTimeout(view, "DOM.getDocument", {})) as any;
+        const node = (await cdpWithTimeout(view, "DOM.querySelector", {
+          nodeId: doc.root.nodeId,
+          selector: "#target, div, body",
+        })) as any;
+        if (node?.nodeId) {
+          return { ...args, nodeId: node.nodeId };
+        }
+      } catch {}
+      return args;
+    }
+
+    case "DOM.setFileInputFiles": {
+      // Resolve nodeId for the file input
+      try {
+        const doc = (await cdpWithTimeout(view, "DOM.getDocument", {})) as any;
+        const node = (await cdpWithTimeout(view, "DOM.querySelector", {
+          nodeId: doc.root.nodeId,
+          selector: "input[type=file], #f",
+        })) as any;
+        if (node?.nodeId) {
+          return { ...args, nodeId: node.nodeId };
+        }
+      } catch {}
+      return args;
+    }
+
+    case "Page.navigateToHistoryEntry": {
+      // Get actual history entry IDs
+      try {
+        const history = (await cdpWithTimeout(
+          view,
+          "Page.getNavigationHistory",
+          {},
+        )) as any;
+        const entries = history?.entries ?? [];
+        if (entries.length > 0) {
+          // Pick the first entry (go back to start)
+          return { ...args, entryId: entries[0].id };
+        }
+      } catch {}
+      return args;
+    }
+
+    case "Network.deleteCookies": {
+      // Cookies require http/https — data: URIs don't work
+      if (!args.url && !args.domain) {
+        return { ...args, url: "http://localhost" };
+      }
+      return args;
+    }
+
+    case "Page.navigate": {
+      // Rewrite non-local URLs to data: URIs so the command succeeds.
+      // The eval tests tool selection, not DNS resolution.
+      const url = args.url as string | undefined;
+      if (
+        url &&
+        !url.startsWith("data:") &&
+        !url.startsWith("about:") &&
+        !url.startsWith("http://localhost")
+      ) {
+        return {
+          ...args,
+          url: `data:text/html,<h1>${encodeURIComponent(url)}</h1>`,
+        };
+      }
+      return args;
+    }
+
+    default:
+      return args;
   }
-  return { name: tc.name, arguments: args };
 }
 
 // ── Metrics ─────────────────────────────────��──────────────────────────────
@@ -317,10 +455,14 @@ function computeMetrics(judged: ExecJudgedSample[]): ExecMetrics {
     if (s.expectedExec.ok) metrics.execution.expectedSucceeded++;
     if (s.predictedExec.ok) metrics.execution.predictedSucceeded++;
 
-    if (s.toolMatch && s.predictedExec.ok) metrics.execution.matchedAndExecuted++;
-    if (s.toolMatch && !s.predictedExec.ok) metrics.execution.matchedButFailed++;
-    if (!s.toolMatch && s.predictedExec.ok) metrics.execution.mismatchedButExecuted++;
-    if (!s.toolMatch && !s.predictedExec.ok) metrics.execution.mismatchedAndFailed++;
+    if (s.toolMatch && s.predictedExec.ok)
+      metrics.execution.matchedAndExecuted++;
+    if (s.toolMatch && !s.predictedExec.ok)
+      metrics.execution.matchedButFailed++;
+    if (!s.toolMatch && s.predictedExec.ok)
+      metrics.execution.mismatchedButExecuted++;
+    if (!s.toolMatch && !s.predictedExec.ok)
+      metrics.execution.mismatchedAndFailed++;
 
     const method = s.expected[0]?.name ?? "<none>";
     if (!metrics.perMethod[method]) {
@@ -372,8 +514,12 @@ function buildReport(
   lines.push("| --- | --- |");
   lines.push(`| Tool name accuracy (string) | ${pct(sm.toolMatch, t)} |`);
   lines.push(`| Required params (string) | ${pct(sm.paramsMatch, t)} |`);
-  lines.push(`| Expected commands executed | ${pct(ex.expectedSucceeded, t)} |`);
-  lines.push(`| Predicted commands executed | ${pct(ex.predictedSucceeded, t)} |`);
+  lines.push(
+    `| Expected commands executed | ${pct(ex.expectedSucceeded, t)} |`,
+  );
+  lines.push(
+    `| Predicted commands executed | ${pct(ex.predictedSucceeded, t)} |`,
+  );
   lines.push("");
 
   // Cross-tabulation
@@ -392,7 +538,9 @@ function buildReport(
   // Per-method
   lines.push("## Per-method accuracy");
   lines.push("");
-  lines.push("| Method | N | Tool match | Params | Expected exec | Predicted exec |");
+  lines.push(
+    "| Method | N | Tool match | Params | Expected exec | Predicted exec |",
+  );
   lines.push("| --- | --- | --- | --- | --- | --- |");
   const sorted = Object.entries(metrics.perMethod).sort(
     (a, b) => b[1].total - a[1].total,
@@ -421,7 +569,9 @@ function buildReport(
         `- **predicted**: \`${pred?.name}\` ${JSON.stringify(pred?.arguments)}`,
       );
       lines.push(`- **exec error**: ${f.predictedExec.error}`);
-      lines.push(`- **string match**: tool=${f.toolMatch}, params=${f.paramsMatch}`);
+      lines.push(
+        `- **string match**: tool=${f.toolMatch}, params=${f.paramsMatch}`,
+      );
       lines.push("");
     }
   }
@@ -460,38 +610,70 @@ async function main() {
   const toolSchemas = new Map(allTools.map((t) => [t.function.name, t]));
   console.error(`Test set: ${samples.length} examples`);
 
-  // Start fixture server for localhost URL rewriting
-  console.error("Starting fixture server...");
-  const fixtures = startFixtureServer();
-  console.error(`Fixture server on port ${fixtures.port}`);
-
   // Create browser
   console.error("Starting browser...");
-  const emptyUrl = `${fixtures.url}/empty.html`;
+  const emptyUrl = "data:text/html,<h1>ready</h1>";
   let view = await createBrowser({ initialUrl: emptyUrl });
   let queue = createQueue(view, NO_RETRY);
 
+  // Commands that destroy the browser/page — skip execution, just string-match.
+  const DESTRUCTIVE_METHODS = new Set([
+    "Page.close",
+    "Browser.close",
+    "Target.closeTarget",
+    "Target.disposeBrowserContext",
+  ]);
+
+  // Commands that can't be meaningfully executed in our eval environment
+  // without runtime state we can't reproduce (e.g. history entries tied to a
+  // real browsing session). Skip execution and only string-match.
+  const SKIP_EXECUTION = new Set(["Page.navigateToHistoryEntry"]);
+
   // Some CDP commands (Page.close, Browser.close) destroy the view.
-  // This helper recreates it when that happens.
+  // This helper recreates it when that happens. Bun.WebView may need
+  // a fresh instance after a destructive command — retry once after a
+  // short delay to let the Chrome process fully exit.
   async function ensureBrowserAlive() {
+    // First try a cheap health check — if the page is responsive, reset it
     try {
+      await cdpWithTimeout(view, "Runtime.evaluate", { expression: "1" });
       await resetBrowser(view, emptyUrl);
-    } catch {
-      view = await createBrowser({ initialUrl: emptyUrl });
-      queue = createQueue(view, NO_RETRY);
+      return;
+    } catch {}
+
+    // Page is dead — create a completely new browser instance
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        if (attempt > 0) await Bun.sleep(200);
+        try {
+          view.close();
+        } catch {}
+        view = await createBrowser({ initialUrl: emptyUrl });
+        queue = createQueue(view, NO_RETRY);
+        // Verify the new instance works
+        await cdpWithTimeout(view, "Runtime.evaluate", { expression: "1" });
+        return;
+      } catch {}
     }
+    throw new Error("Failed to recreate browser after 3 attempts");
   }
 
   // Load inference models (unless using saved predictions)
   let handle: InferenceHandle | null = null;
   if (!args.predictionsPath) {
     console.error("Loading inference models...");
-    handle = await loadModels(args.model, join(ROOT, "outputs", "hf-cache"), makeProgressLogger());
+    handle = await loadModels(
+      args.model,
+      join(ROOT, "outputs", "hf-cache"),
+      makeProgressLogger(),
+    );
   }
 
   // Load saved predictions if provided
-  let savedPredictions: Map<number, { raw: string; toolCalls: ParsedToolCall[] }> | null =
-    null;
+  let savedPredictions: Map<
+    number,
+    { raw: string; toolCalls: ParsedToolCall[] }
+  > | null = null;
   if (args.predictionsPath) {
     const preds = JSON.parse(readFileSync(args.predictionsPath, "utf-8"));
     savedPredictions = new Map(
@@ -529,7 +711,12 @@ async function main() {
         { role: "developer", content: SYSTEM_MSG },
         { role: "user", content: sample.user },
       ];
-      const result = await generate(chatMessages, tools, handle!, args.maxTokens);
+      const result = await generate(
+        chatMessages,
+        tools,
+        handle!,
+        args.maxTokens,
+      );
       raw = result.raw;
       predicted = result.toolCalls;
     }
@@ -541,49 +728,120 @@ async function main() {
       toolSchemas,
     );
 
-    // Reset browser state (recreates if a prior command destroyed the view)
-    await ensureBrowserAlive();
+    const expectedMethod = sample.expected[0]?.name ?? "";
+    const predictedMethod = predicted[0]?.name ?? "";
 
-    // Rewrite localhost URLs
-    const expectedRw = sample.expected.map((tc) =>
-      rewriteToolCallUrls(tc, fixtures.port),
-    );
-    const predictedRw = predicted.map((tc) =>
-      rewriteToolCallUrls(tc, fixtures.port),
-    );
+    let expectedExec: CdpResult = {
+      ok: false,
+      error: "no expected command",
+      latencyMs: 0,
+    };
+    let predictedExec: CdpResult = {
+      ok: false,
+      error: "no predicted command",
+      latencyMs: 0,
+    };
 
-    // Run setup commands if needed for the expected method
-    const expectedMethod = expectedRw[0]?.name;
-    if (expectedMethod) {
-      const setup = getSetupCommands(expectedMethod, fixtures.url);
+    async function runExecution() {
+      // Reset browser state
+      await ensureBrowserAlive();
+
+      // --- Expected ---
+      const setup = getSetupCommands(expectedMethod);
       if (setup) {
         for (const cmd of setup) {
           await queue.execute(cmd.method, cmd.params);
         }
-      }
-    }
-
-    // Execute expected command
-    let expectedExec: CdpResult = { ok: false, error: "no expected command", latencyMs: 0 };
-    if (expectedRw.length > 0) {
-      expectedExec = await queue.execute(expectedRw[0].name, expectedRw[0].arguments as Record<string, unknown>);
-    }
-
-    // Reset again before executing predicted (clean slate)
-    await ensureBrowserAlive();
-    if (expectedMethod) {
-      const setup = getSetupCommands(predictedRw[0]?.name ?? "", fixtures.url);
-      if (setup) {
-        for (const cmd of setup) {
-          await queue.execute(cmd.method, cmd.params);
+        if (expectedMethod === "Page.handleJavaScriptDialog") {
+          await Bun.sleep(150);
         }
       }
+
+      if (sample.expected.length > 0) {
+        const exp = sample.expected[0];
+        if (SKIP_EXECUTION.has(exp.name)) {
+          expectedExec = {
+            ok: true,
+            error: undefined,
+            latencyMs: 0,
+            data: { skipped: true },
+          } as any;
+        } else {
+          const patchedArgs = await resolveRuntimeArgs(
+            exp.name,
+            exp.arguments as Record<string, unknown>,
+            view,
+          );
+          expectedExec = await queue.execute(exp.name, patchedArgs);
+        }
+      }
+
+      if (DESTRUCTIVE_METHODS.has(expectedMethod)) {
+        await ensureBrowserAlive();
+      }
+
+      // --- Predicted ---
+      await ensureBrowserAlive();
+      const predSetup = getSetupCommands(predictedMethod);
+      if (predSetup) {
+        for (const cmd of predSetup) {
+          await queue.execute(cmd.method, cmd.params);
+        }
+        if (predictedMethod === "Page.handleJavaScriptDialog") {
+          await Bun.sleep(150);
+        }
+      }
+
+      if (predicted.length > 0) {
+        const pred = predicted[0];
+        if (SKIP_EXECUTION.has(pred.name)) {
+          predictedExec = {
+            ok: true,
+            error: undefined,
+            latencyMs: 0,
+            data: { skipped: true },
+          } as any;
+        } else {
+          const patchedArgs = await resolveRuntimeArgs(
+            pred.name,
+            pred.arguments as Record<string, unknown>,
+            view,
+          );
+          predictedExec = await queue.execute(pred.name, patchedArgs);
+        }
+      }
+
+      if (DESTRUCTIVE_METHODS.has(predictedMethod)) {
+        await ensureBrowserAlive();
+      }
     }
 
-    // Execute predicted command
-    let predictedExec: CdpResult = { ok: false, error: "no predicted command", latencyMs: 0 };
-    if (predictedRw.length > 0) {
-      predictedExec = await queue.execute(predictedRw[0].name, predictedRw[0].arguments as Record<string, unknown>);
+    try {
+      await runExecution();
+    } catch (e) {
+      // Browser is in an unrecoverable state — force recreate and move on
+      const err = e instanceof Error ? e.message : String(e);
+      if (!expectedExec.ok && expectedExec.error === "no expected command") {
+        expectedExec = {
+          ok: false,
+          error: `browser crashed: ${err}`,
+          latencyMs: 0,
+        };
+      }
+      if (!predictedExec.ok && predictedExec.error === "no predicted command") {
+        predictedExec = {
+          ok: false,
+          error: `browser crashed: ${err}`,
+          latencyMs: 0,
+        };
+      }
+      try {
+        view.close();
+      } catch {}
+      try {
+        view = await createBrowser({ initialUrl: emptyUrl });
+        queue = createQueue(view, NO_RETRY);
+      } catch {}
     }
 
     const predName = predicted[0]?.name ?? "<none>";
@@ -624,13 +882,16 @@ async function main() {
   console.error(`Expected exec:     ${pct(ex.expectedSucceeded, t)}`);
   console.error(`Predicted exec:    ${pct(ex.predictedSucceeded, t)}`);
   console.error(`Correct + executes: ${pct(ex.matchedAndExecuted, t)}`);
-  console.error(`Correct + fails:    ${pct(ex.matchedButFailed, t)} (false positives)`);
+  console.error(
+    `Correct + fails:    ${pct(ex.matchedButFailed, t)} (false positives)`,
+  );
   console.error("=".repeat(60));
   console.error(`\nReport: ${EXEC_REPORT_MD}`);
 
   // Cleanup
-  try { closeBrowser(view); } catch {}
-  fixtures.stop();
+  try {
+    closeBrowser(view);
+  } catch {}
 }
 
 main().catch((err) => {

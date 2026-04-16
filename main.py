@@ -300,7 +300,7 @@ def run_eval_inference(params: Dict, run_id: str = ""):
     resolved = {
         "base_model": "unsloth/functiongemma-270m-it",
         "lora_path": params.get("lora_path"),
-        "num_distractors": params.get("num_distractors", 2),
+        "num_distractors": params.get("num_distractors", 7),
         "max_new_tokens": params.get("max_new_tokens", 1024),
         "max_examples_per_tool": params.get("max_examples_per_tool", 50),
         "seed": params.get("seed", 3407),
@@ -403,7 +403,27 @@ def run_eval_inference(params: Dict, run_id: str = ""):
                 used_names.add(tc["function"]["name"])
         used_tools = [t for t in all_tools if t["function"]["name"] in used_names]
         other_tools = [t for t in all_tools if t["function"]["name"] not in used_names]
-        distractors = rng_obj.sample(other_tools, min(num_distractors, len(other_tools)))
+
+        # Same-domain distractor bias as in training (see train_model).
+        used_namespaces = {n.split(".", 1)[0] for n in used_names if "." in n}
+        same_domain = [
+            t for t in other_tools
+            if t["function"]["name"].split(".", 1)[0] in used_namespaces
+        ]
+        other_domain = [
+            t for t in other_tools
+            if t["function"]["name"].split(".", 1)[0] not in used_namespaces
+        ]
+        rng_obj.shuffle(same_domain)
+        rng_obj.shuffle(other_domain)
+        target_same = min(len(same_domain), max(1, (num_distractors * 2) // 3))
+        distractors = same_domain[:target_same]
+        remaining = num_distractors - len(distractors)
+        distractors += other_domain[:remaining]
+        if len(distractors) < num_distractors:
+            leftover = same_domain[target_same:] + other_domain[remaining:]
+            distractors += leftover[: num_distractors - len(distractors)]
+
         tools = used_tools + distractors
         rng_obj.shuffle(tools)
 
@@ -666,7 +686,7 @@ def train_model(params: Dict):
         "run_name": params.get("run_name"),
         "hub_repo": params.get("hub_repo"),
         "max_seq_length": params.get("max_seq_length", 8192),
-        "num_distractors": params.get("num_distractors", 3),
+        "num_distractors": params.get("num_distractors", 7),
         "test_size": params.get("test_size", 0.2),
         "seed": params.get("seed", 3407),
         # LoRA
@@ -777,9 +797,36 @@ def train_model(params: Dict):
         other_tools = [
             t for t in example["tools"] if t["function"]["name"] not in used_names
         ]
-        distractors = rng.sample(
-            other_tools, min(num_distractors, len(other_tools))
-        )
+
+        # Hard distractor selection: prefer tools from the same domain
+        # (namespace prefix) as the used tools. Same-domain tools are the
+        # ones the model actually confuses (e.g. Emulation.setUserAgent
+        # vs Emulation.setDeviceMetrics), so distractors from the same
+        # namespace teach discrimination where it matters. Fill remaining
+        # slots with random out-of-domain tools for variety.
+        used_namespaces = {n.split(".", 1)[0] for n in used_names if "." in n}
+        same_domain = [
+            t for t in other_tools
+            if t["function"]["name"].split(".", 1)[0] in used_namespaces
+        ]
+        other_domain = [
+            t for t in other_tools
+            if t["function"]["name"].split(".", 1)[0] not in used_namespaces
+        ]
+        rng.shuffle(same_domain)
+        rng.shuffle(other_domain)
+
+        # Aim for up to 2/3 same-domain, rest out-of-domain. This ensures
+        # the model always sees at least one cross-domain distractor so it
+        # doesn't just learn namespace-level shortcuts.
+        target_same = min(len(same_domain), max(1, (num_distractors * 2) // 3))
+        distractors = same_domain[:target_same]
+        remaining = num_distractors - len(distractors)
+        distractors += other_domain[:remaining]
+        # If still short (tiny namespace), backfill from whichever pool has items
+        if len(distractors) < num_distractors:
+            leftover = same_domain[target_same:] + other_domain[remaining:]
+            distractors += leftover[: num_distractors - len(distractors)]
 
         # Shuffle the combined list so the model can't learn to pick a tool
         # based on its position (e.g. "the right answer is always first").

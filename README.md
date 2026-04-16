@@ -27,8 +27,9 @@ bun run sweep                # hyperparameter sweep (5 runs, Bayesian)
 bun run pipeline                # interactive pipeline control panel
 
 # ── Evaluation ───────────────────────────────────────────────
-bun run eval:remote          # trigger eval on Cerebrium GPU
+bun run eval:remote          # trigger string-match eval on Cerebrium GPU
 bun run eval:fetch           # fetch results + write report
+bun run eval:exec            # execution-based eval against real Chrome
 
 # ── Ship ─────────────────────────────────────────────────────
 bun run push <wandb_run_id>  # push winning LoRA to HuggingFace Hub
@@ -363,6 +364,22 @@ bun run eval --lora-dir ./model --python .venv/bin/python
 | `--num-distractors <n>` | Random extra tools per example (default: 2). Must fit in 8k context (~4 tools max). |
 | `--max-failures <n>` | Number of failure samples in the report (default: 10) |
 
+### Execution-based eval
+
+String-match accuracy tells you if the model picks the right tool; execution-based eval tells you if the generated CDP commands actually work against a real Chrome browser.
+
+```bash
+bun run eval:exec                     # full test set (~280 examples)
+bun run eval:exec --max-examples 20   # quick subset
+bun run eval:exec --predictions <p>   # skip inference, use saved predictions
+```
+
+Spawns a headless Chrome via `Bun.WebView` and runs both expected + predicted commands per example, reporting tool match, execution success, and false positives (correct tool name but execution failed).
+
+Reports land in `outputs/eval/exec-report.{md,json}`.
+
+Some commands need browser state the model can't produce (focused inputs, open dialogs, resolved `nodeId`s). `getSetupCommands()` in `eval-exec.ts` navigates to a setup page per method; `resolveRuntimeArgs()` injects runtime values (`nodeId`, history `entryId`) into the command before execution. Destructive commands (`Page.close`, `Browser.close`) skip execution and recreate the browser. `Page.navigateToHistoryEntry` is also skipped — it requires a real browsing history tied to the session.
+
 ## Project structure
 
 ```
@@ -372,23 +389,31 @@ cerebrium.toml          # Cerebrium deployment config (code only, no dataset)
 pyproject.toml          # Python deps (source of truth, managed by uv)
 uv.lock                 # Pinned dependency lockfile
 requirements.txt        # Auto-generated from uv.lock (for Cerebrium)
+src/
+  browser.ts                # Bun.WebView wrapper + executeCdp with timeout
+  queue.ts                  # Sequential CDP command queue with retry policy
+  inference.ts              # Shared inference module (shared by infer.ts + eval-exec.ts)
 scripts/
-  train.ts              # Trigger a single training run on Cerebrium
-  sweep.ts              # Launch hyperparameter sweep (spawns run.py)
-  pipeline.tsx             # Ink CLI — pipeline control panel
-  pipeline/wandb.ts        # W&B GraphQL client + helpers
-  pipeline/steps.ts        # Pipeline stage/step definitions
+  train.ts                  # Trigger a single training run on Cerebrium
+  sweep.ts                  # Launch hyperparameter sweep (spawns run.py)
+  pipeline.tsx              # Ink CLI — pipeline control panel
+  pipeline/wandb.ts         # W&B GraphQL client + helpers
+  pipeline/steps.ts         # Pipeline stage/step definitions
   pipeline/components.tsx   # Shared UI components
-  eval.ts               # Eval orchestrator (trigger, fetch, judge, report)
-  eval-inference.py     # Python — model forward pass (local mode only)
-  push-dataset.ts       # Upload dataset/formatted/ to HuggingFace Hub
-  push-lora.ts          # Push trained LoRA from Cerebrium to HF Hub
-  convert.ts            # Merge LoRA + export ONNX (on Cerebrium)
-  infer.ts              # Local inference (pure Bun, no Python)
-  run-tests.ts          # Run test suites, capture raw CDP logs
-  format-dataset.ts     # Format raw logs into training data splits
-  list-cdp-commands.ts  # Extract unique CDP commands used
-  build-tools.ts        # Build tool definitions from CDP protocol spec
+  eval.ts                   # String-match eval orchestrator (trigger, fetch, judge)
+  eval-exec.ts              # Execution-based eval — runs predicted CDP against real Chrome
+  eval-inference.py         # Python — model forward pass (local mode only)
+  push-dataset.ts           # Upload dataset/formatted/ to HuggingFace Hub
+  push-lora.ts              # Push trained LoRA from Cerebrium to HF Hub
+  convert.ts                # Merge LoRA + export ONNX (on Cerebrium)
+  infer.ts                  # Local inference CLI (pure Bun, no Python)
+  generate-dataset.ts       # Synthetic dataset generation from CDP schemas via Claude API
+  run-tests.ts              # Run test suites, capture raw CDP logs
+  format-dataset.ts         # Format raw logs into training data splits
+  list-cdp-commands.ts      # Extract unique CDP commands used
+  build-tools.ts            # Build tool definitions from CDP protocol spec
+  test-tool-selection.ts    # Evaluate the embedding-based tool pre-filter
+  clean.ts                  # Remove generated artifacts
 dataset/
   puppeteer/            # raw CDP logs from puppeteer tests
   playwright/           # raw CDP logs from playwright tests
