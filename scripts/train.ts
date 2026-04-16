@@ -8,7 +8,7 @@
  * Usage:
  *   bun run train --name v9-experiment
  *   bun run train --name v9 --hub-repo gesposito/chrome-diopside
- *   bun run train --name v9 --num-distractors 5 --lora-r 64
+ *   bun run train --name v9 --lora-r 64
  */
 
 const CEREBRIUM_API_KEY = process.env.CEREBRIUM_API_KEY;
@@ -34,7 +34,6 @@ function parseArgs(): Record<string, unknown> {
           "Options:\n" +
           "  --name <name>              Run name (required)\n" +
           "  --hub-repo <repo>          Push LoRA to HF Hub on completion\n" +
-          "  --num-distractors <n>      Override distractor count (default: 3)\n" +
           "  --lora-r <n>               LoRA rank (default: 32)\n" +
           "  --lora-alpha <n>           LoRA alpha (default: 64)\n" +
           "  --learning-rate <n>        Learning rate (default: 2e-4)\n" +
@@ -53,9 +52,6 @@ function parseArgs(): Record<string, unknown> {
         break;
       case "--hub-repo":
         params.hub_repo = value;
-        break;
-      case "--num-distractors":
-        params.num_distractors = Number(value);
         break;
       case "--lora-r":
         params.lora_r = Number(value);

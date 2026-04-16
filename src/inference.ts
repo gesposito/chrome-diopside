@@ -28,7 +28,8 @@ export interface ParsedToolCall {
 export interface InferenceHandle {
   tokenizer: any;
   model: any;
-  embedder: any;
+  /** Null since baked-in tool knowledge removed the embedder requirement. */
+  embedder: any | null;
   toolEmbeddings: number[][] | null;
   toolsHash: string | null;
   cacheDir: string;
@@ -87,16 +88,10 @@ export async function loadModels(
   cacheDir: string,
   progress_callback?: (info: any) => void,
 ): Promise<InferenceHandle> {
-  const { AutoTokenizer, AutoModelForCausalLM, pipeline, env } =
+  const { AutoTokenizer, AutoModelForCausalLM, env } =
     await import("@huggingface/transformers");
 
   env.cacheDir = cacheDir;
-
-  console.error("Loading embedding model...");
-  const embedder = await pipeline("feature-extraction", EMBEDDING_MODEL, {
-    dtype: "fp32",
-    progress_callback,
-  });
 
   console.error("Loading tokenizer...");
   const tokenizer = await AutoTokenizer.from_pretrained(BASE_TOKENIZER, {
@@ -113,7 +108,7 @@ export async function loadModels(
   return {
     tokenizer,
     model,
-    embedder,
+    embedder: null,
     toolEmbeddings: null,
     toolsHash: null,
     cacheDir,
@@ -121,126 +116,43 @@ export async function loadModels(
 }
 
 /**
- * Select the top-K tools most relevant to the user's message using
- * cosine similarity between sentence embeddings.
+ * Strip parameter schemas — keep only name and description.
  *
- * Tool embeddings are cached to disk keyed by a hash of the tools file.
+ * The model learns parameter formats from training. Mirrors main.py's
+ * compress_tools() so training and inference see the same tool shape.
+ */
+export function compressTools(tools: any[]): any[] {
+  return tools.map((t: any) => {
+    const fn = t.function;
+    const desc = fn.description ?? "";
+    const required: string[] = fn.parameters?.required ?? [];
+    return {
+      type: "function",
+      function: {
+        name: fn.name,
+        description: required.length
+          ? `${desc} Required: ${required.join(", ")}.`
+          : desc,
+      },
+    };
+  });
+}
+
+/**
+ * Return all tools in compressed form. With baked-in tool knowledge,
+ * the model is trained to always see the full catalog, so no pre-filter
+ * is needed — kept as a function for API stability with callers.
+ *
+ * The `message` and `numTools` parameters are unused in this mode.
  */
 export async function selectTools(
-  message: string,
+  _message: string,
   allTools: any[],
-  numTools: number,
-  handle: InferenceHandle,
-  toolsPath?: string,
+  _numTools: number,
+  _handle: InferenceHandle,
+  _toolsPath?: string,
 ): Promise<any[]> {
-  if (numTools >= allTools.length) return allTools;
-
-  // Always include these high-frequency tools regardless of embedding score.
-  // The embedding model struggles with generic verbs ("open", "pull up") that
-  // don't semantically match tool descriptions. These tools cover the most
-  // common user actions and should always be available for the model to choose.
-  const ALWAYS_INCLUDE = new Set([
-    "Page.navigate",
-    "Input.dispatchMouseEvent",
-    "Input.insertText",
-    "DOM.scrollIntoViewIfNeeded",
-  ]);
-
-  // Load hints (natural-language phrasings per tool) if available.
-  // Hints are kept separate from tools.json so the schema stays clean;
-  // they're only used to enrich the embedding text, never shown to the model.
-  let toolHints: Record<string, string[]> = {};
-  if (toolsPath) {
-    const hintsPath = toolsPath.replace(/tools\.json$/, "tool-hints.json");
-    if (existsSync(hintsPath)) {
-      toolHints = JSON.parse(readFileSync(hintsPath, "utf-8"));
-    }
-  }
-
-  function toolEmbeddingText(t: any): string {
-    const hints = toolHints[t.function.name] ?? [];
-    const base = `${t.function.name}: ${t.function.description}`;
-    return hints.length ? `${base}\nExamples: ${hints.join("; ")}` : base;
-  }
-
-  // Compute or load cached tool embeddings
-  let toolEmbs: number[][];
-  const embeddingTexts = allTools.map(toolEmbeddingText);
-  const toolsHash = createHash("sha256")
-    .update(embeddingTexts.join("\n---\n"))
-    .digest("hex")
-    .slice(0, 16);
-
-  if (handle.toolEmbeddings && handle.toolsHash === toolsHash) {
-    toolEmbs = handle.toolEmbeddings;
-  } else {
-    const cachePath = getToolEmbeddingsCachePath(handle.cacheDir);
-    let cache: { hash: string; embeddings: number[][] } | null = null;
-    if (existsSync(cachePath)) {
-      cache = JSON.parse(readFileSync(cachePath, "utf-8"));
-    }
-
-    if (cache && cache.hash === toolsHash) {
-      console.error("Using cached tool embeddings");
-      toolEmbs = cache.embeddings;
-    } else {
-      console.error("Computing tool embeddings...");
-      toolEmbs = (
-        await handle.embedder(embeddingTexts, {
-          pooling: "mean",
-          normalize: true,
-        })
-      ).tolist();
-      writeFileSync(
-        cachePath,
-        JSON.stringify({ hash: toolsHash, embeddings: toolEmbs }),
-      );
-    }
-
-    handle.toolEmbeddings = toolEmbs;
-    handle.toolsHash = toolsHash;
-  }
-
-  // Strip URLs, selectors, and data: URIs from the message before embedding.
-  // The embedding model matches on surface tokens — "go to localhost/input/keyboard.html"
-  // would match Input.dispatchKeyEvent instead of Page.navigate because "input"
-  // and "keyboard" appear in the URL. Stripping leaves just the intent verb.
-  const stripped = message
-    .replace(/https?:\/\/\S+/g, "") // URLs
-    .replace(/data:\S+/g, "") // data: URIs
-    .replace(/about:\S+/g, "") // about: pages
-    .replace(/chrome:\S+/g, "") // chrome: pages
-    .replace(/"[^"]*"/g, "") // quoted selectors
-    .replace(/'[^']*'/g, "") // single-quoted selectors
-    .replace(/#[\w-]+/g, "") // #id selectors
-    .replace(/\.[\w-]+(?=\s|$)/g, "") // .class selectors
-    .replace(/\s+/g, " ")
-    .trim();
-
-  // Embed the cleaned query and rank tools
-  const queryText = stripped || message; // fall back to original if stripping removed everything
-  const queryEmb: number[] = (
-    await handle.embedder([queryText], { pooling: "mean", normalize: true })
-  ).tolist()[0];
-
-  // Pin the always-included tools, then fill remaining slots by embedding score
-  const pinned = allTools.filter((t: any) =>
-    ALWAYS_INCLUDE.has(t.function.name),
-  );
-  const pinnedNames = new Set(pinned.map((t: any) => t.function.name));
-  const remainingSlots = numTools - pinned.length;
-
-  const ranked = allTools
-    .map((tool: any, i: number) => ({
-      tool,
-      score: cosineSimilarity(queryEmb, toolEmbs[i]),
-    }))
-    .filter((s) => !pinnedNames.has(s.tool.function.name))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, Math.max(0, remainingSlots))
-    .map((s) => s.tool);
-
-  return [...pinned, ...ranked];
+  return compressTools(allTools);
 }
 
 /**

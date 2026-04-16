@@ -123,12 +123,11 @@ interface CliArgs {
   loraDir?: string;
   remote: boolean;
   remoteRunId?: string; // W&B run ID — omit for latest finished run
-  fetch: boolean;       // fetch saved predictions from pending.json
-  fetchBase?: string;   // explicit Cerebrium run_id for base predictions
-  fetchFine?: string;   // explicit Cerebrium run_id for fine-tuned predictions
+  fetch: boolean; // fetch saved predictions from pending.json
+  fetchBase?: string; // explicit Cerebrium run_id for base predictions
+  fetchFine?: string; // explicit Cerebrium run_id for fine-tuned predictions
   refreshBase: boolean;
   maxFailures: number;
-  numDistractors: number;
   pythonBin: string;
 }
 
@@ -137,7 +136,6 @@ function parseArgs(): CliArgs {
     remote: false,
     refreshBase: false,
     maxFailures: 10,
-    numDistractors: 2,
     pythonBin: process.env.PYTHON ?? "python3",
   };
 
@@ -156,9 +154,6 @@ function parseArgs(): CliArgs {
         break;
       case "--max-failures":
         args.maxFailures = Number(argv[++i]);
-        break;
-      case "--num-distractors":
-        args.numDistractors = Number(argv[++i]);
         break;
       case "--remote": {
         args.remote = true;
@@ -194,8 +189,7 @@ function parseArgs(): CliArgs {
             "\n" +
             "Options:\n" +
             "  --refresh-base       Re-run base model inference (ignore cache)\n" +
-            "  --max-failures N     Max failures to show in report (default: 10)\n" +
-            "  --num-distractors N  Distractor tools per example (default: 2)",
+            "  --max-failures N     Max failures to show in report (default: 10)",
         );
         process.exit(0);
     }
@@ -400,18 +394,12 @@ async function ensureLoraDir(args: CliArgs): Promise<string> {
 /**
  * Run inference on a list of samples by piping them through the Python helper.
  *
- * Each example gets the tools it actually needs plus `numDistractors` random
- * others from the catalog, matching the per-example subsetting used during
- * training but with MORE distractors for a harder test.
- *
- * We can't pass all 79 tools because the chat template expands them to ~137k
- * tokens — far beyond the model's 8k context. With 10 distractors, each
- * prompt is ~15-20k tokens, which is a realistic stress test.
+ * With baked-in tool knowledge, all 63 tools (compressed to name + description)
+ * fit in every prompt — training and inference see the same tool set.
  */
 async function runInference(
   samples: EvalSample[],
   allTools: ToolSchema[],
-  numDistractors: number,
   loraDir: string | null,
   pythonBin: string,
 ): Promise<InferenceResult[]> {
@@ -426,7 +414,7 @@ async function runInference(
     stdio: ["pipe", "pipe", "inherit"],
   });
 
-  // Seeded PRNG for reproducible distractor selection
+  // Seeded PRNG for reproducible tool shuffle order
   let seed = 42;
   const rand = () => {
     seed |= 0;
@@ -436,22 +424,19 @@ async function runInference(
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 
-  // Send tasks with per-example tool subsetting
+  const compressedTools = allTools.map((t) => ({
+    type: "function" as const,
+    function: {
+      name: t.function.name,
+      description: t.function.parameters.required?.length
+        ? `${t.function.description} Required: ${t.function.parameters.required.join(", ")}.`
+        : t.function.description,
+    },
+  }));
+
   for (const sample of samples) {
-    // Find tools this example actually needs
-    const usedNames = new Set(sample.expected.map((tc) => tc.name));
-    const usedTools = allTools.filter((t) => usedNames.has(t.function.name));
-    const otherTools = allTools.filter((t) => !usedNames.has(t.function.name));
-
-    // Pick random distractors
-    const shuffled = [...otherTools].sort(() => rand() - 0.5);
-    const distractors = shuffled.slice(
-      0,
-      Math.min(numDistractors, shuffled.length),
-    );
-
-    // Combine and shuffle so position doesn't leak the answer
-    const tools = [...usedTools, ...distractors].sort(() => rand() - 0.5);
+    // Shuffle so position doesn't leak the answer
+    const tools = [...compressedTools].sort(() => rand() - 0.5);
 
     const task: InferenceTask = {
       id: sample.id,
@@ -517,7 +502,6 @@ const BASE_CACHE_PATH = join(ROOT, "outputs", "eval", "base-cache.json");
 
 interface BaseCache {
   runId: string;
-  config: { numDistractors: number };
 }
 
 interface PendingEval {
@@ -532,10 +516,7 @@ interface PendingEval {
  * Fire a single async run_eval_inference call on Cerebrium.
  * Returns the run_id immediately.
  */
-async function fireRemoteInference(
-  loraPath: string | null,
-  numDistractors: number,
-): Promise<string> {
+async function fireRemoteInference(loraPath: string | null): Promise<string> {
   const endpointBase = (
     process.env.CEREBRIUM_ENDPOINT_URL ??
     "https://api.aws.us-east-1.cerebrium.ai/v4/p-xxxxxxxx/chrome-diopside-train"
@@ -555,7 +536,7 @@ async function fireRemoteInference(
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      params: { lora_path: loraPath, num_distractors: numDistractors },
+      params: { lora_path: loraPath },
     }),
   });
 
@@ -786,10 +767,9 @@ async function main() {
     console.log(`LoRA path: ${loraPath}\n`);
     console.log(`Triggering async inference on Cerebrium...\n`);
 
-    // Reuse cached base predictions if config matches (base model is
-    // deterministic — same dataset + seed + distractors = same output).
+    // Reuse cached base predictions (base model is deterministic for the
+    // same dataset + seed + tool format).
     let baseRunId: string;
-    const currentConfig = { numDistractors: args.numDistractors };
     let cachedBase: BaseCache | null = null;
 
     if (!args.refreshBase && existsSync(BASE_CACHE_PATH)) {
@@ -798,21 +778,18 @@ async function main() {
       );
     }
 
-    if (
-      cachedBase &&
-      cachedBase.config.numDistractors === currentConfig.numDistractors
-    ) {
+    if (cachedBase) {
       baseRunId = cachedBase.runId;
       console.log(`  Reusing cached base predictions: ${baseRunId}`);
     } else {
-      baseRunId = await fireRemoteInference(null, args.numDistractors);
+      baseRunId = await fireRemoteInference(null);
       await Bun.write(
         BASE_CACHE_PATH,
-        JSON.stringify({ runId: baseRunId, config: currentConfig }, null, 2),
+        JSON.stringify({ runId: baseRunId }, null, 2),
       );
     }
 
-    const fineRunId = await fireRemoteInference(loraPath, args.numDistractors);
+    const fineRunId = await fireRemoteInference(loraPath);
 
     const pending: PendingEval = {
       baseRunId,
@@ -905,7 +882,6 @@ async function main() {
     basePredictions = await runInference(
       samples,
       allTools,
-      args.numDistractors,
       null,
       args.pythonBin,
     );
@@ -923,7 +899,6 @@ async function main() {
   const finePredictions = await runInference(
     samples,
     allTools,
-    args.numDistractors,
     loraDir,
     args.pythonBin,
   );

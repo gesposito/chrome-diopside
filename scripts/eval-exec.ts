@@ -510,33 +510,54 @@ function buildReport(
   // Summary
   lines.push("## Summary");
   lines.push("");
-  lines.push("| Metric | Value |");
-  lines.push("| --- | --- |");
-  lines.push(`| Tool name accuracy (string) | ${pct(sm.toolMatch, t)} |`);
-  lines.push(`| Required params (string) | ${pct(sm.paramsMatch, t)} |`);
+  lines.push("| Metric | What it measures | Value |");
+  lines.push("| --- | --- | --- |");
   lines.push(
-    `| Expected commands executed | ${pct(ex.expectedSucceeded, t)} |`,
+    `| String match — tool name | Predicted tool name equals expected | ${pct(sm.toolMatch, t)} |`,
   );
   lines.push(
-    `| Predicted commands executed | ${pct(ex.predictedSucceeded, t)} |`,
+    `| String match — required params | All required params from the schema present in prediction | ${pct(sm.paramsMatch, t)} |`,
+  );
+  lines.push(
+    `| Execution — expected | Ground-truth CDP command runs successfully in real Chrome | ${pct(ex.expectedSucceeded, t)} |`,
+  );
+  lines.push(
+    `| Execution — predicted | Predicted CDP command runs successfully in real Chrome | ${pct(ex.predictedSucceeded, t)} |`,
   );
   lines.push("");
 
   // Cross-tabulation
-  lines.push("## String Match vs Execution");
+  lines.push("## String match × Execution (predicted command)");
   lines.push("");
-  lines.push("| | Executed | Failed |");
+  lines.push(
+    "How often the model's tool name matches AND the command executes against Chrome.",
+  );
+  lines.push("");
+  lines.push("| | Predicted command executes | Predicted command fails |");
   lines.push("| --- | --- | --- |");
   lines.push(
-    `| String match correct | ${ex.matchedAndExecuted} (${pct(ex.matchedAndExecuted, t)}) | ${ex.matchedButFailed} (${pct(ex.matchedButFailed, t)}) |`,
+    `| Tool name correct | ${ex.matchedAndExecuted} (${pct(ex.matchedAndExecuted, t)}) — production-ready | ${ex.matchedButFailed} (${pct(ex.matchedButFailed, t)}) — false positive (right tool, bad params) |`,
   );
   lines.push(
-    `| String match wrong | ${ex.mismatchedButExecuted} (${pct(ex.mismatchedButExecuted, t)}) | ${ex.mismatchedAndFailed} (${pct(ex.mismatchedAndFailed, t)}) |`,
+    `| Tool name wrong | ${ex.mismatchedButExecuted} (${pct(ex.mismatchedButExecuted, t)}) — wrong tool but valid CDP | ${ex.mismatchedAndFailed} (${pct(ex.mismatchedAndFailed, t)}) — wrong tool and invalid CDP |`,
   );
   lines.push("");
 
   // Per-method
   lines.push("## Per-method accuracy");
+  lines.push("");
+  lines.push("Columns:");
+  lines.push("- **N**: number of test examples for this expected tool");
+  lines.push("- **Tool match**: % where the model picked this exact tool name");
+  lines.push(
+    "- **Params**: % where the model included all required params for this tool",
+  );
+  lines.push(
+    "- **Expected exec**: % where the ground-truth command ran successfully in Chrome",
+  );
+  lines.push(
+    "- **Predicted exec**: % where the model's predicted command ran successfully in Chrome",
+  );
   lines.push("");
   lines.push(
     "| Method | N | Tool match | Params | Expected exec | Predicted exec |",
@@ -876,16 +897,26 @@ async function main() {
   const t = metrics.total;
   const sm = metrics.stringMatch;
   const ex = metrics.execution;
-  console.error("\n" + "=".repeat(60));
-  console.error(`Tool match:        ${pct(sm.toolMatch, t)}`);
-  console.error(`Params match:      ${pct(sm.paramsMatch, t)}`);
-  console.error(`Expected exec:     ${pct(ex.expectedSucceeded, t)}`);
-  console.error(`Predicted exec:    ${pct(ex.predictedSucceeded, t)}`);
-  console.error(`Correct + executes: ${pct(ex.matchedAndExecuted, t)}`);
+  console.error("\n" + "=".repeat(72));
   console.error(
-    `Correct + fails:    ${pct(ex.matchedButFailed, t)} (false positives)`,
+    `String match — model picked the right tool name:           ${pct(sm.toolMatch, t)}`,
   );
-  console.error("=".repeat(60));
+  console.error(
+    `String match — required params present in prediction:      ${pct(sm.paramsMatch, t)}`,
+  );
+  console.error(
+    `Execution    — ground-truth CDP command runs in Chrome:    ${pct(ex.expectedSucceeded, t)}`,
+  );
+  console.error(
+    `Execution    — predicted CDP command runs in Chrome:       ${pct(ex.predictedSucceeded, t)}`,
+  );
+  console.error(
+    `Combined     — right tool AND command executes:            ${pct(ex.matchedAndExecuted, t)}`,
+  );
+  console.error(
+    `Combined     — right tool BUT command fails (false positive): ${pct(ex.matchedButFailed, t)}`,
+  );
+  console.error("=".repeat(72));
   console.error(`\nReport: ${EXEC_REPORT_MD}`);
 
   // Cleanup

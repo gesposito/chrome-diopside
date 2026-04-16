@@ -392,39 +392,14 @@ def run_eval_inference(params: Dict, run_id: str = ""):
             calls.append({"name": name, "arguments": arguments})
         return calls
 
+    # Baked-in tool knowledge: pass all tools with compressed schemas.
+    # See compress_tools() and format_example() in train_model for rationale.
+    compressed_tools = compress_tools(all_tools)
+
     predictions = []
     for i, idx in enumerate(test_indices):
         example = raw_examples[idx]
-
-        # Per-example tool subsetting
-        used_names = set()
-        for msg in example["messages"]:
-            for tc in msg.get("tool_calls") or []:
-                used_names.add(tc["function"]["name"])
-        used_tools = [t for t in all_tools if t["function"]["name"] in used_names]
-        other_tools = [t for t in all_tools if t["function"]["name"] not in used_names]
-
-        # Same-domain distractor bias as in training (see train_model).
-        used_namespaces = {n.split(".", 1)[0] for n in used_names if "." in n}
-        same_domain = [
-            t for t in other_tools
-            if t["function"]["name"].split(".", 1)[0] in used_namespaces
-        ]
-        other_domain = [
-            t for t in other_tools
-            if t["function"]["name"].split(".", 1)[0] not in used_namespaces
-        ]
-        rng_obj.shuffle(same_domain)
-        rng_obj.shuffle(other_domain)
-        target_same = min(len(same_domain), max(1, (num_distractors * 2) // 3))
-        distractors = same_domain[:target_same]
-        remaining = num_distractors - len(distractors)
-        distractors += other_domain[:remaining]
-        if len(distractors) < num_distractors:
-            leftover = same_domain[target_same:] + other_domain[remaining:]
-            distractors += leftover[: num_distractors - len(distractors)]
-
-        tools = used_tools + distractors
+        tools = list(compressed_tools)
         rng_obj.shuffle(tools)
 
         # Build prompt (system + user only)
@@ -585,6 +560,37 @@ def _diagnose_dataset(dataset_dir: Path) -> None:
             break
     print(f"[dataset] first 20 examples: {total_params} params, {null_count} nulls", flush=True)
     print(f"[dataset] example args: {json.dumps(first_args)}", flush=True)
+
+
+def compress_tools(tools: list[dict]) -> list[dict]:
+    """
+    Strip parameter schemas — keep only name and description.
+
+    The model learns parameter formats from training examples instead of
+    reading them from the prompt. This reduces per-tool tokens from ~1700
+    to ~100, letting all 63 tools fit in every prompt (train = inference,
+    no pre-filter needed, no distribution mismatch).
+
+    Required parameter names are appended to the description as a hint to
+    reduce hallucinated field names for rarely-seen tools.
+    """
+    compressed = []
+    for t in tools:
+        fn = t["function"]
+        desc = fn.get("description", "")
+        required = fn.get("parameters", {}).get("required", [])
+        if required:
+            desc = f"{desc} Required: {', '.join(required)}."
+        compressed.append(
+            {
+                "type": "function",
+                "function": {
+                    "name": fn["name"],
+                    "description": desc,
+                },
+            }
+        )
+    return compressed
 
 
 def balance_examples(raw_examples: list[dict], max_per_tool: int, seed: int) -> list[dict]:
@@ -768,76 +774,27 @@ def train_model(params: Dict):
         raw_examples, resolved["max_examples_per_tool"], resolved["seed"],
     )
 
-    # Per-example tool subsetting:
-    # The chat template wraps every tool definition's string values in
-    # <escape> tags, which roughly doubles the JSON size in tokens. Bundling
-    # all 79 CDP tools into every example produces ~137k tokens per example,
-    # well beyond any reasonable context length.
+    # Baked-in tool knowledge: pass all tools with compressed schemas.
+    # The model learns parameter formats from training examples, so we strip
+    # parameters from tools.json and keep only {name, description}. This
+    # drops per-tool tokens from ~1700 to ~100, letting all 63 tools fit in
+    # every example (~6-7k tokens including conversation).
     #
-    # Instead, attach only the tools the example actually calls, plus
-    # `num_distractors` random others so the model learns to discriminate.
-    # Sweeping num_distractors on v8 showed 3 is optimal:
-    #   distractors=0 → 43.1% tool accuracy (no discrimination ability)
-    #   distractors=2 → 96.5%
-    #   distractors=3 → 99.5% ← sweet spot
-    #   distractors=5 → 99.0% (longer sequences = noisier signal)
-    num_distractors = resolved["num_distractors"]
+    # This eliminates the distractor distribution mismatch: training sees
+    # the same tool set as inference (all 63), so no pre-filter is needed
+    # and no sweep over num_distractors is required.
     rng = random.Random(resolved["seed"])
 
     def format_example(example):
-        # Identify which tools are actually invoked in this conversation.
-        used_names = set()
-        for msg in example["messages"]:
-            for tc in msg.get("tool_calls") or []:
-                used_names.add(tc["function"]["name"])
-
-        used_tools = [
-            t for t in example["tools"] if t["function"]["name"] in used_names
-        ]
-        other_tools = [
-            t for t in example["tools"] if t["function"]["name"] not in used_names
-        ]
-
-        # Hard distractor selection: prefer tools from the same domain
-        # (namespace prefix) as the used tools. Same-domain tools are the
-        # ones the model actually confuses (e.g. Emulation.setUserAgent
-        # vs Emulation.setDeviceMetrics), so distractors from the same
-        # namespace teach discrimination where it matters. Fill remaining
-        # slots with random out-of-domain tools for variety.
-        used_namespaces = {n.split(".", 1)[0] for n in used_names if "." in n}
-        same_domain = [
-            t for t in other_tools
-            if t["function"]["name"].split(".", 1)[0] in used_namespaces
-        ]
-        other_domain = [
-            t for t in other_tools
-            if t["function"]["name"].split(".", 1)[0] not in used_namespaces
-        ]
-        rng.shuffle(same_domain)
-        rng.shuffle(other_domain)
-
-        # Aim for up to 2/3 same-domain, rest out-of-domain. This ensures
-        # the model always sees at least one cross-domain distractor so it
-        # doesn't just learn namespace-level shortcuts.
-        target_same = min(len(same_domain), max(1, (num_distractors * 2) // 3))
-        distractors = same_domain[:target_same]
-        remaining = num_distractors - len(distractors)
-        distractors += other_domain[:remaining]
-        # If still short (tiny namespace), backfill from whichever pool has items
-        if len(distractors) < num_distractors:
-            leftover = same_domain[target_same:] + other_domain[remaining:]
-            distractors += leftover[: num_distractors - len(distractors)]
-
-        # Shuffle the combined list so the model can't learn to pick a tool
-        # based on its position (e.g. "the right answer is always first").
-        relevant_tools = used_tools + distractors
-        rng.shuffle(relevant_tools)
+        compressed = compress_tools(example["tools"])
+        # Shuffle so the model can't learn position-based shortcuts.
+        rng.shuffle(compressed)
 
         # Render the conversation through FunctionGemma's chat template.
         # The leading <bos> is stripped because SFTTrainer adds its own.
         chat_str = tokenizer.apply_chat_template(
             example["messages"],
-            tools=relevant_tools,
+            tools=compressed,
             add_generation_prompt=False,
             tokenize=False,
         ).removeprefix("<bos>")

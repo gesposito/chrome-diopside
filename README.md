@@ -215,21 +215,20 @@ curl -X POST "https://api.aws.us-east-1.cerebrium.ai/v4/p-xxxxxxxx/chrome-diopsi
 
 The `wandb_run_id` is visible in both the W&B run URL and the Cerebrium run response.
 
-### Per-example tool subsetting
+### Baked-in tool knowledge (compressed schemas)
 
-Each training example bakes the available tools into the prompt via the chat template. With all 79 CDP tool definitions attached, every example expanded to ~137k tokens (the chat template wraps each string value in `<escape>` tags, multiplying the JSON size). That's far too long for any reasonable `max_seq_length`.
+The full 63 CDP tool definitions in JSON Schema form expand to ~107k tokens (the chat template wraps each string value in `<escape>` tags). That doesn't fit in the 270M model's 8k context.
 
-`format_example` in `main.py` solves this by attaching only the tools each example actually calls, plus `num_distractors` random others so the model learns to discriminate between similar tools.
+Earlier versions worked around this by subsetting tools per example (correct tool + random distractors) and adding an embedding-based pre-filter at inference. That created a distribution mismatch: training saw 4 tools, inference saw 8 embedding-picked ones — costing ~20 points of accuracy.
 
-| `num_distractors` | Tool accuracy | Params accuracy | Notes |
+`compress_tools()` in `main.py` solves this by stripping parameter schemas — keeping only `{name, description}` per tool, with required param names appended to the description as a hint. Per-tool tokens drop from ~1700 → ~100, so all 63 tools fit in every prompt. Training and inference see the same tool set; no pre-filter, no distractors, no `num_distractors` to sweep.
+
+The model learns parameter formats from training examples instead of reading them from the prompt. This follows the pattern used by Gorilla and ToolLLaMA for small models on fixed APIs.
+
+| Approach | Tools per prompt | Train ↔ inference match | Tool match accuracy |
 |---|---|---|---|
-| 0 | 43.1% | 42.1% | No discrimination — model always calls the only listed tool |
-| 2 | 96.5% | 96.0% | Good, matches eval conditions |
-| **3 (default)** | **99.5%** | **99.0%** | **Sweet spot — best accuracy** |
-| 5 | 99.0% | 98.5% | Slightly worse — longer sequences add noise |
-| All 79 | — | — | Doesn't fit in 8k context (~137k tokens) |
-
-Training with distractors requires a GPU with enough VRAM for the longer sequences. L4 (22 GB) works for `num_distractors=0-1`; L40 (48 GB) or A100 is needed for `num_distractors=2+`.
+| Subsetting + embedding pre-filter (legacy) | ~8 (semantic) | mismatched | 62.6% (exec) |
+| **Baked-in compressed schemas** | **All 63** | **matched** | **82.6% (exec)** |
 
 > **Important:** examples must be formatted to text BEFORE creating a HuggingFace `Dataset`. `Dataset.from_list()` infers a unified schema across all examples' nested tool_call arguments, padding missing keys with `None`. This silently reintroduces null pollution even if the source JSON is clean. See the `[dataset] sanity check` log in `main.py` which catches this.
 
@@ -243,8 +242,7 @@ These are baked into `main.py` and verified on L40 (48 GB):
 | `gradient_accumulation_steps` | 8 | Effective batch size of 8 |
 | `lora_r` | 32 | Sufficient for 270M model |
 | `lora_alpha` | 64 | 2× rank |
-| `max_seq_length` | 8192 | Fits subsetted examples comfortably |
-| `num_distractors` | 3 | Best accuracy (see sweep above) |
+| `max_seq_length` | 8192 | Fits all 63 compressed tools + conversation |
 | `num_train_epochs` | 3 | Loss plateaus around epoch 2-3 |
 | `learning_rate` | 2e-4 | Standard for LoRA on small models |
 
@@ -253,7 +251,7 @@ These are baked into `main.py` and verified on L40 (48 GB):
 ```bash
 bun run train --name v9
 bun run train --name v9 --hub-repo gesposito/chrome-diopside
-bun run train --name v9 --num-distractors 5 --lora-r 64
+bun run train --name v9 --lora-r 64
 ```
 
 Fires `train_model` async on Cerebrium. All hyperparameters default to the values in the defaults table above. Monitor with `bun run pipeline`.
@@ -280,7 +278,7 @@ After conversion, inference runs in pure Bun via `@huggingface/transformers` + `
 
 ```bash
 bun run infer "navigate to github.com"
-bun run infer "click the submit button" --num-tools 4
+bun run infer "click the submit button"
 echo "reload the page" | bun run infer
 ```
 
@@ -293,15 +291,13 @@ Output:
 }
 ```
 
-**Embedding-based tool pre-filter** — the full 63-tool catalog doesn't fit in the model's 8k context. Before running the fine-tuned model, `infer.ts` uses a sentence embedding model ([all-MiniLM-L6-v2](https://huggingface.co/Xenova/all-MiniLM-L6-v2)) to rank all tools by semantic similarity to the user's message and picks the top `--num-tools` (default: 8). This matches how the model was trained — each training example included only the relevant tools plus a few distractors.
-
-Both the ONNX generation model and the embedding model are downloaded from HF Hub on first run and cached in `outputs/hf-cache/`. Cross-platform: runs on Mac, Windows, and Linux.
+All 63 CDP tools are passed in their compressed form (`{name, description}` only) on every call — the model knows the full parameter schema from training. No embedding pre-filter, no per-call tool subsetting; training and inference see the exact same tool catalog. The ONNX model is downloaded from HF Hub on first run and cached in `outputs/hf-cache/`. Cross-platform: runs on Mac, Windows, and Linux.
 
 ### Evaluate the trained model
 
 The eval script compares the fine-tuned model against the base FunctionGemma on the held-out test split. It reports tool-name accuracy, required-parameter coverage, and a sample of failures.
 
-Each test example gets the tools it actually needs plus `--num-distractors` random others (default: 2), matching how the model would be used in production with a tool pre-filter. The full 79-tool catalog doesn't fit in the model's 8k context (~137k tokens), so per-example tool subsetting is required at inference time, not just at training time.
+Every test example sees all 63 CDP tools in compressed form (matches training and production inference). No subsetting, no distractor sweeps — the same prompt the model saw during training is the same prompt it sees at eval and inference time.
 
 **Setup** — local eval and sweep need a Python venv (inference does NOT need Python):
 
@@ -361,7 +357,6 @@ bun run eval --lora-dir ./model --python .venv/bin/python
 | `--lora-dir <path>` | Use a local LoRA directory (local inference) |
 | `--python <path>` | Python binary for local inference (default: `python3`, use `.venv/bin/python` for the venv) |
 | `--refresh-base` | Re-run base model inference instead of using cache |
-| `--num-distractors <n>` | Random extra tools per example (default: 2). Must fit in 8k context (~4 tools max). |
 | `--max-failures <n>` | Number of failure samples in the report (default: 10) |
 
 ### Execution-based eval
@@ -412,7 +407,6 @@ scripts/
   format-dataset.ts         # Format raw logs into training data splits
   list-cdp-commands.ts      # Extract unique CDP commands used
   build-tools.ts            # Build tool definitions from CDP protocol spec
-  test-tool-selection.ts    # Evaluate the embedding-based tool pre-filter
   clean.ts                  # Remove generated artifacts
 dataset/
   puppeteer/            # raw CDP logs from puppeteer tests
