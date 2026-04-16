@@ -7,19 +7,36 @@
  * label-to-command mappings — no mislabeling, no runtime IDs, no class imbalance.
  *
  * Usage:
- *   bun run generate                        # generate full dataset
- *   bun run generate --per-tool 100         # 100 examples per tool (default: 50)
- *   bun run generate --tools Page.navigate  # single tool only
- *   bun run generate --dry-run              # show prompts, don't call API
+ *   bun run generate                          # generate full dataset
+ *   bun run generate --per-tool 100           # 100 examples per tool (default: 50)
+ *   bun run generate --tools Page.navigate    # single tool only
+ *   bun run generate --model claude-opus-4-7  # override default model
+ *   bun run generate --temperature 0.5        # override sampling temp (default: 0.7)
+ *   bun run generate --concurrency 8          # parallel API calls (default: 5)
+ *   bun run generate --dry-run                # show prompts, don't call API
+ *
+ * Env: ANTHROPIC_MODEL overrides default model.
+ *
+ * Outputs (dataset/formatted/):
+ *   single-step.json          generated examples
+ *   generation-manifest.json  audit trail: model, temperature, per-tool response_ids
  */
 
 import Anthropic from "@anthropic-ai/sdk";
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(import.meta.dirname, "..");
 const TOOLS_PATH = join(ROOT, "dataset", "formatted", "tools.json");
 const OUTPUT = join(ROOT, "dataset", "formatted");
+
+// ── Generation config ──────────────────────────────────────────────────────
+// Generation is non-deterministic even at temp=0 (Anthropic API doesn't
+// guarantee bitwise reproducibility). We pin temperature so the knob is
+// explicit, and persist the per-tool response_id in generation-manifest.json
+// so each batch is traceable to its source API call.
+const DEFAULT_MODEL = process.env.ANTHROPIC_MODEL ?? "claude-sonnet-4-6";
+const DEFAULT_TEMPERATURE = 0.7;
+const DEFAULT_CONCURRENCY = 5;
 
 // ── User-facing tools ─────────────────────────────────────────────────────
 // Only tools that a user would directly request through natural language.
@@ -33,24 +50,17 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "open the React docs",
       "take me to my email inbox",
     ],
-    paramHints: "url is required. referrerPolicy is optional (usually omitted).",
+    paramHints:
+      "url is required. referrerPolicy is optional (usually omitted).",
   },
   "Page.reload": {
     description: "Reload / refresh the current page",
-    examples: [
-      "reload the page",
-      "refresh",
-      "reload without cache",
-    ],
+    examples: ["reload the page", "refresh", "reload without cache"],
     paramHints: "ignoreCache=true to bypass cache, false for normal reload.",
   },
   "Page.navigateToHistoryEntry": {
     description: "Go back or forward in browser history",
-    examples: [
-      "go back to the previous page",
-      "go forward",
-      "navigate back",
-    ],
+    examples: ["go back to the previous page", "go forward", "navigate back"],
     paramHints: "entryId is a number. Use small positive integers (1-50).",
   },
   "Page.printToPDF": {
@@ -70,12 +80,21 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
     description: "Accept or dismiss a browser dialog (alert, confirm, prompt)",
     examples: [
       "accept the popup",
-      "dismiss the dialog",
-      "click OK on the alert",
+      "dismiss the alert dialog",
+      "click OK on the confirm",
+      "in the prompt, type 'yes' and confirm",
+      "the page is asking 'Are you sure?' — say no",
+      "respond to the dialog with 'admin' and accept",
+      "cancel the prompt that appeared",
     ],
     paramHints:
       "accept=true to accept, false to dismiss. " +
       "promptText only if the user provides text for a prompt() dialog.",
+    constraint:
+      "Every message MUST explicitly reference a JavaScript dialog/alert/confirm/prompt/popup/modal that the page has shown. " +
+      "Use phrases like 'in the alert', 'on the dialog', 'the prompt that appeared', 'the confirm popup', 'this modal'. " +
+      "Do NOT generate generic typing, clicking, or keypress instructions — those belong to Input.* tools. " +
+      "If a message could plausibly mean 'type into a regular form field' rather than 'respond to a prompt dialog', do NOT generate it.",
   },
   "Input.dispatchMouseEvent": {
     description: "Click, hover, or move the mouse at specific coordinates",
@@ -224,7 +243,8 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "set the language to Japanese",
       "change locale to es-ES",
     ],
-    paramHints: "locale: BCP 47 language tag (e.g. 'fr-FR', 'ja-JP', 'es-ES', 'de-DE').",
+    paramHints:
+      "locale: BCP 47 language tag (e.g. 'fr-FR', 'ja-JP', 'es-ES', 'de-DE').",
   },
   "Page.addScriptToEvaluateOnNewDocument": {
     description: "Inject a script that runs on every new page load",
@@ -233,7 +253,8 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "add code to override console.log on every page",
       "run a setup script before each page loads",
     ],
-    paramHints: "source: JavaScript code as a string. worldName: optional isolated world name.",
+    paramHints:
+      "source: JavaScript code as a string. worldName: optional isolated world name.",
   },
   "Browser.close": {
     description: "Close the browser completely",
@@ -246,21 +267,24 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
   },
   "Page.close": {
     description: "Close the current tab / page",
-    examples: [
-      "close this tab",
-      "close the page",
-      "close this window",
-    ],
+    examples: ["close this tab", "close the page", "close this window"],
     paramHints: "No parameters.",
   },
   "Page.bringToFront": {
-    description: "Switch to / activate a tab",
+    description: "Switch to / activate an existing tab",
     examples: [
       "switch to this tab",
       "bring this tab to the front",
       "focus this page",
+      "activate the current tab",
+      "make this window active",
+      "raise this window to the foreground",
     ],
     paramHints: "No parameters.",
+    constraint:
+      "Every message MUST be about activating, focusing, or raising an EXISTING, already-open tab or window. " +
+      "Do NOT generate messages about opening new tabs, creating windows, or navigating to URLs — those belong to Target.createTarget or Page.navigate. " +
+      "The user is selecting/switching to a tab that already exists in the browser.",
   },
   "DOM.setFileInputFiles": {
     description: "Upload a file to a file input element",
@@ -342,6 +366,12 @@ interface ToolConfig {
   description: string;
   examples: string[];
   paramHints: string;
+  /**
+   * Hard constraint added to the prompt to narrow what counts as a valid
+   * example. Use to fix over-prediction when a tool gets confused with
+   * similar ones.
+   */
+  constraint?: string;
 }
 
 interface GeneratedExample {
@@ -371,6 +401,9 @@ interface CliArgs {
   perTool: number;
   tools: string[];
   dryRun: boolean;
+  model: string;
+  temperature: number;
+  concurrency: number;
 }
 
 function parseArgs(): CliArgs {
@@ -378,6 +411,9 @@ function parseArgs(): CliArgs {
     perTool: 50,
     tools: Object.keys(USER_FACING_TOOLS),
     dryRun: false,
+    model: DEFAULT_MODEL,
+    temperature: DEFAULT_TEMPERATURE,
+    concurrency: DEFAULT_CONCURRENCY,
   };
 
   const argv = process.argv.slice(2);
@@ -387,15 +423,26 @@ function parseArgs(): CliArgs {
         args.perTool = Number(argv[++i]);
         break;
       case "--tools":
-        args.tools = argv[++i].split(",");
+        args.tools = (argv[++i] ?? "").split(",");
         break;
       case "--dry-run":
         args.dryRun = true;
         break;
+      case "--model":
+        args.model = argv[++i] ?? args.model;
+        break;
+      case "--temperature":
+        args.temperature = Number(argv[++i]);
+        break;
+      case "--concurrency":
+        args.concurrency = Number(argv[++i]);
+        break;
       case "-h":
       case "--help":
         console.log(
-          "Usage: bun run generate [--per-tool 50] [--tools Page.navigate,Page.reload] [--dry-run]",
+          "Usage: bun run generate [--per-tool 50] [--tools Page.navigate,...]\n" +
+            "                       [--model claude-sonnet-4-6] [--temperature 0.7]\n" +
+            "                       [--concurrency 5] [--dry-run]",
         );
         process.exit(0);
     }
@@ -405,11 +452,23 @@ function parseArgs(): CliArgs {
 
 // ── Generation ────────────────────────────────────────────────────────────
 
-function buildPrompt(toolName: string, toolSchema: any, config: ToolConfig, n: number): string {
+function buildPrompt(
+  toolName: string,
+  toolSchema: any,
+  config: ToolConfig,
+  n: number,
+): string {
   const params = toolSchema.function.parameters.properties ?? {};
   const paramList = Object.entries(params)
-    .map(([k, v]: [string, any]) => `  ${k}: ${v.type}${v.enum ? ` (${v.enum.join("|")})` : ""}`)
+    .map(
+      ([k, v]: [string, any]) =>
+        `  ${k}: ${v.type}${v.enum ? ` (${v.enum.join("|")})` : ""}`,
+    )
     .join("\n");
+
+  const constraintBlock = config.constraint
+    ? `\nIMPORTANT CONSTRAINT — read carefully:\n${config.constraint}\n`
+    : "";
 
   return `You are generating training data for a small language model that translates natural language into Chrome DevTools Protocol (CDP) commands for browser automation.
 
@@ -419,7 +478,7 @@ Parameters:
 ${paramList || "  (none)"}
 
 Parameter guidance: ${config.paramHints}
-
+${constraintBlock}
 Generate exactly ${n} diverse user messages that should trigger this tool. Requirements:
 - Vary phrasing: casual ("click there"), imperative ("navigate to X"), question ("can you reload?"), shorthand ("refresh")
 - Vary specificity: some vague ("change the size"), some precise ("set viewport to 1280x720")
@@ -448,17 +507,20 @@ async function generateForTool(
   toolSchema: any,
   config: ToolConfig,
   n: number,
-): Promise<GeneratedExample[]> {
+  model: string,
+  temperature: number,
+): Promise<{ examples: GeneratedExample[]; responseId: string }> {
   const prompt = buildPrompt(toolName, toolSchema, config, n);
 
   const response = await client.messages.create({
-    model: "claude-sonnet-4-20250514",
+    model,
     max_tokens: 8192,
+    temperature,
     messages: [{ role: "user", content: prompt }],
   });
 
-  const text =
-    response.content[0].type === "text" ? response.content[0].text : "";
+  const first = response.content[0];
+  const text = first?.type === "text" ? first.text : "";
 
   // Extract JSON array from response
   const jsonMatch = text.match(/\[[\s\S]*\]/);
@@ -471,22 +533,53 @@ async function generateForTool(
   // Validate
   for (const ex of examples) {
     if (typeof ex.user !== "string" || !ex.user.trim()) {
-      throw new Error(`Invalid user message for ${toolName}: ${JSON.stringify(ex)}`);
+      throw new Error(
+        `Invalid user message for ${toolName}: ${JSON.stringify(ex)}`,
+      );
     }
     if (typeof ex.arguments !== "object") {
-      throw new Error(`Invalid arguments for ${toolName}: ${JSON.stringify(ex)}`);
+      throw new Error(
+        `Invalid arguments for ${toolName}: ${JSON.stringify(ex)}`,
+      );
     }
   }
 
-  return examples;
+  return { examples, responseId: response.id };
 }
 
 // ── Validation ────────────────────────────────────────────────────────────
 
 const RUNTIME_PARAMS = new Set([
-  "frameId", "sessionId", "executionContextId", "nodeId",
-  "backendNodeId", "objectId", "browserContextId", "targetId", "contextId",
+  "frameId",
+  "sessionId",
+  "executionContextId",
+  "nodeId",
+  "backendNodeId",
+  "objectId",
+  "browserContextId",
+  "targetId",
+  "contextId",
 ]);
+
+function typeMatches(expectedType: string, value: unknown): boolean {
+  if (value === null || value === undefined) return false;
+  switch (expectedType) {
+    case "string":
+      return typeof value === "string";
+    case "number":
+      return typeof value === "number";
+    case "integer":
+      return typeof value === "number" && Number.isInteger(value);
+    case "boolean":
+      return typeof value === "boolean";
+    case "array":
+      return Array.isArray(value);
+    case "object":
+      return typeof value === "object" && !Array.isArray(value);
+    default:
+      return true;
+  }
+}
 
 function validateExample(
   toolName: string,
@@ -494,117 +587,248 @@ function validateExample(
   schema: any,
 ): string[] {
   const errors: string[] = [];
-  const validParams = new Set(
-    Object.keys(schema.function.parameters.properties ?? {}),
-  );
+
+  if (ex.arguments === null || ex.arguments === undefined) {
+    errors.push("Arguments is null/undefined");
+    return errors;
+  }
+
+  const params = schema.function.parameters.properties ?? {};
+  const validParams = new Set(Object.keys(params));
+  const requiredParams: string[] = schema.function.parameters.required ?? [];
 
   for (const key of Object.keys(ex.arguments)) {
     if (RUNTIME_PARAMS.has(key)) {
       errors.push(`Runtime param "${key}" should not be in training data`);
+      continue;
     }
-    if (!validParams.has(key) && validParams.size > 0) {
+    if (!validParams.has(key)) {
       errors.push(`Unknown param "${key}" for ${toolName}`);
+      continue;
+    }
+    const expectedType = params[key]?.type;
+    if (expectedType && !typeMatches(expectedType, ex.arguments[key])) {
+      errors.push(
+        `Type mismatch for "${key}": expected ${expectedType}, got ${typeof ex.arguments[key]}`,
+      );
     }
   }
 
-  if (ex.arguments === null || ex.arguments === undefined) {
-    errors.push("Arguments is null/undefined");
+  for (const required of requiredParams) {
+    if (!(required in ex.arguments)) {
+      errors.push(`Missing required param "${required}" for ${toolName}`);
+    }
   }
 
   return errors;
 }
 
+// ── Concurrency ────────────────────────────────────────────────────────────
+
+async function pMap<T, R>(
+  items: T[],
+  concurrency: number,
+  fn: (item: T, index: number) => Promise<R>,
+): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let nextIndex = 0;
+  async function worker() {
+    while (true) {
+      const i = nextIndex++;
+      if (i >= items.length) return;
+      results[i] = await fn(items[i]!, i);
+    }
+  }
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, items.length) }, worker),
+  );
+  return results;
+}
+
 // ── Main ──────────────────────────────────────────────────────────────────
+
+interface ToolResult {
+  toolName: string;
+  conversations: Conversation[];
+  kept: number;
+  dropped: number;
+  dropReasons: Record<string, number>;
+  responseId: string;
+  error?: string;
+}
 
 async function main() {
   const args = parseArgs();
-  const allToolSchemas = JSON.parse(readFileSync(TOOLS_PATH, "utf-8"));
-  const schemaByName = new Map(allToolSchemas.map((t: any) => [t.function.name, t]));
+  const allToolSchemas = JSON.parse(await Bun.file(TOOLS_PATH).text());
+  const schemaByName = new Map(
+    allToolSchemas.map((t: any) => [t.function.name, t]),
+  );
 
-  const client = new Anthropic();
-  const singleStep: Conversation[] = [];
-  let totalGenerated = 0;
-  let totalDropped = 0;
-
-  console.log(`Generating ${args.perTool} examples for ${args.tools.length} tools\n`);
-
-  for (const toolName of args.tools) {
-    const config = USER_FACING_TOOLS[toolName];
-    const schema = schemaByName.get(toolName);
-
-    if (!config) {
+  const toolsToGenerate = args.tools.filter((toolName) => {
+    if (!USER_FACING_TOOLS[toolName]) {
       console.error(`No config for ${toolName} — skipping`);
-      continue;
+      return false;
     }
-    if (!schema) {
+    if (!schemaByName.has(toolName)) {
       console.error(`No schema for ${toolName} in tools.json — skipping`);
-      continue;
+      return false;
     }
+    return true;
+  });
 
-    if (args.dryRun) {
+  if (args.dryRun) {
+    for (const toolName of toolsToGenerate) {
+      const config = USER_FACING_TOOLS[toolName]!;
+      const schema = schemaByName.get(toolName);
       console.log(`--- ${toolName} ---`);
       console.log(buildPrompt(toolName, schema, config, args.perTool));
       console.log();
-      continue;
     }
-
-    process.stdout.write(`${toolName} (${args.perTool})... `);
-
-    try {
-      const examples = await generateForTool(client, toolName, schema, config, args.perTool);
-
-      let kept = 0;
-      for (const ex of examples) {
-        const errors = validateExample(toolName, ex, schema);
-        if (errors.length > 0) {
-          totalDropped++;
-          continue;
-        }
-
-        // Strip null/undefined values from arguments
-        const cleanArgs: Record<string, unknown> = {};
-        for (const [k, v] of Object.entries(ex.arguments)) {
-          if (v !== null && v !== undefined) cleanArgs[k] = v;
-        }
-
-        const conversation: Conversation = [
-          { role: "user", content: ex.user },
-          {
-            role: "assistant",
-            tool_calls: [
-              {
-                type: "function",
-                function: { name: toolName, arguments: cleanArgs },
-              },
-            ],
-          },
-        ];
-        singleStep.push(conversation);
-        kept++;
-      }
-
-      totalGenerated += kept;
-      console.log(`${kept} examples (${examples.length - kept} dropped)`);
-    } catch (err: any) {
-      console.error(`FAILED: ${err.message}`);
-    }
+    return;
   }
 
-  if (args.dryRun) return;
+  const client = new Anthropic();
+  console.log(
+    `Generating ${args.perTool} examples for ${toolsToGenerate.length} tools ` +
+      `(model=${args.model}, temp=${args.temperature}, concurrency=${args.concurrency})\n`,
+  );
 
-  // Write output
-  mkdirSync(OUTPUT, { recursive: true });
-  writeFileSync(
+  const startedAt = new Date().toISOString();
+
+  const results = await pMap(
+    toolsToGenerate,
+    args.concurrency,
+    async (toolName): Promise<ToolResult> => {
+      const config = USER_FACING_TOOLS[toolName]!;
+      const schema = schemaByName.get(toolName);
+      try {
+        const { examples, responseId } = await generateForTool(
+          client,
+          toolName,
+          schema,
+          config,
+          args.perTool,
+          args.model,
+          args.temperature,
+        );
+
+        const conversations: Conversation[] = [];
+        const toolDropReasons: Record<string, number> = {};
+        let dropped = 0;
+
+        for (const ex of examples) {
+          const errors = validateExample(toolName, ex, schema);
+          if (errors.length > 0) {
+            dropped++;
+            for (const error of errors) {
+              const category = (error.split(/[":]/)[0] ?? error).trim();
+              toolDropReasons[category] = (toolDropReasons[category] ?? 0) + 1;
+            }
+            continue;
+          }
+
+          const cleanArgs: Record<string, unknown> = {};
+          for (const [k, v] of Object.entries(ex.arguments)) {
+            if (v !== null && v !== undefined) cleanArgs[k] = v;
+          }
+
+          conversations.push([
+            { role: "user", content: ex.user },
+            {
+              role: "assistant",
+              tool_calls: [
+                {
+                  type: "function",
+                  function: { name: toolName, arguments: cleanArgs },
+                },
+              ],
+            },
+          ]);
+        }
+
+        const kept = conversations.length;
+        console.log(`  ${toolName}: ${kept} kept, ${dropped} dropped`);
+        return {
+          toolName,
+          conversations,
+          kept,
+          dropped,
+          dropReasons: toolDropReasons,
+          responseId,
+        };
+      } catch (err: any) {
+        console.error(`  ${toolName}: FAILED — ${err.message}`);
+        return {
+          toolName,
+          conversations: [],
+          kept: 0,
+          dropped: 0,
+          dropReasons: {},
+          responseId: "",
+          error: err.message,
+        };
+      }
+    },
+  );
+
+  const singleStep: Conversation[] = [];
+  let totalGenerated = 0;
+  let totalDropped = 0;
+  const dropReasons: Record<string, number> = {};
+  const manifestTools: Record<
+    string,
+    { response_id: string; kept: number; dropped: number; error?: string }
+  > = {};
+
+  for (const r of results) {
+    singleStep.push(...r.conversations);
+    totalGenerated += r.kept;
+    totalDropped += r.dropped;
+    for (const [k, v] of Object.entries(r.dropReasons)) {
+      dropReasons[k] = (dropReasons[k] ?? 0) + v;
+    }
+    manifestTools[r.toolName] = {
+      response_id: r.responseId,
+      kept: r.kept,
+      dropped: r.dropped,
+      ...(r.error ? { error: r.error } : {}),
+    };
+  }
+
+  // Bun.write creates parent directories as needed.
+  await Bun.write(
     join(OUTPUT, "single-step.json"),
     JSON.stringify(singleStep, null, 2),
   );
+  await Bun.write(join(OUTPUT, "multi-step.json"), "[]");
+  await Bun.write(join(OUTPUT, "multi-turn.json"), "[]");
 
-  // Empty multi-step and multi-turn for now (synthetic generation is single-step)
-  writeFileSync(join(OUTPUT, "multi-step.json"), "[]");
-  writeFileSync(join(OUTPUT, "multi-turn.json"), "[]");
+  const manifest = {
+    model: args.model,
+    temperature: args.temperature,
+    per_tool_requested: args.perTool,
+    started_at: startedAt,
+    finished_at: new Date().toISOString(),
+    tools: manifestTools,
+  };
+  await Bun.write(
+    join(OUTPUT, "generation-manifest.json"),
+    JSON.stringify(manifest, null, 2),
+  );
 
-  console.log(`\nDone: ${totalGenerated} examples generated, ${totalDropped} dropped`);
+  console.log(
+    `\nDone: ${totalGenerated} examples generated, ${totalDropped} dropped`,
+  );
+  if (Object.keys(dropReasons).length > 0) {
+    console.log("Drop reasons (errors per category):");
+    for (const [reason, count] of Object.entries(dropReasons).sort(
+      (a, b) => b[1] - a[1],
+    )) {
+      console.log(`  ${reason}: ${count}`);
+    }
+  }
   console.log(`Written to ${OUTPUT}/single-step.json`);
+  console.log(`Manifest:  ${OUTPUT}/generation-manifest.json`);
 }
 
 main().catch((err) => {

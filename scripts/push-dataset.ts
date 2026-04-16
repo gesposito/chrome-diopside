@@ -13,7 +13,6 @@
  */
 
 import { createRepo, uploadFiles } from "@huggingface/hub";
-import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(import.meta.dirname, "..");
@@ -22,7 +21,7 @@ const DEFAULT_REPO = "gesposito/chrome-diopside-dataset";
 
 async function main() {
   const repo = process.argv.includes("--repo")
-    ? process.argv[process.argv.indexOf("--repo") + 1]
+    ? (process.argv[process.argv.indexOf("--repo") + 1] ?? DEFAULT_REPO)
     : DEFAULT_REPO;
 
   const token = process.env.HF_TOKEN;
@@ -43,10 +42,17 @@ async function main() {
   }
 
   // Collect all files in dataset/formatted/
-  const files = readdirSync(DATASET_DIR).map((name) => ({
-    path: name,
-    content: new Blob([readFileSync(join(DATASET_DIR, name))]),
-  }));
+  const fileNames: string[] = [];
+  const glob = new Bun.Glob("*");
+  for await (const name of glob.scan({ cwd: DATASET_DIR, onlyFiles: true })) {
+    fileNames.push(name);
+  }
+  const files = await Promise.all(
+    fileNames.map(async (name) => ({
+      path: name,
+      content: new Blob([await Bun.file(join(DATASET_DIR, name)).bytes()]),
+    })),
+  );
 
   console.log(`Uploading ${files.length} files to ${repo}:`);
   for (const f of files) {
@@ -62,10 +68,15 @@ async function main() {
 
   console.log(`Pushed to https://huggingface.co/datasets/${repo}`);
 
-  // Touch marker so pipeline can detect dataset freshness
-  const marker = join(import.meta.dirname, "..", "outputs", ".last-push-dataset");
-  require("node:fs").mkdirSync(join(import.meta.dirname, "..", "outputs"), { recursive: true });
-  require("node:fs").writeFileSync(marker, new Date().toISOString());
+  // Touch marker so pipeline can detect dataset freshness.
+  // Bun.write auto-creates parent dirs.
+  const marker = join(
+    import.meta.dirname,
+    "..",
+    "outputs",
+    ".last-push-dataset",
+  );
+  await Bun.write(marker, new Date().toISOString());
 }
 
 main().catch((err) => {
