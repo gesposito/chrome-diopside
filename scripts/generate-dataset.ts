@@ -68,13 +68,19 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
     examples: [
       "save this page as a PDF",
       "export to PDF in landscape",
-      "print the page",
+      "print the page to a PDF file",
+      "download this page as a PDF",
+      "generate a PDF of this page",
     ],
     paramHints:
       "landscape (bool), printBackground (bool), scale (number 0.1-2), " +
       "paperWidth/paperHeight in inches (8.5/11 for letter). " +
       "marginTop/Bottom/Left/Right in inches. preferCSSPageSize (bool). " +
       "Only include params the user explicitly mentioned.",
+    constraint:
+      "Only for EXPORTING/SAVING the page as a PDF FILE (produces a file on disk). " +
+      "Not for changing how the page is rendered on screen — that's Emulation.setEmulatedMedia with media='print'. " +
+      "Messages like 'show print preview', 'switch to print media' are Emulation.setEmulatedMedia, NOT this tool.",
   },
   "Page.handleJavaScriptDialog": {
     description: "Accept or dismiss a browser dialog (alert, confirm, prompt)",
@@ -91,10 +97,11 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "accept=true to accept, false to dismiss. " +
       "promptText only if the user provides text for a prompt() dialog.",
     constraint:
-      "Every message MUST explicitly reference a JavaScript dialog/alert/confirm/prompt/popup/modal that the page has shown. " +
-      "Use phrases like 'in the alert', 'on the dialog', 'the prompt that appeared', 'the confirm popup', 'this modal'. " +
-      "Do NOT generate generic typing, clicking, or keypress instructions — those belong to Input.* tools. " +
-      "If a message could plausibly mean 'type into a regular form field' rather than 'respond to a prompt dialog', do NOT generate it.",
+      "Every message MUST explicitly reference a dialog/alert/confirm/prompt/popup/modal AND express accept/dismiss intent. " +
+      "Use phrases like 'accept the alert', 'dismiss the dialog', 'OK the prompt', 'cancel this confirm', 'click yes on the modal'. " +
+      "Do NOT generate messages that name a SPECIFIC KEY (Enter, Escape, Tab, spacebar, Insert, arrow keys, etc.) — " +
+      "even 'press Escape to close the dialog' belongs to Input.dispatchKeyEvent, not this tool. " +
+      "Do NOT generate generic typing, clicking, or keypress instructions — those belong to Input.* tools.",
   },
   "Input.dispatchMouseEvent": {
     description: "Click, hover, or move the mouse at specific coordinates",
@@ -120,12 +127,21 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "hit the Escape key",
       "press Tab to move to the next field",
       "press the down arrow",
+      "hit the spacebar",
+      "press Insert",
+      "hit Page Up",
+      "press Escape to close the dialog",
     ],
     paramHints:
       "type: 'keyDown' or 'keyUp'. " +
       "key: the key name ('Enter', 'Tab', 'Escape', 'ArrowDown', 'Backspace', etc). " +
       "code: the physical key code ('Enter', 'Tab', 'Escape', 'ArrowDown', etc). " +
       "Only include key, code, and type. Don't add windowsVirtualKeyCode or other low-level fields.",
+    constraint:
+      "ANY message naming a specific key (Enter, Escape, Tab, spacebar, Insert, Page Up/Down, arrow keys, function keys, etc.) is this tool, " +
+      "INCLUDING when a dialog is mentioned — 'press Escape to close the dialog' is this tool, not Page.handleJavaScriptDialog. " +
+      "Only accept/dismiss-style dialog responses WITHOUT a named key (e.g. 'dismiss the alert') are Page.handleJavaScriptDialog. " +
+      "Do NOT generate messages that only specify text content (e.g. 'type hello') — those are Input.insertText.",
   },
   "Input.insertText": {
     description: "Type / insert text into the focused element",
@@ -149,29 +165,50 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "For a simple tap, use [{x, y}] with type 'touchStart'.",
   },
   "Emulation.setDeviceMetricsOverride": {
-    description: "Set viewport size, device emulation, or mobile mode",
+    description:
+      "Emulate a device viewport (rendering area inside the browser)",
     examples: [
       "set the viewport to 1024x768",
       "switch to mobile view",
-      "resize to 500 by 500",
       "emulate an iPhone screen",
+      "test at 375x667 mobile size",
+      "render at tablet viewport size",
+      "emulate a retina display at 1280x800",
     ],
     paramHints:
       "width, height: integers (pixels). " +
       "deviceScaleFactor: usually 1 (desktop) or 2-3 (mobile retina). " +
       "mobile: true for mobile emulation, false for desktop. " +
       "screenOrientation: {angle: 0, type: 'portraitPrimary'} for portrait.",
+    constraint:
+      "Only for emulating a DEVICE VIEWPORT inside the browser (mobile viewport emulation, responsive testing, rendering at a specific pixel size). " +
+      "The OS window stays the same size — this changes what the PAGE thinks its viewport is. " +
+      "Does NOT resize the real browser window (that's Browser.setWindowBounds). " +
+      "Does NOT change the User-Agent string identity (that's Emulation.setUserAgentOverride) — so 'make it look like X device' where the user cares about server-side identity is NOT this tool. " +
+      "Use for messages framed around PIXEL DIMENSIONS, viewport width/height, mobile view for responsive testing, or explicit 'viewport' vocabulary.",
   },
   "Emulation.setUserAgentOverride": {
-    description: "Change the browser's user agent string",
+    description:
+      "Change the browser's user agent string (what servers see as browser identity)",
     examples: [
       "pretend to be an iPhone",
       "set user agent to Chrome on Android",
       "change the user agent to a bot crawler",
+      "make it look like I'm using a smart watch browser",
+      "make it look like I'm browsing from a Samsung Galaxy phone",
+      "identify as an older Kindle browser",
+      "report as an iPad running Safari to the server",
+      "pretend to be Firefox on Windows",
     ],
     paramHints:
-      "userAgent: the full user agent string. Use realistic UA strings. " +
+      "userAgent: the full user agent string. Use realistic UA strings matching the device/browser mentioned. " +
       "platform: optional (e.g. 'iPhone', 'Linux', 'Win32').",
+    constraint:
+      "Only for changing the User-Agent HTTP header (the STRING the server sees) — NOT for resizing the viewport. " +
+      "Use for identity/device-type messages: 'make it look like X', 'pretend to be X', 'identify as X', 'report as X'. " +
+      "Does NOT change viewport dimensions or pixel sizes — that's Emulation.setDeviceMetricsOverride. " +
+      "If the user mentions a device name (iPhone, Samsung Galaxy, smart watch, Kindle, iPad) with identity framing (look/pretend/identify/report), this is the tool. " +
+      "If they mention pixel sizes or viewport dimensions, use setDeviceMetricsOverride instead.",
   },
   "Emulation.setGeolocationOverride": {
     description: "Set a fake GPS location",
@@ -197,33 +234,66 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
   "Network.setCookies": {
     description: "Set browser cookies",
     examples: [
-      "set a cookie named 'session' with value 'abc123'",
-      "add an auth cookie for example.com",
+      "set a session cookie for example.com with value 'abc123'",
+      "add an auth cookie on github.com",
+      "set two cookies on app.example.com: session and prefs",
     ],
     paramHints:
-      "cookies: array of {name, value, domain, path} objects. " +
-      "domain should be a realistic domain like '.example.com'.",
+      "cookies: array of cookie objects. Each cookie REQUIRES name, value, AND (domain OR url). " +
+      "Without domain or url, Chrome REJECTS the cookie at runtime. " +
+      "Typical shape: {name, value, domain: '.example.com'} or {name, value, url: 'https://example.com'}. " +
+      "Optional: path, secure, httpOnly, sameSite ('Strict'|'Lax'|'None'), expires (epoch seconds).",
+    constraint:
+      "Every cookie object in the `cookies` array MUST include domain (or url). " +
+      "A cookie without domain/url is rejected by Chrome — never omit it. " +
+      "Prefer domain when the user mentions a site/host, url only when they give a full URL. " +
+      "Infer a realistic domain from the user's message (e.g. 'auth cookie' → '.example.com' or '.github.com').",
   },
   "Network.deleteCookies": {
-    description: "Delete / clear browser cookies",
+    description: "Delete a named browser cookie",
     examples: [
-      "clear all cookies",
       "delete the session cookie",
-      "remove cookies for example.com",
+      "remove the cookie named 'auth_token'",
+      "delete the 'tracking_id' cookie for example.com",
+      "remove the cart cookie",
+      "delete the csrf cookie from the /api path",
     ],
-    paramHints: "name: cookie name. url or domain to scope the deletion.",
+    paramHints:
+      "name (REQUIRED): exact cookie name — the CDP command has no 'delete all' mode. " +
+      "url/domain/path: optional scoping. " +
+      "Always include a plausible cookie name (e.g. 'session', 'auth_token', 'csrf', 'cart_id').",
+    constraint:
+      "Every message MUST name a SPECIFIC cookie (by name, purpose, or role — e.g. 'the session cookie', 'the auth_token cookie', 'the cart cookie'). " +
+      "Do NOT generate bulk-delete phrasings like 'clear all cookies', 'delete all cookies', 'wipe cookies' — " +
+      "the CDP command only deletes one named cookie at a time, so those phrasings can't be expressed as a single tool call.",
   },
   "Browser.setWindowBounds": {
-    description: "Resize or reposition the browser window",
+    description:
+      "Resize, move, minimize, maximize, or fullscreen the OS-level browser window",
     examples: [
-      "resize the window to 800x600",
+      "resize the browser window to 800x600",
       "maximize the browser window",
-      "set the window position to 100, 100",
+      "move the browser window to 100, 100",
+      "minimize the browser window",
+      "make the browser window fullscreen",
+      "restore the browser window to normal size",
+      "put the browser window in the top-left corner",
     ],
     paramHints:
       "windowId: use a small integer (1-10). " +
       "bounds: {width, height, left, top, windowState}. " +
-      "windowState: 'normal', 'minimized', 'maximized', 'fullscreen'.",
+      "windowState: ONLY 'normal', 'minimized', 'maximized', or 'fullscreen' — no other values exist in the schema. " +
+      "Never invent windowState values like 'focused', 'active', 'forward', 'windowActive' — those are not valid.",
+    constraint:
+      "Only for resize/move/minimize/maximize/fullscreen/restore of the actual OS-level browser window on the user's desktop. " +
+      "Every message MUST use the explicit phrase 'browser window' (or 'Chrome window'). " +
+      "Pixel dimensions alone (e.g., '800x600', '1024x768') WITHOUT the literal phrase 'browser window' belong to Emulation.setDeviceMetricsOverride (viewport), NOT this tool. " +
+      "Position coordinates alone (e.g., '100, 100') WITHOUT 'browser window' framing also do not belong here. " +
+      "Window-state verbs (maximize/minimize/fullscreen/restore) belong here only when combined with 'browser window'. " +
+      "Do NOT generate messages about 'activate/focus/raise this window' — those are Page.bringToFront. " +
+      "Do NOT generate messages about 'close the window' — those are Page.close or Browser.close. " +
+      "Do NOT generate messages about viewport, mobile view, or device emulation. " +
+      "windowState MUST be one of: 'normal', 'minimized', 'maximized', 'fullscreen'. Never use other strings.",
   },
   "DOM.scrollIntoViewIfNeeded": {
     description: "Scroll an element into view",
@@ -262,13 +332,34 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "close the browser",
       "quit the browser",
       "shut down the browser",
+      "exit the browser application",
+      "close the entire browser",
+      "quit Chrome",
     ],
     paramHints: "No parameters.",
+    constraint:
+      "Only for closing/quitting the ENTIRE browser application (all tabs, process exit). " +
+      "Messages MUST explicitly reference 'the browser', 'the entire browser', 'quit', 'exit', 'shut down', or name the browser ('Chrome'). " +
+      "Do NOT generate messages about 'this tab', 'this page', 'this window', or 'the current window' — those are tab-level and belong to Page.close.",
   },
   "Page.close": {
     description: "Close the current tab / page",
-    examples: ["close this tab", "close the page", "close this window"],
+    examples: [
+      "close this tab",
+      "close the page",
+      "close the current tab",
+      "close only this tab (keep the browser open)",
+      "dismiss this page",
+      "get rid of this tab",
+      "shut this tab",
+    ],
     paramHints: "No parameters.",
+    constraint:
+      "Only for closing the CURRENT tab/page the user is viewing. " +
+      "Use vocabulary: 'tab', 'page', 'current tab' — NEVER 'window'. " +
+      "'Window' is browser-level vocabulary and belongs to Browser.* tools. " +
+      "Not for closing the entire browser — that's Browser.close. " +
+      "Do NOT generate messages with 'the browser', 'quit', 'exit', or 'window'.",
   },
   "Page.bringToFront": {
     description: "Switch to / activate an existing tab",
@@ -277,14 +368,16 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "bring this tab to the front",
       "focus this page",
       "activate the current tab",
-      "make this window active",
-      "raise this window to the foreground",
+      "make this tab active",
+      "put this page in focus",
+      "raise this tab to the foreground",
     ],
     paramHints: "No parameters.",
     constraint:
-      "Every message MUST be about activating, focusing, or raising an EXISTING, already-open tab or window. " +
-      "Do NOT generate messages about opening new tabs, creating windows, or navigating to URLs — those belong to Target.createTarget or Page.navigate. " +
-      "The user is selecting/switching to a tab that already exists in the browser.",
+      "Every message MUST be about activating/focusing/raising an EXISTING tab or page. " +
+      "Use vocabulary: 'tab', 'page', 'current tab' — NEVER 'window'. " +
+      "'Window' is browser-level vocabulary owned by Browser.* tools; do not use it here. " +
+      "Do NOT generate messages about opening new tabs, creating windows, resizing, or navigating — those belong to other tools.",
   },
   "DOM.setFileInputFiles": {
     description: "Upload a file to a file input element",
@@ -298,12 +391,15 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "Use realistic file paths with common extensions (.jpg, .pdf, .png, .csv, .xlsx, .doc).",
   },
   "Emulation.setEmulatedMedia": {
-    description: "Switch media type (dark mode, print preview, reduced motion)",
+    description:
+      "Emulate display/media type (dark mode, print media, reduced motion)",
     examples: [
       "switch to dark mode",
-      "show print preview",
+      "render the page in print media mode",
+      "show print preview rendering",
       "enable reduced motion",
       "switch to light color scheme",
+      "emulate print CSS styles",
     ],
     paramHints:
       "media: 'screen' or 'print' (or empty string to reset). " +
@@ -311,6 +407,10 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "{name: 'prefers-color-scheme', value: 'dark'}, " +
       "{name: 'prefers-reduced-motion', value: 'reduce'}, " +
       "{name: 'prefers-color-scheme', value: 'light'}.",
+    constraint:
+      "Only for emulating the DISPLAY/MEDIA TYPE the page renders in on screen (dark/light mode, print CSS, reduced motion). " +
+      "Does NOT produce a file. 'Show print preview' means render the page with print CSS — this tool. " +
+      "'Save/export/print as PDF' produces a PDF file — that's Page.printToPDF, not this tool.",
   },
   "Emulation.clearDeviceMetricsOverride": {
     description: "Reset viewport / device emulation to defaults",
@@ -343,10 +443,15 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "simulate a flaky connection",
     ],
     paramHints:
+      "ALL FOUR are REQUIRED in every call: offline, latency, downloadThroughput, uploadThroughput. " +
       "offline: true/false. " +
-      "latency: milliseconds (e.g. 100 for 3G, 0 for fast). " +
-      "downloadThroughput: bytes per second (-1 for no limit, 750000 for 3G). " +
-      "uploadThroughput: bytes per second (-1 for no limit, 250000 for 3G).",
+      "latency: milliseconds (100 for 3G, 0 when not throttled). " +
+      "downloadThroughput: bytes/sec (-1 for no limit, 750000 for 3G, 0 when offline). " +
+      "uploadThroughput: bytes/sec (-1 for no limit, 250000 for 3G, 0 when offline). " +
+      "Templates — use these exact shapes for the minimal intents: " +
+      "'go offline' → {offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0}; " +
+      "'restore / reset network / go back online' → {offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1}; " +
+      "'slow 3G' → {offline: false, latency: 100, downloadThroughput: 750000, uploadThroughput: 250000}.",
   },
   "Target.createTarget": {
     description: "Open a new tab / page",
@@ -501,6 +606,37 @@ Output a JSON array of exactly ${n} objects. Each object has:
 Output ONLY the JSON array, no other text.`;
 }
 
+function retryDelayMs(err: unknown, retry: number): number {
+  const fallback = Math.min(60_000 * 2 ** (retry - 1), 5 * 60_000);
+  if (!(err instanceof Anthropic.APIError)) return fallback;
+  const headers = (err as any).headers;
+  const hdr = headers?.["retry-after"] ?? headers?.get?.("retry-after");
+  const seconds = Number(hdr);
+  if (Number.isFinite(seconds) && seconds > 0) return seconds * 1000 + 1000;
+  return fallback;
+}
+
+async function withRateLimitRetry<T>(
+  op: () => Promise<T>,
+  label: string,
+  maxRetries = 4,
+): Promise<T> {
+  for (let retry = 0; ; retry++) {
+    try {
+      return await op();
+    } catch (err) {
+      const isRateLimit =
+        err instanceof Anthropic.APIError && err.status === 429;
+      if (!isRateLimit || retry >= maxRetries) throw err;
+      const waitMs = retryDelayMs(err, retry + 1);
+      console.error(
+        `\n  ${label}: 429 — waiting ${Math.round(waitMs / 1000)}s (retry ${retry + 1}/${maxRetries})`,
+      );
+      await Bun.sleep(waitMs);
+    }
+  }
+}
+
 async function generateForTool(
   client: Anthropic,
   toolName: string,
@@ -512,12 +648,16 @@ async function generateForTool(
 ): Promise<{ examples: GeneratedExample[]; responseId: string }> {
   const prompt = buildPrompt(toolName, toolSchema, config, n);
 
-  const response = await client.messages.create({
-    model,
-    max_tokens: 8192,
-    temperature,
-    messages: [{ role: "user", content: prompt }],
-  });
+  const response = await withRateLimitRetry(
+    () =>
+      client.messages.create({
+        model,
+        max_tokens: 8192,
+        temperature,
+        messages: [{ role: "user", content: prompt }],
+      }),
+    toolName,
+  );
 
   const first = response.content[0];
   const text = first?.type === "text" ? first.text : "";
@@ -581,6 +721,52 @@ function typeMatches(expectedType: string, value: unknown): boolean {
   }
 }
 
+function validateAgainstSchema(
+  path: string,
+  value: unknown,
+  propSchema: any,
+): string[] {
+  if (value === null || value === undefined) return [];
+
+  if (propSchema.type && !typeMatches(propSchema.type, value)) {
+    return [
+      `Type mismatch at "${path}": expected ${propSchema.type}, got ${typeof value}`,
+    ];
+  }
+
+  const errors: string[] = [];
+
+  if (Array.isArray(propSchema.enum) && !propSchema.enum.includes(value)) {
+    errors.push(
+      `Invalid enum value at "${path}": "${value}" not in [${propSchema.enum.join(", ")}]`,
+    );
+  }
+
+  if (
+    propSchema.type === "object" &&
+    propSchema.properties &&
+    typeof value === "object" &&
+    !Array.isArray(value)
+  ) {
+    for (const [key, val] of Object.entries(value as Record<string, unknown>)) {
+      const sub = propSchema.properties[key];
+      if (sub) {
+        errors.push(...validateAgainstSchema(`${path}.${key}`, val, sub));
+      }
+    }
+  }
+
+  if (propSchema.type === "array" && propSchema.items && Array.isArray(value)) {
+    for (let i = 0; i < value.length; i++) {
+      errors.push(
+        ...validateAgainstSchema(`${path}[${i}]`, value[i], propSchema.items),
+      );
+    }
+  }
+
+  return errors;
+}
+
 function validateExample(
   toolName: string,
   ex: GeneratedExample,
@@ -606,12 +792,7 @@ function validateExample(
       errors.push(`Unknown param "${key}" for ${toolName}`);
       continue;
     }
-    const expectedType = params[key]?.type;
-    if (expectedType && !typeMatches(expectedType, ex.arguments[key])) {
-      errors.push(
-        `Type mismatch for "${key}": expected ${expectedType}, got ${typeof ex.arguments[key]}`,
-      );
-    }
+    errors.push(...validateAgainstSchema(key, ex.arguments[key], params[key]));
   }
 
   for (const required of requiredParams) {
@@ -771,7 +952,6 @@ async function main() {
     },
   );
 
-  const singleStep: Conversation[] = [];
   let totalGenerated = 0;
   let totalDropped = 0;
   const dropReasons: Record<string, number> = {};
@@ -779,9 +959,10 @@ async function main() {
     string,
     { response_id: string; kept: number; dropped: number; error?: string }
   > = {};
+  const newConversations: Conversation[] = [];
 
   for (const r of results) {
-    singleStep.push(...r.conversations);
+    newConversations.push(...r.conversations);
     totalGenerated += r.kept;
     totalDropped += r.dropped;
     for (const [k, v] of Object.entries(r.dropReasons)) {
@@ -794,6 +975,47 @@ async function main() {
       ...(r.error ? { error: r.error } : {}),
     };
   }
+
+  // Partial regen: when --tools is a strict subset of the configured tool set,
+  // preserve existing single-step.json entries for tools we didn't touch and
+  // merge manifest entries. Full regen (no --tools flag or all tools listed)
+  // replaces everything.
+  const allToolNames = new Set(Object.keys(USER_FACING_TOOLS));
+  const regeneratedTools = new Set(toolsToGenerate);
+  const isPartialRegen = toolsToGenerate.length < allToolNames.size;
+
+  let preservedExamples: Conversation[] = [];
+  let preservedManifestTools: Record<string, unknown> = {};
+  if (isPartialRegen) {
+    const existingDataFile = Bun.file(join(OUTPUT, "single-step.json"));
+    if (await existingDataFile.exists()) {
+      const existing: Conversation[] = JSON.parse(
+        await existingDataFile.text(),
+      );
+      preservedExamples = existing.filter((conv) => {
+        const name = conv.find((m) => m.role === "assistant")?.tool_calls?.[0]
+          ?.function.name;
+        return name ? !regeneratedTools.has(name) : false;
+      });
+    }
+    const existingManifestFile = Bun.file(
+      join(OUTPUT, "generation-manifest.json"),
+    );
+    if (await existingManifestFile.exists()) {
+      const existingManifest = JSON.parse(await existingManifestFile.text());
+      for (const [tool, entry] of Object.entries(
+        (existingManifest.tools ?? {}) as Record<string, unknown>,
+      )) {
+        if (!regeneratedTools.has(tool)) preservedManifestTools[tool] = entry;
+      }
+    }
+  }
+
+  const singleStep: Conversation[] = [
+    ...preservedExamples,
+    ...newConversations,
+  ];
+  const mergedManifestTools = { ...preservedManifestTools, ...manifestTools };
 
   // Bun.write creates parent directories as needed.
   await Bun.write(
@@ -809,12 +1031,43 @@ async function main() {
     per_tool_requested: args.perTool,
     started_at: startedAt,
     finished_at: new Date().toISOString(),
-    tools: manifestTools,
+    tools: mergedManifestTools,
   };
   await Bun.write(
     join(OUTPUT, "generation-manifest.json"),
     JSON.stringify(manifest, null, 2),
   );
+
+  if (isPartialRegen) {
+    console.log(
+      `\nPartial regen: ${toolsToGenerate.length}/${allToolNames.size} tools regenerated, ` +
+        `preserved ${preservedExamples.length} examples from ${Object.keys(preservedManifestTools).length} untouched tools`,
+    );
+  }
+
+  // Per-tool summary — failed first, then by kept ascending so the weakest
+  // tools float to the top regardless of concurrency-scrambled log order.
+  const failedCount = results.filter((r) => r.error).length;
+  const header = `Per-tool results (${results.length - failedCount}/${results.length} completed${failedCount > 0 ? `, ${failedCount} FAILED` : ""}):`;
+  console.log(`\n${header}`);
+  const nameWidth = Math.max(
+    ...results.map((r) => r.toolName.length),
+    "Tool".length,
+  );
+  const sortedResults = [...results].sort((a, b) => {
+    if (!!a.error !== !!b.error) return a.error ? -1 : 1;
+    return a.kept - b.kept;
+  });
+  for (const r of sortedResults) {
+    const name = r.toolName.padEnd(nameWidth);
+    if (r.error) {
+      console.log(`  FAIL  ${name}  — ${r.error}`);
+    } else {
+      console.log(
+        `  OK    ${name}  ${String(r.kept).padStart(3)} kept / ${String(r.dropped).padStart(3)} dropped`,
+      );
+    }
+  }
 
   console.log(
     `\nDone: ${totalGenerated} examples generated, ${totalDropped} dropped`,
@@ -829,6 +1082,7 @@ async function main() {
   }
   console.log(`Written to ${OUTPUT}/single-step.json`);
   console.log(`Manifest:  ${OUTPUT}/generation-manifest.json`);
+  if (failedCount > 0) process.exitCode = 1;
 }
 
 main().catch((err) => {

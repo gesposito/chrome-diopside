@@ -1,0 +1,149 @@
+{
+  "model": "claude-sonnet-4-6",
+  "temperature": 0.7,
+  "per_tool_requested": 50,
+  "started_at": "2026-04-17T15:44:11.085Z",
+  "finished_at": "2026-04-17T15:44:48.912Z",
+  "tools": {
+    "Page.navigate": {
+      "response_id": "msg_01LnwjiLuE3p5EgaFw45fubH",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Page.reload": {
+      "response_id": "msg_019FbBJTSdss3yvmCoA3ByYR",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Page.navigateToHistoryEntry": {
+      "response_id": "msg_01FGqVH8YXi7rhPChdbPnL7E",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Page.printToPDF": {
+      "response_id": "msg_011YgsHijt3zxSRyVrKvQdBa",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Page.handleJavaScriptDialog": {
+      "response_id": "msg_015qKpR3u9yFRHoz4rrcCCQS",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Input.dispatchMouseEvent": {
+      "response_id": "msg_017ZZ8S1efj1H1USWhqLLkto",
+      "kept": 51,
+      "dropped": 0
+    },
+    "Input.dispatchKeyEvent": {
+      "response_id": "msg_011viF531S13iJq99rQWAero",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Input.insertText": {
+      "response_id": "msg_01VY27GQm6i4Xpub5K8rWBQ1",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Input.dispatchTouchEvent": {
+      "response_id": "msg_01TJGqif8QrLoByFboc58e2Y",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Emulation.setGeolocationOverride": {
+      "response_id": "msg_01AbhZBGQVdYpyDZESbmXkvs",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Network.getCookies": {
+      "response_id": "msg_01LwmQga3WR2C27x2NebAzfs",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Network.setCookies": {
+      "response_id": "msg_01QvYMDfS7xaywn21qvVRLdC",
+      "kept": 51,
+      "dropped": 0
+    },
+    "Network.deleteCookies": {
+      "response_id": "msg_01XuncRzTmdKADQm1QhcTjQt",
+      "kept": 50,
+      "dropped": 0
+    },
+    "DOM.scrollIntoViewIfNeeded": {
+      "response_id": "msg_01A8CWoqMeaMrtSmqCBtkBxx",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Emulation.setLocaleOverride": {
+      "response_id": "msg_011UVWPgDfxnibDXdWwwkKu5",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Page.addScriptToEvaluateOnNewDocument": {
+      "response_id": "msg_01AsnPewYdtRJP2SbjaQ6Sqs",
+      "kept": 50,
+      "dropped": 0
+    },
+    "DOM.setFileInputFiles": {
+      "response_id": "msg_01QvouPKuL831oipoWzaTUT9",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Emulation.setEmulatedMedia": {
+      "response_id": "msg_01NhE7WJyatUXTsWZoPU3MNq",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Emulation.clearDeviceMetricsOverride": {
+      "response_id": "msg_01WMbdrp2oTqPytA8HQ2v3XA",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Input.dispatchDragEvent": {
+      "response_id": "msg_01Gu411KSNCU7HW6nFkHPCng",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Network.emulateNetworkConditions": {
+      "response_id": "msg_015i3qmT7zC8o9j3oKF3UDUH",
+      "kept": 51,
+      "dropped": 0
+    },
+    "Target.createTarget": {
+      "response_id": "msg_01Tv5Hip6gnerG3MiGQaZ5Mo",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Page.bringToFront": {
+      "response_id": "msg_01UySY72mYe2mBSLoy2WcrTS",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Page.close": {
+      "response_id": "msg_013kNNvadnXLvVkqMLYrSZAC",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Browser.close": {
+      "response_id": "msg_012jLK5P6cJvFpthzjyiXHUT",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Emulation.setUserAgentOverride": {
+      "response_id": "msg_016d1nCthy7GsgMwiz1FB6mn",
+      "kept": 51,
+      "dropped": 0
+    },
+    "Emulation.setDeviceMetricsOverride": {
+      "response_id": "msg_01McxgFk4HZmfMVg7kAggVfq",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Browser.setWindowBounds": {
+      "response_id": "msg_01NvZdfpkcJKFUB2Gw9V5rrm",
+      "kept": 51,
+      "dropped": 0
+    }
+  }
+}

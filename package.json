@@ -13,6 +13,8 @@
     "eval:remote": "bun scripts/eval.ts --remote",
     "eval:fetch": "bun scripts/eval.ts --fetch",
     "eval:exec": "bun scripts/eval-exec.ts",
+    "eval:analyze": "bun scripts/analyze-eval.ts",
+    "eval:baseline": "bun scripts/analyze-eval.ts --snapshot",
     "sweep": "bun scripts/sweep.ts",
     "train": "bun scripts/train.ts",
     "push": "bun scripts/push-lora.ts",

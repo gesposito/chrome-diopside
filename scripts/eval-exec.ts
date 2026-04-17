@@ -12,8 +12,7 @@
  *   bun run eval:exec --predictions <path>   # skip inference, use saved predictions
  */
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { join } from "node:path";
 import {
   SYSTEM_MSG,
   loadModels,
@@ -89,6 +88,16 @@ interface ExecJudgedSample {
   // Execution results
   expectedExec: CdpResult;
   predictedExec: CdpResult;
+  // True when the tool is in SKIP_EXECUTION and we didn't actually run the
+  // CDP call. expectedExec/predictedExec report ok: true in that case, so
+  // these flags are the only honest signal of "not actually executed."
+  expectedSkipped: boolean;
+  predictedSkipped: boolean;
+  // True when a pre-execution setup step failed. Distinguishes harness-fault
+  // failures (setup-commands broke before we could run the real CDP call)
+  // from model-fault failures (predicted command itself errored).
+  expectedSetupFailed: boolean;
+  predictedSetupFailed: boolean;
 }
 
 interface ExecMetrics {
@@ -97,6 +106,10 @@ interface ExecMetrics {
   execution: {
     expectedSucceeded: number;
     predictedSucceeded: number;
+    expectedSkipped: number;
+    predictedSkipped: number;
+    expectedSetupFailed: number;
+    predictedSetupFailed: number;
     matchedAndExecuted: number;
     matchedButFailed: number;
     mismatchedButExecuted: number;
@@ -110,6 +123,7 @@ interface ExecMetrics {
       paramsMatch: number;
       expectedExec: number;
       predictedExec: number;
+      predictedSkipped: number;
     }
   >;
 }
@@ -190,12 +204,12 @@ function shuffleInPlace<T>(arr: T[], seed: number): void {
   }
 }
 
-function loadTestSplit(maxExamples?: number): EvalSample[] {
+async function loadTestSplit(maxExamples?: number): Promise<EvalSample[]> {
   const singleStep: Conversation[] = JSON.parse(
-    readFileSync(join(DATASET_DIR, "single-step.json"), "utf-8"),
+    await Bun.file(join(DATASET_DIR, "single-step.json")).text(),
   );
   const multiStep: Conversation[] = JSON.parse(
-    readFileSync(join(DATASET_DIR, "multi-step.json"), "utf-8"),
+    await Bun.file(join(DATASET_DIR, "multi-step.json")).text(),
   );
 
   const all: Conversation[] = [...singleStep, ...multiStep];
@@ -225,12 +239,15 @@ function loadTestSplit(maxExamples?: number): EvalSample[] {
   return maxExamples ? samples.slice(0, maxExamples) : samples;
 }
 
-function loadAllTools(): ToolSchema[] {
-  return JSON.parse(readFileSync(join(DATASET_DIR, "tools.json"), "utf-8"));
+async function loadAllTools(): Promise<ToolSchema[]> {
+  return JSON.parse(await Bun.file(join(DATASET_DIR, "tools.json")).text());
 }
 
 // ── String-match judging (same as eval.ts) ────────────────────────��────────
 
+// Multi-step conversations are collapsed to their first tool call: we only
+// compare expected[0] vs predicted[0]. Same behaviour as eval.ts — broader
+// alignment (e.g., multi-call matching) would need a separate scorer.
 function judge(
   expected: ParsedToolCall[],
   predicted: ParsedToolCall[],
@@ -239,8 +256,8 @@ function judge(
   if (expected.length === 0 || predicted.length === 0) {
     return { toolMatch: false, paramsMatch: false };
   }
-  const exp = expected[0];
-  const pred = predicted[0];
+  const exp = expected[0]!;
+  const pred = predicted[0]!;
   const toolMatch = exp.name === pred.name;
   if (!toolMatch) return { toolMatch: false, paramsMatch: false };
   const schema = toolSchemas.get(pred.name);
@@ -336,7 +353,12 @@ async function cdpWithTimeout(
   const result = await Promise.race([
     view.cdp(method, params),
     new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error(`cdp timeout: ${method}`)), timeoutMs),
+      setTimeout(() => {
+        const paramStr = JSON.stringify(params);
+        const summary =
+          paramStr.length > 120 ? `${paramStr.slice(0, 117)}...` : paramStr;
+        reject(new Error(`cdp timeout: ${method} ${summary} (${timeoutMs}ms)`));
+      }, timeoutMs),
     ),
   ]);
   return result;
@@ -365,7 +387,11 @@ async function resolveRuntimeArgs(
         if (node?.nodeId) {
           return { ...args, nodeId: node.nodeId };
         }
-      } catch {}
+      } catch (e) {
+        console.error(
+          `  resolveRuntimeArgs(${method}) failed, using unpatched args: ${e instanceof Error ? e.message : String(e)}`,
+        );
+      }
       return args;
     }
 
@@ -380,7 +406,11 @@ async function resolveRuntimeArgs(
         if (node?.nodeId) {
           return { ...args, nodeId: node.nodeId };
         }
-      } catch {}
+      } catch (e) {
+        console.error(
+          `  resolveRuntimeArgs(${method}) failed, using unpatched args: ${e instanceof Error ? e.message : String(e)}`,
+        );
+      }
       return args;
     }
 
@@ -397,7 +427,11 @@ async function resolveRuntimeArgs(
           // Pick the first entry (go back to start)
           return { ...args, entryId: entries[0].id };
         }
-      } catch {}
+      } catch (e) {
+        console.error(
+          `  resolveRuntimeArgs(${method}) failed, using unpatched args: ${e instanceof Error ? e.message : String(e)}`,
+        );
+      }
       return args;
     }
 
@@ -441,6 +475,10 @@ function computeMetrics(judged: ExecJudgedSample[]): ExecMetrics {
     execution: {
       expectedSucceeded: 0,
       predictedSucceeded: 0,
+      expectedSkipped: 0,
+      predictedSkipped: 0,
+      expectedSetupFailed: 0,
+      predictedSetupFailed: 0,
       matchedAndExecuted: 0,
       matchedButFailed: 0,
       mismatchedButExecuted: 0,
@@ -454,6 +492,10 @@ function computeMetrics(judged: ExecJudgedSample[]): ExecMetrics {
     if (s.paramsMatch) metrics.stringMatch.paramsMatch++;
     if (s.expectedExec.ok) metrics.execution.expectedSucceeded++;
     if (s.predictedExec.ok) metrics.execution.predictedSucceeded++;
+    if (s.expectedSkipped) metrics.execution.expectedSkipped++;
+    if (s.predictedSkipped) metrics.execution.predictedSkipped++;
+    if (s.expectedSetupFailed) metrics.execution.expectedSetupFailed++;
+    if (s.predictedSetupFailed) metrics.execution.predictedSetupFailed++;
 
     if (s.toolMatch && s.predictedExec.ok)
       metrics.execution.matchedAndExecuted++;
@@ -472,14 +514,16 @@ function computeMetrics(judged: ExecJudgedSample[]): ExecMetrics {
         paramsMatch: 0,
         expectedExec: 0,
         predictedExec: 0,
+        predictedSkipped: 0,
       };
     }
-    const pm = metrics.perMethod[method];
+    const pm = metrics.perMethod[method]!;
     pm.total++;
     if (s.toolMatch) pm.toolMatch++;
     if (s.paramsMatch) pm.paramsMatch++;
     if (s.expectedExec.ok) pm.expectedExec++;
     if (s.predictedExec.ok) pm.predictedExec++;
+    if (s.predictedSkipped) pm.predictedSkipped++;
   }
 
   return metrics;
@@ -502,9 +546,27 @@ function buildReport(
   const sm = metrics.stringMatch;
   const ex = metrics.execution;
 
+  const predExecuted = t - ex.predictedSkipped;
+  const expExecuted = t - ex.expectedSkipped;
+
   lines.push("# Execution-Based Eval");
   lines.push("");
   lines.push(`Test set: ${t} examples`);
+  lines.push("");
+  lines.push("### Caveats");
+  lines.push("");
+  lines.push(
+    '- **Skipped commands count as "ok" in the raw rates.** Tools in ' +
+      "`SKIP_EXECUTION` (`Page.navigateToHistoryEntry`, `Browser.setWindowBounds`, " +
+      "`DOM.scrollIntoViewIfNeeded`) are marked successful without running. The " +
+      '"excluding skipped" rows below show the real execution rate.',
+  );
+  lines.push(
+    "- **`Page.navigate` URLs are rewritten.** Any non-`data:` / non-`about:` / " +
+      "non-`http://localhost` URL is replaced with a `data:text/html,…` URI before " +
+      "execution, so `Page.navigate`'s Predicted-exec rate measures tool-selection, " +
+      "not URL correctness or DNS resolution.",
+  );
   lines.push("");
 
   // Summary
@@ -519,10 +581,28 @@ function buildReport(
     `| String match — required params | All required params from the schema present in prediction | ${pct(sm.paramsMatch, t)} |`,
   );
   lines.push(
-    `| Execution — expected | Ground-truth CDP command runs successfully in real Chrome | ${pct(ex.expectedSucceeded, t)} |`,
+    `| Execution — expected (raw) | Ground-truth CDP command runs (skipped tools count as success) | ${pct(ex.expectedSucceeded, t)} |`,
   );
   lines.push(
-    `| Execution — predicted | Predicted CDP command runs successfully in real Chrome | ${pct(ex.predictedSucceeded, t)} |`,
+    `| Execution — expected (excluding skipped) | Ground-truth runs, over ${expExecuted} actually-executed samples | ${pct(ex.expectedSucceeded - ex.expectedSkipped, expExecuted)} |`,
+  );
+  lines.push(
+    `| Execution — predicted (raw) | Predicted CDP command runs (skipped tools count as success) | ${pct(ex.predictedSucceeded, t)} |`,
+  );
+  lines.push(
+    `| Execution — predicted (excluding skipped) | Predicted runs, over ${predExecuted} actually-executed samples | ${pct(ex.predictedSucceeded - ex.predictedSkipped, predExecuted)} |`,
+  );
+  lines.push(
+    `| Skipped — expected | Expected tool was in SKIP_EXECUTION | ${ex.expectedSkipped} |`,
+  );
+  lines.push(
+    `| Skipped — predicted | Predicted tool was in SKIP_EXECUTION | ${ex.predictedSkipped} |`,
+  );
+  lines.push(
+    `| Setup failed — expected | Harness-fault (pre-run setup command errored, not the model) | ${ex.expectedSetupFailed} |`,
+  );
+  lines.push(
+    `| Setup failed — predicted | Harness-fault (pre-run setup command errored, not the model) | ${ex.predictedSetupFailed} |`,
   );
   lines.push("");
 
@@ -556,19 +636,22 @@ function buildReport(
     "- **Expected exec**: % where the ground-truth command ran successfully in Chrome",
   );
   lines.push(
-    "- **Predicted exec**: % where the model's predicted command ran successfully in Chrome",
+    '- **Predicted exec**: % where the model\'s predicted command ran successfully in Chrome (raw — counts skipped tools as "success")',
+  );
+  lines.push(
+    "- **Skipped**: count of predicted tools in SKIP_EXECUTION (not actually run); inflates Predicted exec %",
   );
   lines.push("");
   lines.push(
-    "| Method | N | Tool match | Params | Expected exec | Predicted exec |",
+    "| Method | N | Tool match | Params | Expected exec | Predicted exec | Skipped |",
   );
-  lines.push("| --- | --- | --- | --- | --- | --- |");
+  lines.push("| --- | --- | --- | --- | --- | --- | --- |");
   const sorted = Object.entries(metrics.perMethod).sort(
     (a, b) => b[1].total - a[1].total,
   );
   for (const [method, m] of sorted) {
     lines.push(
-      `| ${method} | ${m.total} | ${pct(m.toolMatch, m.total)} | ${pct(m.paramsMatch, m.total)} | ${pct(m.expectedExec, m.total)} | ${pct(m.predictedExec, m.total)} |`,
+      `| ${method} | ${m.total} | ${pct(m.toolMatch, m.total)} | ${pct(m.paramsMatch, m.total)} | ${pct(m.expectedExec, m.total)} | ${pct(m.predictedExec, m.total)} | ${m.predictedSkipped} |`,
     );
   }
   lines.push("");
@@ -623,19 +706,26 @@ function buildReport(
 
 async function main() {
   const args = parseArgs();
-  mkdirSync(OUTPUT_DIR, { recursive: true });
 
   console.error("Loading dataset...");
-  const samples = loadTestSplit(args.maxExamples);
-  const allTools = loadAllTools();
+  const samples = await loadTestSplit(args.maxExamples);
+  const allTools = await loadAllTools();
   const toolSchemas = new Map(allTools.map((t) => [t.function.name, t]));
   console.error(`Test set: ${samples.length} examples`);
 
-  // Create browser
+  // Create browser. `browser` holds the current view/queue so helpers can
+  // swap them out in place when the view is destroyed, without threading
+  // let-bindings through the closure.
   console.error("Starting browser...");
   const emptyUrl = "data:text/html,<h1>ready</h1>";
-  let view = await createBrowser({ initialUrl: emptyUrl });
-  let queue = createQueue(view, NO_RETRY);
+  const initialView = await createBrowser({ initialUrl: emptyUrl });
+  const browser: {
+    view: InstanceType<typeof Bun.WebView>;
+    queue: CommandQueue;
+  } = {
+    view: initialView,
+    queue: createQueue(initialView, NO_RETRY),
+  };
 
   // Commands that destroy the browser/page — skip execution, just string-match.
   const DESTRUCTIVE_METHODS = new Set([
@@ -646,9 +736,24 @@ async function main() {
   ]);
 
   // Commands that can't be meaningfully executed in our eval environment
-  // without runtime state we can't reproduce (e.g. history entries tied to a
-  // real browsing session). Skip execution and only string-match.
-  const SKIP_EXECUTION = new Set(["Page.navigateToHistoryEntry"]);
+  // without runtime state we can't reproduce. Skip execution and only
+  // string-match, so these don't inflate the false-positive rate.
+  //   - Page.navigateToHistoryEntry: needs a real browsing session
+  //   - Browser.setWindowBounds: headless Chrome has no OS window with the
+  //     training-data windowIds; fails with "Browser window not found"
+  //   - DOM.scrollIntoViewIfNeeded: needs a nodeId resolved at runtime, which
+  //     training data correctly omits
+  //   - DOM.setFileInputFiles: same class as scrollIntoViewIfNeeded — needs a
+  //     runtime nodeId/backendNodeId/objectId
+  //   - Input.dispatchTouchEvent: touchEnd/touchMove require a prior touchStart
+  //     in the same session, which our stateless eval can't replay
+  const SKIP_EXECUTION = new Set([
+    "Page.navigateToHistoryEntry",
+    "Browser.setWindowBounds",
+    "DOM.scrollIntoViewIfNeeded",
+    "DOM.setFileInputFiles",
+    "Input.dispatchTouchEvent",
+  ]);
 
   // Some CDP commands (Page.close, Browser.close) destroy the view.
   // This helper recreates it when that happens. Bun.WebView may need
@@ -657,8 +762,10 @@ async function main() {
   async function ensureBrowserAlive() {
     // First try a cheap health check — if the page is responsive, reset it
     try {
-      await cdpWithTimeout(view, "Runtime.evaluate", { expression: "1" });
-      await resetBrowser(view, emptyUrl);
+      await cdpWithTimeout(browser.view, "Runtime.evaluate", {
+        expression: "1",
+      });
+      await resetBrowser(browser.view, emptyUrl);
       return;
     } catch {}
 
@@ -667,12 +774,14 @@ async function main() {
       try {
         if (attempt > 0) await Bun.sleep(200);
         try {
-          view.close();
+          browser.view.close();
         } catch {}
-        view = await createBrowser({ initialUrl: emptyUrl });
-        queue = createQueue(view, NO_RETRY);
+        browser.view = await createBrowser({ initialUrl: emptyUrl });
+        browser.queue = createQueue(browser.view, NO_RETRY);
         // Verify the new instance works
-        await cdpWithTimeout(view, "Runtime.evaluate", { expression: "1" });
+        await cdpWithTimeout(browser.view, "Runtime.evaluate", {
+          expression: "1",
+        });
         return;
       } catch {}
     }
@@ -696,13 +805,40 @@ async function main() {
     { raw: string; toolCalls: ParsedToolCall[] }
   > | null = null;
   if (args.predictionsPath) {
-    const preds = JSON.parse(readFileSync(args.predictionsPath, "utf-8"));
-    savedPredictions = new Map(
-      preds.map((p: any) => [
-        p.id,
-        { raw: p.raw, toolCalls: p.tool_calls ?? p.toolCalls ?? [] },
-      ]),
+    const preds: unknown = JSON.parse(
+      await Bun.file(args.predictionsPath).text(),
     );
+    if (!Array.isArray(preds)) {
+      throw new Error(
+        `Predictions file must be a JSON array: ${args.predictionsPath}`,
+      );
+    }
+    savedPredictions = new Map();
+    for (let idx = 0; idx < preds.length; idx++) {
+      const p = preds[idx];
+      if (!p || typeof p !== "object") {
+        throw new Error(`Predictions[${idx}]: not an object`);
+      }
+      const { id, raw } = p as { id?: unknown; raw?: unknown };
+      const toolCalls =
+        (p as { tool_calls?: unknown; toolCalls?: unknown }).tool_calls ??
+        (p as { tool_calls?: unknown; toolCalls?: unknown }).toolCalls;
+      if (typeof id !== "number") {
+        throw new Error(`Predictions[${idx}]: missing numeric "id"`);
+      }
+      if (typeof raw !== "string") {
+        throw new Error(`Predictions[${idx}] id=${id}: "raw" must be a string`);
+      }
+      if (!Array.isArray(toolCalls)) {
+        throw new Error(
+          `Predictions[${idx}] id=${id}: "tool_calls"/"toolCalls" must be an array`,
+        );
+      }
+      savedPredictions.set(id, {
+        raw,
+        toolCalls: toolCalls as ParsedToolCall[],
+      });
+    }
   }
 
   // Run evaluation
@@ -762,38 +898,67 @@ async function main() {
       error: "no predicted command",
       latencyMs: 0,
     };
+    let expectedSkipped = false;
+    let predictedSkipped = false;
+    let expectedSetupFailed = false;
+    let predictedSetupFailed = false;
+
+    // Runs the setup commands for `method` (if any) and reports
+    // whether they all succeeded. A setup step that returns ok:false
+    // or throws is surfaced here so the caller can distinguish
+    // harness-fault from model-fault failures.
+    async function runSetup(
+      method: string,
+    ): Promise<{ ok: true } | { ok: false; error: string }> {
+      const setup = getSetupCommands(method);
+      if (!setup) return { ok: true };
+      try {
+        for (const cmd of setup) {
+          const r = await browser.queue.execute(cmd.method, cmd.params);
+          if (!r.ok) {
+            return {
+              ok: false,
+              error: `${cmd.method} returned error: ${r.error}`,
+            };
+          }
+        }
+        if (method === "Page.handleJavaScriptDialog") {
+          await Bun.sleep(150);
+        }
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: e instanceof Error ? e.message : String(e) };
+      }
+    }
 
     async function runExecution() {
       // Reset browser state
       await ensureBrowserAlive();
 
       // --- Expected ---
-      const setup = getSetupCommands(expectedMethod);
-      if (setup) {
-        for (const cmd of setup) {
-          await queue.execute(cmd.method, cmd.params);
-        }
-        if (expectedMethod === "Page.handleJavaScriptDialog") {
-          await Bun.sleep(150);
-        }
-      }
-
-      if (sample.expected.length > 0) {
-        const exp = sample.expected[0];
+      const expSetup = await runSetup(expectedMethod);
+      if (!expSetup.ok) {
+        expectedSetupFailed = true;
+        expectedExec = {
+          ok: false,
+          error: `setup: ${expSetup.error}`,
+          latencyMs: 0,
+        };
+        console.error(
+          `  setup failed (expected ${expectedMethod}): ${expSetup.error}`,
+        );
+      } else if (sample.expected.length > 0) {
+        const exp = sample.expected[0]!;
         if (SKIP_EXECUTION.has(exp.name)) {
-          expectedExec = {
-            ok: true,
-            error: undefined,
-            latencyMs: 0,
-            data: { skipped: true },
-          } as any;
+          expectedSkipped = true;
+          expectedExec = { ok: true, error: undefined, latencyMs: 0 };
         } else {
           const patchedArgs = await resolveRuntimeArgs(
             exp.name,
             exp.arguments as Record<string, unknown>,
-            view,
+            browser.view,
           );
-          expectedExec = await queue.execute(exp.name, patchedArgs);
+          expectedExec = await browser.queue.execute(exp.name, patchedArgs);
         }
       }
 
@@ -803,32 +968,29 @@ async function main() {
 
       // --- Predicted ---
       await ensureBrowserAlive();
-      const predSetup = getSetupCommands(predictedMethod);
-      if (predSetup) {
-        for (const cmd of predSetup) {
-          await queue.execute(cmd.method, cmd.params);
-        }
-        if (predictedMethod === "Page.handleJavaScriptDialog") {
-          await Bun.sleep(150);
-        }
-      }
-
-      if (predicted.length > 0) {
-        const pred = predicted[0];
+      const predSetup = await runSetup(predictedMethod);
+      if (!predSetup.ok) {
+        predictedSetupFailed = true;
+        predictedExec = {
+          ok: false,
+          error: `setup: ${predSetup.error}`,
+          latencyMs: 0,
+        };
+        console.error(
+          `  setup failed (predicted ${predictedMethod}): ${predSetup.error}`,
+        );
+      } else if (predicted.length > 0) {
+        const pred = predicted[0]!;
         if (SKIP_EXECUTION.has(pred.name)) {
-          predictedExec = {
-            ok: true,
-            error: undefined,
-            latencyMs: 0,
-            data: { skipped: true },
-          } as any;
+          predictedSkipped = true;
+          predictedExec = { ok: true, error: undefined, latencyMs: 0 };
         } else {
           const patchedArgs = await resolveRuntimeArgs(
             pred.name,
             pred.arguments as Record<string, unknown>,
-            view,
+            browser.view,
           );
-          predictedExec = await queue.execute(pred.name, patchedArgs);
+          predictedExec = await browser.queue.execute(pred.name, patchedArgs);
         }
       }
 
@@ -857,12 +1019,20 @@ async function main() {
         };
       }
       try {
-        view.close();
-      } catch {}
+        browser.view.close();
+      } catch (closeErr) {
+        console.error(
+          `  browser.view.close failed: ${closeErr instanceof Error ? closeErr.message : String(closeErr)}`,
+        );
+      }
       try {
-        view = await createBrowser({ initialUrl: emptyUrl });
-        queue = createQueue(view, NO_RETRY);
-      } catch {}
+        browser.view = await createBrowser({ initialUrl: emptyUrl });
+        browser.queue = createQueue(browser.view, NO_RETRY);
+      } catch (recreateErr) {
+        console.error(
+          `  browser recreate failed: ${recreateErr instanceof Error ? recreateErr.message : String(recreateErr)}`,
+        );
+      }
     }
 
     const predName = predicted[0]?.name ?? "<none>";
@@ -881,6 +1051,10 @@ async function main() {
       paramsMatch,
       expectedExec,
       predictedExec,
+      expectedSkipped,
+      predictedSkipped,
+      expectedSetupFailed,
+      predictedSetupFailed,
     });
   }
 
@@ -889,9 +1063,11 @@ async function main() {
   const failures = judged.filter((s) => !s.toolMatch || !s.predictedExec.ok);
   const reportMd = buildReport(metrics, failures, args.maxFailures);
 
-  mkdirSync(OUTPUT_DIR, { recursive: true });
-  writeFileSync(EXEC_REPORT_MD, reportMd);
-  writeFileSync(EXEC_REPORT_JSON, JSON.stringify({ metrics, judged }, null, 2));
+  await Bun.write(EXEC_REPORT_MD, reportMd);
+  await Bun.write(
+    EXEC_REPORT_JSON,
+    JSON.stringify({ metrics, judged }, null, 2),
+  );
 
   // Print summary
   const t = metrics.total;
@@ -904,11 +1080,19 @@ async function main() {
   console.error(
     `String match — required params present in prediction:      ${pct(sm.paramsMatch, t)}`,
   );
+  const expExecuted = t - ex.expectedSkipped;
+  const predExecuted = t - ex.predictedSkipped;
   console.error(
-    `Execution    — ground-truth CDP command runs in Chrome:    ${pct(ex.expectedSucceeded, t)}`,
+    `Execution    — ground-truth runs in Chrome (raw):          ${pct(ex.expectedSucceeded, t)}`,
   );
   console.error(
-    `Execution    — predicted CDP command runs in Chrome:       ${pct(ex.predictedSucceeded, t)}`,
+    `Execution    — ground-truth runs (excl. ${ex.expectedSkipped} skipped):          ${pct(ex.expectedSucceeded - ex.expectedSkipped, expExecuted)}`,
+  );
+  console.error(
+    `Execution    — predicted runs in Chrome (raw):             ${pct(ex.predictedSucceeded, t)}`,
+  );
+  console.error(
+    `Execution    — predicted runs (excl. ${ex.predictedSkipped} skipped):             ${pct(ex.predictedSucceeded - ex.predictedSkipped, predExecuted)}`,
   );
   console.error(
     `Combined     — right tool AND command executes:            ${pct(ex.matchedAndExecuted, t)}`,
@@ -921,7 +1105,7 @@ async function main() {
 
   // Cleanup
   try {
-    closeBrowser(view);
+    closeBrowser(browser.view);
   } catch {}
 }
 
