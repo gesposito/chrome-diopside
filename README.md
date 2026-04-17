@@ -30,6 +30,8 @@ bun run pipeline                # interactive pipeline control panel
 bun run eval:remote          # trigger string-match eval on Cerebrium GPU
 bun run eval:fetch           # fetch results + write report
 bun run eval:exec            # execution-based eval against real Chrome
+bun run eval:analyze         # confusion pairs + FP breakdown (diffs vs baseline if present)
+bun run eval:baseline        # snapshot current report to diff future runs against
 
 # ── Ship ─────────────────────────────────────────────────────
 bun run push <wandb_run_id>  # push winning LoRA to HuggingFace Hub
@@ -225,10 +227,10 @@ Earlier versions worked around this by subsetting tools per example (correct too
 
 The model learns parameter formats from training examples instead of reading them from the prompt. This follows the pattern used by Gorilla and ToolLLaMA for small models on fixed APIs.
 
-| Approach | Tools per prompt | Train ↔ inference match | Tool match accuracy |
-|---|---|---|---|
-| Subsetting + embedding pre-filter (legacy) | ~8 (semantic) | mismatched | 62.6% (exec) |
-| **Baked-in compressed schemas** | **All 63** | **matched** | **82.6% (exec)** |
+| Approach                                   | Tools per prompt | Train ↔ inference match | Tool match accuracy |
+| ------------------------------------------ | ---------------- | ----------------------- | ------------------- |
+| Subsetting + embedding pre-filter (legacy) | ~8 (semantic)    | mismatched              | 62.6% (exec)        |
+| **Baked-in compressed schemas**            | **All 63**       | **matched**             | **82.6% (exec)**    |
 
 > **Important:** examples must be formatted to text BEFORE creating a HuggingFace `Dataset`. `Dataset.from_list()` infers a unified schema across all examples' nested tool_call arguments, padding missing keys with `None`. This silently reintroduces null pollution even if the source JSON is clean. See the `[dataset] sanity check` log in `main.py` which catches this.
 
@@ -236,15 +238,15 @@ The model learns parameter formats from training examples instead of reading the
 
 These are baked into `main.py` and verified on L40 (48 GB):
 
-| Setting | Value | Why |
-|---|---|---|
-| `batch_size` | 1 | Larger batches OOM with long sequences |
-| `gradient_accumulation_steps` | 8 | Effective batch size of 8 |
-| `lora_r` | 32 | Sufficient for 270M model |
-| `lora_alpha` | 64 | 2× rank |
-| `max_seq_length` | 8192 | Fits all 63 compressed tools + conversation |
-| `num_train_epochs` | 3 | Loss plateaus around epoch 2-3 |
-| `learning_rate` | 2e-4 | Standard for LoRA on small models |
+| Setting                       | Value | Why                                         |
+| ----------------------------- | ----- | ------------------------------------------- |
+| `batch_size`                  | 1     | Larger batches OOM with long sequences      |
+| `gradient_accumulation_steps` | 8     | Effective batch size of 8                   |
+| `lora_r`                      | 32    | Sufficient for 270M model                   |
+| `lora_alpha`                  | 64    | 2× rank                                     |
+| `max_seq_length`              | 8192  | Fits all 63 compressed tools + conversation |
+| `num_train_epochs`            | 3     | Loss plateaus around epoch 2-3              |
+| `learning_rate`               | 2e-4  | Standard for LoRA on small models           |
 
 ### Single run
 
@@ -283,6 +285,7 @@ echo "reload the page" | bun run infer
 ```
 
 Output:
+
 ```json
 {
   "tool": "Page.navigate",
@@ -306,6 +309,7 @@ uv sync    # installs base deps from pyproject.toml
 ```
 
 Python dependencies are split into two groups in `pyproject.toml`:
+
 - **Base** (`uv sync`) — torch, transformers, peft, wandb. For local eval + sweep.
 - **Cerebrium** (`uv sync --extra cerebrium`) — adds unsloth, trl, optimum, etc. Only needed if running training locally.
 
@@ -332,32 +336,32 @@ bun run eval --lora-dir ./model --python .venv/bin/python
 
 **Base predictions** are cached in `outputs/eval/base-predictions.json`:
 
-| Scenario | What happens |
-|---|---|
-| `--remote` | Always triggers a fresh base run on Cerebrium (no local cache used) |
-| `--fetch` | Fetches base predictions from the Cerebrium run saved in `pending.json` |
-| Local + cache exists | Reused (fast) |
-| Local + cache missing | Generated locally via Python (~10 min on Apple Silicon) |
-| `--refresh-base` (local) | Regenerated regardless of cache |
+| Scenario                 | What happens                                                            |
+| ------------------------ | ----------------------------------------------------------------------- |
+| `--remote`               | Always triggers a fresh base run on Cerebrium (no local cache used)     |
+| `--fetch`                | Fetches base predictions from the Cerebrium run saved in `pending.json` |
+| Local + cache exists     | Reused (fast)                                                           |
+| Local + cache missing    | Generated locally via Python (~10 min on Apple Silicon)                 |
+| `--refresh-base` (local) | Regenerated regardless of cache                                         |
 
 **Output**:
 
-| File | Format | Content |
-|---|---|---|
-| `outputs/eval/report.md` | Markdown | Summary table, per-method accuracy, failure samples |
-| `outputs/eval/report.json` | JSON | Same data, machine-readable |
+| File                       | Format   | Content                                             |
+| -------------------------- | -------- | --------------------------------------------------- |
+| `outputs/eval/report.md`   | Markdown | Summary table, per-method accuracy, failure samples |
+| `outputs/eval/report.json` | JSON     | Same data, machine-readable                         |
 
 **Flags**:
 
-| Flag | Description |
-|---|---|
-| `--remote [run_id]` | Trigger base + fine-tuned inference async on Cerebrium. Saves run_ids to `pending.json`. No argument = latest finished W&B run. |
-| `--fetch` | Fetch predictions for both runs in `pending.json`, judge locally, write report. |
-| `--hub-repo <id>` | Download LoRA from HuggingFace Hub (local inference) |
-| `--lora-dir <path>` | Use a local LoRA directory (local inference) |
-| `--python <path>` | Python binary for local inference (default: `python3`, use `.venv/bin/python` for the venv) |
-| `--refresh-base` | Re-run base model inference instead of using cache |
-| `--max-failures <n>` | Number of failure samples in the report (default: 10) |
+| Flag                 | Description                                                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `--remote [run_id]`  | Trigger base + fine-tuned inference async on Cerebrium. Saves run_ids to `pending.json`. No argument = latest finished W&B run. |
+| `--fetch`            | Fetch predictions for both runs in `pending.json`, judge locally, write report.                                                 |
+| `--hub-repo <id>`    | Download LoRA from HuggingFace Hub (local inference)                                                                            |
+| `--lora-dir <path>`  | Use a local LoRA directory (local inference)                                                                                    |
+| `--python <path>`    | Python binary for local inference (default: `python3`, use `.venv/bin/python` for the venv)                                     |
+| `--refresh-base`     | Re-run base model inference instead of using cache                                                                              |
+| `--max-failures <n>` | Number of failure samples in the report (default: 10)                                                                           |
 
 ### Execution-based eval
 
@@ -373,7 +377,30 @@ Spawns a headless Chrome via `Bun.WebView` and runs both expected + predicted co
 
 Reports land in `outputs/eval/exec-report.{md,json}`.
 
-Some commands need browser state the model can't produce (focused inputs, open dialogs, resolved `nodeId`s). `getSetupCommands()` in `eval-exec.ts` navigates to a setup page per method; `resolveRuntimeArgs()` injects runtime values (`nodeId`, history `entryId`) into the command before execution. Destructive commands (`Page.close`, `Browser.close`) skip execution and recreate the browser. `Page.navigateToHistoryEntry` is also skipped — it requires a real browsing history tied to the session.
+Some commands need browser state the model can't produce (focused inputs, open dialogs, resolved `nodeId`s). `getSetupCommands()` in `eval-exec.ts` navigates to a setup page per method; `resolveRuntimeArgs()` injects runtime values (`nodeId`, history `entryId`) into the command before execution. Destructive commands (`Page.close`, `Browser.close`) skip execution and recreate the browser.
+
+Some tools are in `SKIP_EXECUTION` because the harness can't reproduce their runtime preconditions — they're string-matched but not executed, so they don't inflate the false-positive rate:
+
+- `Page.navigateToHistoryEntry` — needs a real browsing history
+- `Browser.setWindowBounds` — headless Chrome has no OS-level window
+- `DOM.scrollIntoViewIfNeeded`, `DOM.setFileInputFiles` — need a `nodeId`/`objectId` resolved at runtime
+- `Input.dispatchTouchEvent` — `touchEnd`/`touchMove` require a prior `touchStart` in the same session
+
+### Failure analysis and baseline diffs
+
+After each `eval:exec` run, `bun run eval:analyze` prints a breakdown of confusion pairs (`expected → predicted`, sorted by count) and false-positive tools. If `outputs/eval/exec-baseline.json` exists, the output annotates each row with `FIXED (was N)`, `NEW`, `(=)`, or `(±N vs M)` — making it easy to see which confusion pairs a retrain actually fixed.
+
+Typical loop:
+
+```bash
+bun run eval:exec       # produce outputs/eval/exec-report.json
+bun run eval:baseline   # freeze current state as the baseline
+# …iterate on dataset constraints, regen affected tools, retrain…
+bun run eval:exec       # produce the new report
+bun run eval:analyze    # diff new vs baseline; every pair annotated
+```
+
+The script reads `outputs/eval/exec-report.json`; pass `--baseline <path>` to compare against a different file.
 
 ## Project structure
 
