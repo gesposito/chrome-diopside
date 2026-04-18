@@ -30,6 +30,7 @@ bun run pipeline                # interactive pipeline control panel
 bun run eval:remote          # trigger string-match eval on Cerebrium GPU
 bun run eval:fetch           # fetch results + write report
 bun run eval:exec            # execution-based eval against real Chrome
+bun run eval:exec --grounding # …with AX-tree grounding applied to predicted calls
 bun run eval:analyze         # confusion pairs + FP breakdown (diffs vs baseline if present)
 bun run eval:baseline        # snapshot current report to diff future runs against
 
@@ -37,6 +38,8 @@ bun run eval:baseline        # snapshot current report to diff future runs again
 bun run push <wandb_run_id>  # push winning LoRA to HuggingFace Hub
 bun run convert <wandb_id>   # merge LoRA + export ONNX (on Cerebrium)
 bun run infer "message"      # local inference (pure Bun, no Python)
+bun run try --url <url> "msg" # end-to-end: infer + ground + execute on a real page
+bun run observe --url <url> "q" # list AX-tree candidates matching a query (no model)
 bun run release <name> <id>  # freeze release manifest (SHAs + metrics)
 ```
 
@@ -402,6 +405,27 @@ bun run eval:analyze    # diff new vs baseline; every pair annotated
 ```
 
 The script reads `outputs/eval/exec-report.json`; pass `--baseline <path>` to compare against a different file.
+
+### Grounding (AX-tree element resolution)
+
+FunctionGemma emits `Input.dispatchMouseEvent` with guessed coordinates — it can't see the page. `src/grounding.ts` intercepts predicted calls, fetches the live page's accessibility tree via CDP (`Accessibility.getFullAXTree`), fuzzy-matches the user text against interactive elements' accessible names using `fuse.js`, and rewrites the call's `x`/`y` to the matched element's real centre (`DOM.getBoxModel`) before execution. Model coords stay intact as a fallback when grounding can't resolve.
+
+Three entry points use it:
+
+```bash
+# End-to-end: model → ground → execute on a real page
+bun run try --url https://news.ycombinator.com "click the comments link"
+
+# Execution eval with grounding applied to predicted calls; summary adds
+# a "Grounding — predictions rewritten via AX tree: N/total" line
+bun run eval:exec --grounding
+
+# Pure AX-tree query (no model) — list candidates matching a description,
+# useful for debugging "no match" and previewing what grounding would pick
+bun run observe --url https://news.ycombinator.com "comments"
+```
+
+Current scope: `Input.dispatchMouseEvent` only (click/hover/move). Later phases will extend to `insertText`, `dispatchKeyEvent`, `dispatchDragEvent`, and the nodeId-bearing `DOM.*` calls currently faked by `resolveRuntimeArgs()`. Multi-step decomposition (e.g. `"search for github"` = focus + type + Enter) is explicitly out of scope — the model emits one tool call per inference and the grounding layer deliberately doesn't try to plan sequences. See the `NOT IN SCOPE` block at the top of `src/grounding.ts` for full details.
 
 ### Release pinning
 

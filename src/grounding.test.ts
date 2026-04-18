@@ -1,5 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import { groundToolCall, normalizeUserText, type CdpView } from "./grounding.ts";
+import { groundToolCall, observe, normalizeUserText, type CdpView } from "./grounding.ts";
 import type { ParsedToolCall } from "./inference.ts";
 
 // ── Mock CDP view ──────────────────────────────────────────────────────────
@@ -195,5 +195,86 @@ describe("groundToolCall — AX tree filtering", () => {
     // Must pick the button (backendId 101 → centre 450, 220), not the heading
     expect(r.call.arguments.x).toBe(450);
     expect(r.call.arguments.y).toBe(220);
+  });
+});
+
+// ── observe — candidate listing ────────────────────────────────────────────
+
+describe("observe", () => {
+  const fixture = mockView([
+    { role: "button", name: "Login", backendId: 101, box: [0, 0, 0, 0] },
+    { role: "button", name: "Sign up", backendId: 102, box: [0, 0, 0, 0] },
+    { role: "link", name: "Forgot password?", backendId: 103, box: [0, 0, 0, 0] },
+    { role: "button", name: "Register", backendId: 104, box: [0, 0, 0, 0] },
+    { role: "link", name: "Sign in with Google", backendId: 105, box: [0, 0, 0, 0] },
+  ]);
+
+  test("returns candidates sorted by match score (best first)", async () => {
+    const results = await observe("sign in", fixture);
+    expect(results.length).toBeGreaterThan(0);
+    // "Sign in with Google" or "Sign up" should outrank "Login"/"Register"
+    expect(results[0]!.name.toLowerCase()).toContain("sign");
+  });
+
+  test("each candidate exposes name / role / score only (no backendNodeId)", async () => {
+    const results = await observe("login", fixture);
+    expect(results.length).toBeGreaterThan(0);
+    const c = results[0]!;
+    expect(c).toHaveProperty("name");
+    expect(c).toHaveProperty("role");
+    expect(c).toHaveProperty("score");
+    expect(c).not.toHaveProperty("backendNodeId");
+    expect(typeof c.score).toBe("number");
+  });
+
+  test("respects topN limit", async () => {
+    const all = await observe("sign", fixture, 10);
+    const limited = await observe("sign", fixture, 1);
+    expect(limited.length).toBeLessThanOrEqual(1);
+    expect(limited.length).toBeLessThanOrEqual(all.length);
+  });
+
+  test("returns empty list when no interactive elements", async () => {
+    const empty = mockView([]);
+    const results = await observe("login", empty);
+    expect(results).toEqual([]);
+  });
+
+  test("returns empty list for pure-filler queries", async () => {
+    const results = await observe("click the", fixture);
+    expect(results).toEqual([]);
+  });
+
+  test("returns empty list when query matches nothing", async () => {
+    const results = await observe("kitchen sink", fixture);
+    expect(results).toEqual([]);
+  });
+
+  test("strips role words from query (login button → login)", async () => {
+    // "login button" after normalize → "login"; should match Login cleanly.
+    const results = await observe("the login button", fixture);
+    expect(results.length).toBeGreaterThan(0);
+    expect(results[0]!.name).toBe("Login");
+  });
+});
+
+// ── groundToolCall + observe share state (sanity) ─────────────────────────
+
+describe("groundToolCall ↔ observe consistency", () => {
+  const fixture = mockView([
+    { role: "button", name: "Login", backendId: 101, box: [400, 200, 100, 40] },
+    { role: "button", name: "Cancel", backendId: 102, box: [510, 200, 100, 40] },
+  ]);
+
+  test("ground picks the top observe candidate", async () => {
+    const obs = await observe("login", fixture);
+    expect(obs[0]!.name).toBe("Login");
+
+    const g = await groundToolCall("click login", click, fixture);
+    expect(g.grounded).toBe(true);
+    // Login box centre (450, 220) — confirms grounding picked the same
+    // element observe ranked first.
+    expect(g.call.arguments.x).toBe(450);
+    expect(g.call.arguments.y).toBe(220);
   });
 });

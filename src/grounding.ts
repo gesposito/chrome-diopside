@@ -54,6 +54,17 @@ export interface GroundingResult {
   reason?: string;
 }
 
+/**
+ * Single candidate returned by `observe()`. The backendNodeId stays internal —
+ * callers identify candidates by name/role/index on the returned list.
+ */
+export interface ObserveCandidate {
+  name: string;
+  role: string;
+  /** Fuse.js score: 0 = perfect match, 1 = poor match. Lower is better. */
+  score: number;
+}
+
 /** Minimal AX node shape — covers what we read from Accessibility.getFullAXTree. */
 interface AxNode {
   nodeId: string;
@@ -168,6 +179,28 @@ export async function groundToolCall(
   }
 }
 
+/**
+ * Enumerate interactive elements on the live page matching the user's text.
+ * Does NOT commit to any action — returns the sorted candidate list so
+ * callers can display choices, disambiguate, or pick a non-top match.
+ *
+ * Use this when the user's intent is enumerative ("list the comments links",
+ * "what buttons are on this page") or when you want to preview what
+ * `groundToolCall` would pick before committing.
+ */
+export async function observe(
+  userText: string,
+  view: CdpView,
+  topN: number = 10,
+): Promise<ObserveCandidate[]> {
+  const search = await findCandidates(userText, view, topN);
+  return search.candidates.map((c) => ({
+    name: c.name,
+    role: c.role,
+    score: c.score,
+  }));
+}
+
 // ── Mouse event grounding ──────────────────────────────────────────────────
 
 async function groundMouseEvent(
@@ -175,14 +208,25 @@ async function groundMouseEvent(
   toolCall: ParsedToolCall,
   view: CdpView,
 ): Promise<GroundingResult> {
-  const match = await resolveElement(userText, view);
-  if (!match.ok) {
-    return { call: toolCall, grounded: false, reason: match.reason };
+  const search = await findCandidates(userText, view, 1);
+  const best = search.candidates[0];
+  if (!best) {
+    return { call: toolCall, grounded: false, reason: search.reason };
   }
+
+  const coords = await coordsFor(best.backendNodeId, view);
+  if (!coords) {
+    return {
+      call: toolCall,
+      grounded: false,
+      reason: `matched "${best.name}" but couldn't resolve coordinates`,
+    };
+  }
+
   return {
     call: {
       name: toolCall.name,
-      arguments: { ...toolCall.arguments, x: match.x, y: match.y },
+      arguments: { ...toolCall.arguments, x: coords.x, y: coords.y },
     },
     grounded: true,
   };
@@ -190,53 +234,60 @@ async function groundMouseEvent(
 
 // ── Element resolution ─────────────────────────────────────────────────────
 
-type ResolveResult =
-  | { ok: true; x: number; y: number; backendNodeId: number; name: string }
-  | { ok: false; reason: string };
+/** Internal candidate shape (includes backendNodeId for coord resolution). */
+interface ScoredCandidate {
+  name: string;
+  role: string;
+  backendNodeId: number;
+  score: number;
+}
+
+interface CandidateSearch {
+  candidates: ScoredCandidate[];
+  /** Non-null when `candidates` is empty, explains why. */
+  reason?: string;
+}
 
 /**
- * Find the element the user described and return its centre coordinates.
+ * Shared pipeline for grounding and observe:
+ *   1. Fetch the full accessibility tree via CDP.
+ *   2. Filter to interactive nodes with a computed name.
+ *   3. Fuzzy-match user text (stripped of verbs/articles) against node names.
  *
- * 1. Fetch the full accessibility tree via CDP.
- * 2. Filter to interactive nodes with a computed name.
- * 3. Fuzzy-match user text (stripped of verbs/articles) against node names.
- * 4. Resolve the best match's backendDOMNodeId to a frontend nodeId, then to
- *    a bounding box centre via DOM.getBoxModel.
+ * Returns the top-N matches sorted by score (best first), or an empty list
+ * with a `reason` if no candidates could be produced.
  */
-async function resolveElement(userText: string, view: CdpView): Promise<ResolveResult> {
-  const candidates = await fetchInteractiveNodes(view);
-  if (candidates.length === 0) {
-    return { ok: false, reason: "no interactive elements on page" };
+async function findCandidates(
+  userText: string,
+  view: CdpView,
+  topN: number,
+): Promise<CandidateSearch> {
+  const nodes = await fetchInteractiveNodes(view);
+  if (nodes.length === 0) {
+    return { candidates: [], reason: "no interactive elements on page" };
   }
 
   const query = normalizeUserText(userText);
   if (!query) {
-    return { ok: false, reason: "no searchable terms in user text" };
+    return { candidates: [], reason: "no searchable terms in user text" };
   }
 
-  const fuse = new Fuse(candidates, FUSE_OPTIONS);
-  const hits = fuse.search(query);
-  const best = hits[0];
-  if (!best) {
+  const fuse = new Fuse(nodes, FUSE_OPTIONS);
+  const hits = fuse.search(query, { limit: topN });
+  if (hits.length === 0) {
     return {
-      ok: false,
-      reason: `no match for "${query}" among ${candidates.length} candidates`,
-    };
-  }
-
-  const coords = await coordsFor(best.item.backendNodeId, view);
-  if (!coords) {
-    return {
-      ok: false,
-      reason: `matched "${best.item.name}" but couldn't resolve coordinates`,
+      candidates: [],
+      reason: `no match for "${query}" among ${nodes.length} candidates`,
     };
   }
 
   return {
-    ok: true,
-    ...coords,
-    backendNodeId: best.item.backendNodeId,
-    name: best.item.name,
+    candidates: hits.map((h) => ({
+      name: h.item.name,
+      role: h.item.role,
+      backendNodeId: h.item.backendNodeId,
+      score: h.score ?? 1,
+    })),
   };
 }
 
