@@ -1,0 +1,150 @@
+:root {
+  --bg: #fafafa;
+  --fg: #1a1a1a;
+  --muted: #666;
+  --border: #d0d0d0;
+  --user: #0066cc;
+  --prediction: #9933cc;
+  --grounding: #cc9900;
+  --execution: #00aa44;
+  --error: #cc3333;
+  --ready: #00aa44;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 13px;
+}
+
+.root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+header h1 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.status {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.status-ready {
+  color: var(--ready);
+}
+
+.status-error {
+  color: var(--error);
+}
+
+.log {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 12px;
+}
+
+.empty {
+  color: var(--muted);
+  font-style: italic;
+  padding: 40px 8px;
+  text-align: center;
+}
+
+.entry {
+  margin-bottom: 10px;
+  padding-left: 8px;
+  border-left: 3px solid var(--muted);
+}
+
+.entry-user {
+  border-left-color: var(--user);
+}
+
+.entry-prediction {
+  border-left-color: var(--prediction);
+}
+
+.entry-grounding {
+  border-left-color: var(--grounding);
+}
+
+.entry-execution {
+  border-left-color: var(--execution);
+}
+
+.entry-error {
+  border-left-color: var(--error);
+}
+
+.entry-ready {
+  border-left-color: var(--ready);
+}
+
+.entry-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+.entry-body {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.input {
+  display: flex;
+  gap: 6px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.input input {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font: inherit;
+}
+
+.input input:focus {
+  outline: none;
+  border-color: var(--user);
+}
+
+.input button {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: white;
+  cursor: pointer;
+  font: inherit;
+}
+
+.input button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
