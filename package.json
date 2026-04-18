@@ -15,6 +15,7 @@
     "eval:exec": "bun scripts/eval-exec.ts",
     "eval:analyze": "bun scripts/analyze-eval.ts",
     "eval:baseline": "bun scripts/analyze-eval.ts --snapshot",
+    "release": "bun scripts/release.ts",
     "sweep": "bun scripts/sweep.ts",
     "train": "bun scripts/train.ts",
     "push": "bun scripts/push-lora.ts",

@@ -37,6 +37,7 @@ bun run eval:baseline        # snapshot current report to diff future runs again
 bun run push <wandb_run_id>  # push winning LoRA to HuggingFace Hub
 bun run convert <wandb_id>   # merge LoRA + export ONNX (on Cerebrium)
 bun run infer "message"      # local inference (pure Bun, no Python)
+bun run release <name> <id>  # freeze release manifest (SHAs + metrics)
 ```
 
 Dataset changes only need `bun run build && bun run push-dataset` — no `bun run deploy` required. The training endpoint downloads the dataset from HuggingFace Hub at runtime. Code changes (`main.py`, `cerebrium.toml`) or Python dep changes need `bun run deploy`.
@@ -401,6 +402,25 @@ bun run eval:analyze    # diff new vs baseline; every pair annotated
 ```
 
 The script reads `outputs/eval/exec-report.json`; pass `--baseline <path>` to compare against a different file.
+
+### Release pinning
+
+"v19" isn't a single artifact — it's a bundle of dataset + base model + LoRA + ONNX + training config + code. `bun run release` captures the commit SHAs of each piece (via the HF API), the W&B run ID, the current git HEAD, and the eval metrics into `releases/<name>.json`. That file, once committed and tagged, makes the bundle reproducible.
+
+```bash
+# Full form (semantic name + W&B run)
+bun run release v19 h0qiilug --notes "Browser.setWindowBounds tightened"
+
+# From the pipeline Ship stage (runId auto-filled from selected run; name auto-generated)
+# → produces releases/r-20260418-h0qiil.json which you can rename before tagging.
+
+git add releases/v19.json && git commit -m "Release v19"
+git tag v19 && git push --tags
+```
+
+Captured fields: `dataset`, `base_model`, `lora`, `onnx` (each with `repo` + `sha`); `wandb.run_id` + URL; `git_sha`; `eval_metrics` (tool/params/combined/FP) computed from `outputs/eval/exec-report.json` at the time of freeze.
+
+Not yet wired: `infer.ts` and `eval-exec.ts` don't load `--release v19` to pin the ONNX SHA, and `main.py`'s `snapshot_download` doesn't take a `revision=` arg. The release file documents the pins; using them for reproducible re-runs is manual for now.
 
 ## Project structure
 

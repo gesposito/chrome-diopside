@@ -148,11 +148,38 @@ export const PIPELINE: PipelineStage[] = [
         command: "bun run eval:exec",
       },
       {
+        id: "eval:analyze",
+        name: "Analyze eval failures",
+        description:
+          "Confusion pairs + FP breakdown (diffs vs baseline if present)",
+        command: "bun run eval:analyze",
+      },
+      {
+        id: "eval:baseline",
+        name: "Snapshot eval baseline",
+        description:
+          "Freeze current exec-report.json \u2192 future eval:analyze runs diff against it",
+        command: "bun run eval:baseline",
+      },
+      {
         id: "infer",
         name: "Local inference",
         description: "Pure Bun inference \u2014 no Python needed",
         command: "bun run infer",
         arg: { label: "Message", required: true },
+      },
+      {
+        id: "release",
+        name: "Freeze release",
+        description:
+          "Snapshot SHAs + metrics into releases/<name>.json (name auto-generated; rename after to tag)",
+        command: "bun run release",
+        arg: {
+          label: "W\u0026B run ID",
+          flag: "--run",
+          from: "runId",
+          required: true,
+        },
       },
     ],
   },
