@@ -1,0 +1,33 @@
+{
+  "name": "r-20260418-j946ui",
+  "created_at": "2026-04-18T07:12:26.069Z",
+  "notes": null,
+  "git_sha": "de1fb28f5ff5e2dd30a373931aa897377373e542",
+  "wandb": {
+    "run_id": "j946uihc",
+    "url": "https://wandb.ai/chrome-diopside/runs/j946uihc"
+  },
+  "dataset": {
+    "repo": "gesposito/chrome-diopside-dataset",
+    "sha": "ff06a276201f6e291a996a721a64eab1905b9928"
+  },
+  "base_model": {
+    "repo": "unsloth/functiongemma-270m-it",
+    "sha": "79eaaa84125b897f5a0ad6638362b864fec813ad"
+  },
+  "lora": {
+    "repo": "gesposito/chrome-diopside",
+    "sha": "86055728e54cac6333f9ab1d092e8a4c871e28ba"
+  },
+  "onnx": {
+    "repo": "gesposito/chrome-diopside-onnx",
+    "sha": "753db75fdfe2305f1efc6a9aa84d33f3c052733c"
+  },
+  "eval_metrics": {
+    "total_samples": 281,
+    "tool_match": 0.9750889679715302,
+    "params_match": 0.9750889679715302,
+    "combined": 0.9644128113879004,
+    "false_positives": 0.010676156583629894
+  }
+}
