@@ -1,8 +1,8 @@
 {
   "name": "chrome-diopside",
-  "module": "index.ts",
-  "type": "module",
   "private": true,
+  "type": "module",
+  "module": "index.ts",
   "scripts": {
     "generate": "bun scripts/generate-dataset.ts",
     "commands": "bun scripts/list-cdp-commands.ts",
@@ -24,14 +24,11 @@
     "clean:eval": "bun scripts/clean.ts eval",
     "clean:model": "bun scripts/clean.ts model",
     "pipeline": "bun scripts/pipeline.tsx",
-    "deploy": "uv export --extra cerebrium --format requirements-txt --no-hashes > requirements.txt && uv tool run cerebrium deploy && date -Iseconds > outputs/.last-deploy"
-  },
-  "devDependencies": {
-    "@types/bun": "latest",
-    "@types/react": "^19.2.14"
-  },
-  "peerDependencies": {
-    "typescript": "^5"
+    "deploy": "uv export --extra cerebrium --format requirements-txt --no-hashes > requirements.txt && uv tool run cerebrium deploy && date -Iseconds > outputs/.last-deploy",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.88.0",
@@ -40,5 +37,14 @@
     "ink": "^7.0.0",
     "onnxruntime-node": "^1.24.3",
     "react": "^19.2.5"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/react": "^19.2.14",
+    "oxfmt": "^0.45.0",
+    "oxlint": "^1.60.0"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
   }
 }
