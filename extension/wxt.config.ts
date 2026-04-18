@@ -14,7 +14,11 @@ import { defineConfig } from "wxt";
  * Permissions:
  *   - debugger:   required to call chrome.debugger.sendCommand
  *   - sidePanel:  automatic (enabled by the sidepanel entrypoint)
- *   - activeTab:  so we attach to whichever tab the user is on
+ *   - tabs:       read the active tab's URL from the side panel (so we can
+ *                 detect chrome://-style URLs that chrome.debugger can't
+ *                 attach to, and open start.html as a fallback). activeTab
+ *                 isn't enough — it's bound to an action invocation and may
+ *                 expire before the user clicks "connect" in the panel.
  */
 export default defineConfig({
   modules: ["@wxt-dev/module-react"],
@@ -22,7 +26,7 @@ export default defineConfig({
     name: "Chrome Diopside",
     description:
       "Natural-language browser automation via the Chrome Diopside CDP fine-tune + grounding layer.",
-    permissions: ["debugger", "activeTab"],
+    permissions: ["debugger", "tabs"],
     action: {
       default_title: "Open Chrome Diopside side panel",
     },

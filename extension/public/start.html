@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chrome Diopside</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+      body {
+        margin: 0;
+        padding: 3rem 1.5rem;
+        display: flex;
+        justify-content: center;
+        background: #fafafa;
+        color: #1a1a1a;
+      }
+      .card {
+        max-width: 34rem;
+        padding: 1.5rem 2rem;
+        border: 1px solid #d0d0d0;
+        border-radius: 6px;
+        background: white;
+      }
+      h1 {
+        margin: 0 0 0.75rem;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      p {
+        margin: 0.5rem 0;
+        font-size: 13px;
+        line-height: 1.55;
+        color: #333;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        background: #f3f3f3;
+        padding: 1px 5px;
+        border-radius: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Chrome Diopside is attached to this tab</h1>
+      <p>
+        The debugger couldn't attach to the tab you were on (Chrome blocks
+        <code>chrome://</code>, <code>devtools://</code>, and a few other
+        internal URLs), so we opened this tab instead.
+      </p>
+      <p>
+        Type an instruction in the side panel, or navigate this tab to any
+        regular website — the debugger stays attached while the panel is open.
+      </p>
+    </div>
+  </body>
+</html>

@@ -43,9 +43,25 @@ header h1 {
   font-weight: 600;
 }
 
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .status {
   font-size: 11px;
   color: var(--muted);
+}
+
+.connect {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: white;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
 }
 
 .status-ready {

@@ -6,6 +6,11 @@ import type { Browser } from "wxt/browser";
  * streamed prediction/grounding/execution messages over a chrome.runtime
  * port (forwarded by the background script). Plain React state — this
  * message shape doesn't fit useChat's conversation model cleanly.
+ *
+ * Connecting to the browser is an explicit user action (the "Connect" button)
+ * rather than an auto-connect on mount. Attaching `chrome.debugger` shows
+ * Chrome's "started debugging this browser" banner, so we want it tied to an
+ * explicit click, not a side panel open.
  */
 
 type LogEntry =
@@ -22,7 +27,7 @@ type Status = "idle" | "connecting" | "ready" | "error";
 function App() {
   const [text, setText] = useState("");
   const [log, setLog] = useState<LogEntry[]>([]);
-  const [status, setStatus] = useState<Status>("connecting");
+  const [status, setStatus] = useState<Status>("idle");
   const portRef = useRef<Browser.runtime.Port | null>(null);
   const logRef = useRef<HTMLDivElement | null>(null);
 
@@ -36,14 +41,18 @@ function App() {
       if (msg.type === "error") setStatus("error");
     });
 
-    port.postMessage({ kind: "connect" });
-
     return () => port.disconnect();
   }, []);
 
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
   }, [log]);
+
+  const connect = () => {
+    if (status === "connecting" || status === "ready") return;
+    setStatus("connecting");
+    portRef.current?.postMessage({ kind: "connect" });
+  };
 
   const send = (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,17 +63,32 @@ function App() {
     setText("");
   };
 
+  const canConnect = status === "idle" || status === "error";
+
   return (
     <div className="root">
       <header>
         <h1>Chrome Diopside</h1>
-        <span className={`status status-${status}`}>{statusLabel(status)}</span>
+        <div className="header-right">
+          <span className={`status status-${status}`}>
+            {statusLabel(status)}
+          </span>
+          {canConnect && (
+            <button type="button" className="connect" onClick={connect}>
+              {status === "error" ? "reconnect" : "connect"}
+            </button>
+          )}
+        </div>
       </header>
 
       <div ref={logRef} className="log">
         {log.length === 0 && (
           <div className="empty">
-            Type an instruction below to try it on the current tab.
+            {status === "idle"
+              ? "Click connect to attach the debugger to the active tab."
+              : status === "connecting"
+                ? "Connecting…"
+                : "Type an instruction below to try it on the current tab."}
           </div>
         )}
         {log.map((entry, i) => (

@@ -5,7 +5,7 @@
  *   1. Open the side panel when the user clicks the extension action.
  *   2. Accept a long-lived `browser.runtime.Port` from the side panel; use it
  *      for control messages and to forward server messages back to the UI.
- *   3. On "connect" from side panel:
+ *   3. On "connect" from side panel (user-initiated button click):
  *        - attach browser.debugger to the active tab (CDP 1.3)
  *        - open WS to the server, send {type: "init", target: "proxy"}
  *   4. On incoming WS messages:
@@ -15,6 +15,11 @@
  *          error): forward verbatim to the side panel over the port
  *   5. On "user-text" from side panel: forward to server over WS.
  *   6. On port disconnect: detach debugger, close WS. All state is per-port.
+ *
+ * The side panel doesn't auto-connect on mount — it waits for an explicit
+ * button click. That keeps the `chrome.debugger` "started debugging this
+ * browser" banner tied to explicit user consent, and also avoids the
+ * StrictMode / reload double-mount race onto the same tab.
  */
 
 import type { Browser } from "wxt/browser";
@@ -22,8 +27,26 @@ import type { Browser } from "wxt/browser";
 const SERVER_URL = "ws://localhost:3765/ws";
 const CDP_VERSION = "1.3";
 
+/**
+ * URL schemes that `chrome.debugger.attach` refuses. When the active tab
+ * points at one of these, we open `start.html` in a new tab and attach there
+ * instead. (`chrome-extension://` — used for start.html itself — is allowed.)
+ */
+const RESTRICTED_URL_PREFIXES = [
+  "chrome://",
+  "chrome-untrusted://",
+  "chromewebdata:",
+  "devtools://",
+  "view-source:chrome://",
+  "edge://",
+];
+
+function isRestrictedUrl(url: string | undefined): boolean {
+  if (!url) return true;
+  return RESTRICTED_URL_PREFIXES.some((p) => url.startsWith(p));
+}
+
 export default defineBackground(() => {
-  // Make clicking the extension action open the side panel.
   browser.sidePanel
     .setPanelBehavior({ openPanelOnActionClick: true })
     .catch((err: unknown) => console.error("setPanelBehavior failed:", err));
@@ -32,9 +55,7 @@ export default defineBackground(() => {
     if (port.name !== "cdp-diopside") return;
     const session = new Session(port);
     port.onDisconnect.addListener(() => session.dispose());
-    port.onMessage.addListener((msg) =>
-      session.handlePanelMessage(msg as PanelMessage),
-    );
+    port.onMessage.addListener((msg) => session.handlePanelMessage(msg as PanelMessage));
   });
 });
 
@@ -54,6 +75,7 @@ interface ServerMessage {
 class Session {
   private ws: WebSocket | null = null;
   private debuggerTabId: number | null = null;
+  private attached = false;
   private disposed = false;
 
   constructor(private readonly port: Browser.runtime.Port) {}
@@ -69,23 +91,51 @@ class Session {
   private async connect(): Promise<void> {
     if (this.ws || this.disposed) return;
 
-    const [tab] = await browser.tabs.query({
+    const [active] = await browser.tabs.query({
       active: true,
       currentWindow: true,
     });
-    if (!tab?.id) {
+    if (this.disposed) return;
+    if (!active?.id) {
       this.postToPanel({ type: "error", message: "no active tab" });
       return;
     }
-    this.debuggerTabId = tab.id;
+
+    let tabId = active.id;
+    if (isRestrictedUrl(active.url)) {
+      try {
+        const fallback = await browser.tabs.create({
+          url: browser.runtime.getURL("/start.html"),
+          active: true,
+        });
+        if (this.disposed) return;
+        if (!fallback.id) throw new Error("new tab has no id");
+        tabId = fallback.id;
+      } catch (err) {
+        this.postToPanel({
+          type: "error",
+          message: `current tab (${active.url ?? "unknown"}) is not debuggable, and opening a fallback tab failed: ${errMsg(err)}`,
+        });
+        return;
+      }
+    }
+
+    this.debuggerTabId = tabId;
 
     try {
-      await browser.debugger.attach({ tabId: tab.id }, CDP_VERSION);
+      await browser.debugger.attach({ tabId }, CDP_VERSION);
+      this.attached = true;
     } catch (err) {
       this.postToPanel({
         type: "error",
         message: `debugger attach failed: ${errMsg(err)}`,
       });
+      return;
+    }
+
+    if (this.disposed) {
+      // dispose() fired while attach was in flight — tear down now.
+      this.detachIfAttached();
       return;
     }
 
@@ -96,6 +146,7 @@ class Session {
         type: "error",
         message: `WebSocket init failed: ${errMsg(err)}`,
       });
+      this.detachIfAttached();
       return;
     }
 
@@ -128,9 +179,7 @@ class Session {
     if (msg.type === "cdp-call" && typeof msg.id === "number" && msg.method) {
       try {
         const result = await this.runCdp(msg.method, msg.params ?? {});
-        this.ws?.send(
-          JSON.stringify({ type: "cdp-response", id: msg.id, result }),
-        );
+        this.ws?.send(JSON.stringify({ type: "cdp-response", id: msg.id, result }));
       } catch (err) {
         this.ws?.send(
           JSON.stringify({
@@ -147,10 +196,7 @@ class Session {
     this.postToPanel(msg);
   }
 
-  private async runCdp(
-    method: string,
-    params: Record<string, unknown>,
-  ): Promise<unknown> {
+  private async runCdp(method: string, params: Record<string, unknown>): Promise<unknown> {
     const tabId = this.debuggerTabId;
     if (tabId === null) throw new Error("debugger not attached");
     return browser.debugger.sendCommand({ tabId }, method, params);
@@ -165,17 +211,21 @@ class Session {
   }
 
   dispose(): void {
+    if (this.disposed) return;
     this.disposed = true;
     if (this.ws) {
       this.ws.close();
       this.ws = null;
     }
-    if (this.debuggerTabId !== null) {
-      browser.debugger
-        .detach({ tabId: this.debuggerTabId })
-        .catch(() => {});
-      this.debuggerTabId = null;
-    }
+    this.detachIfAttached();
+  }
+
+  private detachIfAttached(): void {
+    const tabId = this.debuggerTabId;
+    this.debuggerTabId = null;
+    if (!this.attached || tabId === null) return;
+    this.attached = false;
+    browser.debugger.detach({ tabId }).catch(() => {});
   }
 }
 
