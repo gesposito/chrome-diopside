@@ -62,6 +62,7 @@ export default defineBackground(() => {
 interface PanelMessage {
   kind: "connect" | "user-text";
   text?: string;
+  msgId?: string;
 }
 
 interface ServerMessage {
@@ -84,7 +85,7 @@ class Session {
     if (msg.kind === "connect") {
       void this.connect();
     } else if (msg.kind === "user-text" && msg.text) {
-      this.ws?.send(JSON.stringify({ type: "user-text", text: msg.text }));
+      this.ws?.send(JSON.stringify({ type: "user-text", text: msg.text, msgId: msg.msgId }));
     }
   }
 

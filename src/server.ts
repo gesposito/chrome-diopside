@@ -201,6 +201,7 @@ type ClientMessage =
   | {
       type: "user-text";
       text: string;
+      msgId?: string;
       numTools?: number;
       maxTokens?: number;
     }
@@ -270,84 +271,113 @@ async function handleInit(
 
 async function handleUserText(
   ws: { send(data: string): unknown },
-  msg: { text: string; numTools?: number; maxTokens?: number },
+  msg: { text: string; msgId?: string; numTools?: number; maxTokens?: number },
   session: WsSession,
   s: ServerState,
 ): Promise<void> {
-  if (!session.adapter) {
-    send(ws, {
-      type: "error",
-      where: "user-text",
-      message: "session not initialized — send {type: 'init'} first",
-    });
-    return;
-  }
-  if (!msg.text || typeof msg.text !== "string") {
-    send(ws, {
-      type: "error",
-      where: "user-text",
-      message: "text required (string)",
-    });
-    return;
-  }
-
-  // ── Inference ──
-  const tools = await selectTools(msg.text, s.tools, msg.numTools ?? 8, s.handle, s.toolsPath);
-  const messages = [
-    { role: "developer", content: SYSTEM_MSG },
-    { role: "user", content: msg.text },
-  ];
-  const result = await generate(messages, tools, s.handle, msg.maxTokens ?? 256);
-  const prediction: ParsedToolCall | undefined = result.toolCalls[0];
-
-  send(ws, {
-    type: "prediction",
-    tool: prediction?.name ?? null,
-    arguments: prediction?.arguments ?? null,
-    raw: result.raw,
-    latencyMs: Math.round(result.latencyMs),
-  });
-
-  if (!prediction) {
-    send(ws, {
-      type: "error",
-      where: "user-text",
-      message: "no tool call parsed from model output",
-    });
-    return;
-  }
-
-  // ── Grounding ──
-  const grounded = await groundToolCall(msg.text, prediction, session.adapter);
-  send(ws, {
-    type: "grounding",
-    grounded: grounded.grounded,
-    reason: grounded.reason ?? null,
-    tool: grounded.call.name,
-    arguments: grounded.call.arguments,
-  });
-
-  // ── Execution ──
-  const start = performance.now();
+  // Each user-text turn is a stream of chunks (prediction → grounding →
+  // execution) terminated by a `done` envelope. `msgId` lets clients with
+  // multiple in-flight turns (or concurrent transports like @ai-sdk/react's
+  // useChat) correlate chunks to the originating message. Client-supplied
+  // ids are trusted; if absent we mint one so the terminator still round-
+  // trips something identifiable.
+  const msgId = msg.msgId ?? crypto.randomUUID();
   try {
-    const execResult = await executeCall(
-      session.adapter,
-      grounded.call.name,
-      grounded.call.arguments as Record<string, unknown>,
-    );
+    if (!session.adapter) {
+      send(ws, {
+        type: "error",
+        where: "user-text",
+        msgId,
+        message: "session not initialized — send {type: 'init'} first",
+      });
+      return;
+    }
+    if (!msg.text || typeof msg.text !== "string") {
+      send(ws, {
+        type: "error",
+        where: "user-text",
+        msgId,
+        message: "text required (string)",
+      });
+      return;
+    }
+
+    // ── Inference ──
+    const tools = await selectTools(msg.text, s.tools, msg.numTools ?? 8, s.handle, s.toolsPath);
+    const messages = [
+      { role: "developer", content: SYSTEM_MSG },
+      { role: "user", content: msg.text },
+    ];
+    const result = await generate(messages, tools, s.handle, msg.maxTokens ?? 256);
+    const prediction: ParsedToolCall | undefined = result.toolCalls[0];
+
     send(ws, {
-      type: "execution",
-      ok: true,
-      result: execResult,
-      latencyMs: Math.round(performance.now() - start),
+      type: "prediction",
+      msgId,
+      tool: prediction?.name ?? null,
+      arguments: prediction?.arguments ?? null,
+      raw: result.raw,
+      latencyMs: Math.round(result.latencyMs),
     });
+
+    if (!prediction) {
+      send(ws, {
+        type: "error",
+        where: "user-text",
+        msgId,
+        message: "no tool call parsed from model output",
+      });
+      return;
+    }
+
+    // ── Grounding ──
+    const grounded = await groundToolCall(msg.text, prediction, session.adapter);
+    send(ws, {
+      type: "grounding",
+      msgId,
+      grounded: grounded.grounded,
+      reason: grounded.reason ?? null,
+      tool: grounded.call.name,
+      arguments: grounded.call.arguments,
+    });
+
+    // ── Execution ──
+    const start = performance.now();
+    try {
+      const execResult = await executeCall(
+        session.adapter,
+        grounded.call.name,
+        grounded.call.arguments as Record<string, unknown>,
+      );
+      send(ws, {
+        type: "execution",
+        msgId,
+        ok: true,
+        result: execResult,
+        latencyMs: Math.round(performance.now() - start),
+      });
+    } catch (err) {
+      send(ws, {
+        type: "execution",
+        msgId,
+        ok: false,
+        error: err instanceof Error ? err.message : String(err),
+        latencyMs: Math.round(performance.now() - start),
+      });
+    }
   } catch (err) {
+    // Pipeline-level throw (e.g. inference / grounding failure). The per-
+    // step try/catches above cover expected failure points; this is a
+    // safety net so clients receive an `error` chunk before `done`
+    // instead of a bare empty turn.
     send(ws, {
-      type: "execution",
-      ok: false,
-      error: err instanceof Error ? err.message : String(err),
-      latencyMs: Math.round(performance.now() - start),
+      type: "error",
+      where: "user-text",
+      msgId,
+      message: err instanceof Error ? err.message : String(err),
     });
+  } finally {
+    send(ws, { type: "done", msgId });
   }
 }
 

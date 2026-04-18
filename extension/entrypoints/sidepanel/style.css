@@ -121,6 +121,36 @@ header h1 {
   letter-spacing: 0.05em;
   color: var(--muted);
   margin-bottom: 2px;
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.entry-meta {
+  text-transform: none;
+  letter-spacing: 0;
+  opacity: 0.75;
+}
+
+.entry-pending {
+  border-left-color: var(--muted);
+  opacity: 0.7;
+}
+
+.entry-pending .entry-label::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: pulse 1s infinite ease-in-out;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.2; }
+  50%      { opacity: 1; }
 }
 
 .entry-body {
