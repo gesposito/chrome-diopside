@@ -5031,1217 +5031,6 @@
   [
     {
       "role": "user",
-      "content": "click at position 350, 200"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 350,
-              "y": 200,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "right-click at 100, 500"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 100,
-              "y": 500,
-              "button": "right",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "move the mouse to 200, 300"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "x": 200,
-              "y": 300,
-              "button": "none"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "double-click at 400, 150"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 400,
-              "y": 150,
-              "button": "left",
-              "clickCount": 2
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hover over coordinates 250, 80"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "x": 250,
-              "y": 80,
-              "button": "none"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "tap the button in the top left corner"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 50,
-              "y": 40,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll down a bit on the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseWheel",
-              "x": 760,
-              "y": 400,
-              "deltaX": 0,
-              "deltaY": 300
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "can you click somewhere in the middle of the screen?"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 960,
-              "y": 540,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "right click on the image at 720, 480"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 720,
-              "y": 480,
-              "button": "right",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "move cursor to 1100, 600"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "x": 1100,
-              "y": 600,
-              "button": "none"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "double click the icon at 640, 360"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 640,
-              "y": 360,
-              "button": "left",
-              "clickCount": 2
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll up on the sidebar"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseWheel",
-              "x": 150,
-              "y": 400,
-              "deltaX": 0,
-              "deltaY": -300
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click the close button at the top right"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 1880,
-              "y": 20,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hover the mouse over 500, 250"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "x": 500,
-              "y": 250,
-              "button": "none"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "middle click at 800, 450"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 800,
-              "y": 450,
-              "button": "middle",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click there at 300, 700"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 300,
-              "y": 700,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll left on the carousel at 960, 540"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseWheel",
-              "x": 960,
-              "y": 540,
-              "deltaX": -200,
-              "deltaY": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "can you right-click on the menu at 180, 320?"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 180,
-              "y": 320,
-              "button": "right",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "move the mouse slowly to 1400, 200"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "x": 1400,
-              "y": 200,
-              "button": "none"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click at 55, 90 please"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 55,
-              "y": 90,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "double-click on the file at 960, 300"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 960,
-              "y": 300,
-              "button": "left",
-              "clickCount": 2
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll down the page a lot"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseWheel",
-              "x": 760,
-              "y": 400,
-              "deltaX": 0,
-              "deltaY": 800
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hover over the nav bar at the top"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "x": 700,
-              "y": 30,
-              "button": "none"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click at 1200, 900"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 1200,
-              "y": 900,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "right-click somewhere near the bottom of the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 760,
-              "y": 1000,
-              "button": "right",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "move mouse to upper right corner"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "x": 1900,
-              "y": 20,
-              "button": "none"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click the link at 450, 380"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 450,
-              "y": 380,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll right on the table"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseWheel",
-              "x": 760,
-              "y": 500,
-              "deltaX": 400,
-              "deltaY": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "double click at 1050, 720"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 1050,
-              "y": 720,
-              "button": "left",
-              "clickCount": 2
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hover at 620, 440"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "x": 620,
-              "y": 440,
-              "button": "none"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click the submit button at the bottom of the form"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 760,
-              "y": 980,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "middle-click on the tab at 500, 25"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 500,
-              "y": 25,
-              "button": "middle",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll up a lot near the top of the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseWheel",
-              "x": 760,
-              "y": 100,
-              "deltaX": 0,
-              "deltaY": -600
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click at x=875, y=612"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 875,
-              "y": 612,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "move the cursor to the center of the screen"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "x": 960,
-              "y": 540,
-              "button": "none"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "right click on the dropdown at 330, 210"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 330,
-              "y": 210,
-              "button": "right",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click at 1750, 850"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 1750,
-              "y": 850,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "double-click on the thumbnail at 280, 560"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 280,
-              "y": 560,
-              "button": "left",
-              "clickCount": 2
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hover over the tooltip trigger at 900, 350"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "x": 900,
-              "y": 350,
-              "button": "none"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll down just a tiny bit"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseWheel",
-              "x": 760,
-              "y": 400,
-              "deltaX": 0,
-              "deltaY": 100
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click the logo in the top left"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 80,
-              "y": 35,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "move mouse to 1600, 900"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "x": 1600,
-              "y": 900,
-              "button": "none"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "right-click at the very bottom right of the screen"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 1900,
-              "y": 1060,
-              "button": "right",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click on the search bar near the top"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 760,
-              "y": 60,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "middle click at 1300, 400 to open in new tab"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 1300,
-              "y": 400,
-              "button": "middle",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hover over 75, 200"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "x": 75,
-              "y": 200,
-              "button": "none"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click at 1920, 1080 bottom corner"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 1920,
-              "y": 1080,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll the page down to see more content"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseWheel",
-              "x": 760,
-              "y": 540,
-              "deltaX": 0,
-              "deltaY": 500
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "double-click at 1500, 650"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 1500,
-              "y": 650,
-              "button": "left",
-              "clickCount": 2
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click at 420, 780"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 420,
-              "y": 780,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "move the mouse pointer to 1050, 130"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "x": 1050,
-              "y": 130,
-              "button": "none"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "press Enter"
     },
     {
@@ -30253,6 +29042,1221 @@
               "bounds": {
                 "windowState": "minimized"
               }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the login button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 150,
+              "y": 80,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the submit button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 320,
+              "y": 450,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the sign up link"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 780,
+              "y": 40,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the hamburger menu"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 30,
+              "y": 25,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the first search result"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 400,
+              "y": 220,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the close icon"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 950,
+              "y": 15,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "tap the profile picture"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 870,
+              "y": 35,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "right-click the image"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 500,
+              "y": 300,
+              "button": "right",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "double-click the file name"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 250,
+              "y": 175,
+              "button": "left",
+              "clickCount": 2
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hover over the help icon"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseMoved",
+              "x": 920,
+              "y": 60,
+              "button": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the next page arrow"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 830,
+              "y": 700,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the Add to Cart button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 640,
+              "y": 520,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click at position 350, 200"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 350,
+              "y": 200,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "right-click at 100, 500"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 100,
+              "y": 500,
+              "button": "right",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "double-click at 400, 150"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 400,
+              "y": 150,
+              "button": "left",
+              "clickCount": 2
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hover over coordinates 250, 80"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseMoved",
+              "x": 250,
+              "y": 80,
+              "button": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click there"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 400,
+              "y": 300,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "can you click the checkout button for me?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 700,
+              "y": 580,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "press the download button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 480,
+              "y": 390,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "move mouse to the top navigation bar"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseMoved",
+              "x": 400,
+              "y": 30,
+              "button": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click on the notifications bell"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 810,
+              "y": 40,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "double-click the folder icon to open it"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 120,
+              "y": 260,
+              "button": "left",
+              "clickCount": 2
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "right-click on the desktop background"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 600,
+              "y": 400,
+              "button": "right",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hover over the dropdown menu"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseMoved",
+              "x": 200,
+              "y": 55,
+              "button": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the X button to close the modal"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 880,
+              "y": 120,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "tap the like button on this post"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 55,
+              "y": 640,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click exactly at x=760 y=430"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 760,
+              "y": 430,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "right-click the selected text"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 450,
+              "y": 330,
+              "button": "right",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "move the cursor to the search box"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseMoved",
+              "x": 500,
+              "y": 45,
+              "button": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the back button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 20,
+              "y": 40,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "double-click the word to select it"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 370,
+              "y": 280,
+              "button": "left",
+              "clickCount": 2
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hover the mouse over the tooltip area"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseMoved",
+              "x": 660,
+              "y": 190,
+              "button": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the save changes button please"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 540,
+              "y": 610,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "right-click on the link to open in new tab"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 310,
+              "y": 360,
+              "button": "right",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the play button on the video"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 640,
+              "y": 360,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "tap on the share icon"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 730,
+              "y": 480,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click at 55, 720"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 55,
+              "y": 720,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "middle-click the link to open it in a new tab"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 420,
+              "y": 240,
+              "button": "middle",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hover over the user avatar in the top right"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseMoved",
+              "x": 940,
+              "y": 30,
+              "button": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the toggle switch to turn it on"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 580,
+              "y": 155,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "double-click on the spreadsheet cell"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 300,
+              "y": 400,
+              "button": "left",
+              "clickCount": 2
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the accept cookies button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 680,
+              "y": 750,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "right-click at coordinates 200, 350"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 200,
+              "y": 350,
+              "button": "right",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the settings gear icon"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 960,
+              "y": 50,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "can you hover over the pricing menu item?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseMoved",
+              "x": 550,
+              "y": 60,
+              "button": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the red delete button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 800,
+              "y": 320,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "double-click at 900, 500"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 900,
+              "y": 500,
+              "button": "left",
+              "clickCount": 2
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the breadcrumb link at the top"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 180,
+              "y": 70,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "move my mouse to position 720, 410"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseMoved",
+              "x": 720,
+              "y": 410,
+              "button": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the confirm button in the dialog"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 530,
+              "y": 460,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "tap on the menu item that says About"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 350,
+              "y": 55,
+              "button": "left",
+              "clickCount": 1
             }
           }
         }

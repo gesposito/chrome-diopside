@@ -99,21 +99,50 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "Do NOT generate generic typing, clicking, or keypress instructions — those belong to Input.* tools.",
   },
   "Input.dispatchMouseEvent": {
-    description: "Click, hover, or move the mouse at specific coordinates",
+    description:
+      "Click, hover, or move the mouse — either on a named element or at explicit coordinates",
     examples: [
+      // Natural-language element targets (majority — real-world phrasing).
+      // The label coords are plausible guesses; a runtime grounding layer
+      // (src/grounding.ts) replaces them with real element centres at exec.
+      "click the login button",
+      "click the submit button",
+      "click the sign up link",
+      "click the hamburger menu",
+      "click the first search result",
+      "click the close icon",
+      "tap the profile picture",
+      "right-click the image",
+      "double-click the file name",
+      "hover over the help icon",
+      "click the next page arrow",
+      "click the 'Add to cart' button",
+      // Coordinate-explicit fallbacks (keep for dev/testing workflows).
       "click at position 350, 200",
       "right-click at 100, 500",
-      "move the mouse to 200, 300",
       "double-click at 400, 150",
       "hover over coordinates 250, 80",
     ],
     paramHints:
       "type: 'mousePressed', 'mouseReleased', or 'mouseMoved'. " +
-      "x, y: pixel coordinates (integers, realistic range 0-1920, 0-1080). " +
+      "x, y: pixel coordinates (integers). ALWAYS required, even when the " +
+      "user describes a target by name rather than coords — emit plausible " +
+      "coords (e.g., {x:150, y:80}). A runtime grounding layer rewrites " +
+      "them to the real element's centre before execution. " +
       "button: 'left', 'right', 'middle', or 'none' (for mouseMoved). " +
       "clickCount: 1 for single click, 2 for double click. " +
-      "Vary the coordinates across examples. " +
-      "For a click, type should be 'mousePressed'.",
+      "For a click, type should be 'mousePressed'. " +
+      "Vary the coordinates across examples.",
+    constraint:
+      "Use this tool WHENEVER the user asks to click, tap, hover, right-click, " +
+      "or double-click ANYTHING on the page — whether they specify exact " +
+      "coordinates or describe the target by name ('the login button', " +
+      "'the comments link', 'the X icon'). " +
+      "Do NOT route element-targeted clicks to Page.handleJavaScriptDialog " +
+      "(that's only for accept/dismiss on dialogs) or Page.navigateToHistoryEntry " +
+      "(that's only for back/forward history). " +
+      "The coords you emit for named-element prompts can be guesses; a runtime " +
+      "layer replaces them with real coordinates.",
   },
   "Input.dispatchKeyEvent": {
     description: "Press a keyboard key (Enter, Tab, Escape, arrow keys, etc.)",
