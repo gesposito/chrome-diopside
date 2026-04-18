@@ -22,7 +22,6 @@ import json
 import os
 import random
 from pathlib import Path
-from typing import Dict
 
 # Constrain library parallelism to a small fixed number. Cerebrium's container
 # sees the host's full CPU count (~52 cores) regardless of what we request in
@@ -35,13 +34,14 @@ os.environ.setdefault("MKL_NUM_THREADS", "4")
 os.environ.setdefault("HF_DATASETS_NUM_PROC", "4")
 
 import torch
-import wandb
 from datasets import Dataset
 from huggingface_hub import HfApi, login
 from transformers import EarlyStoppingCallback, TrainerCallback
+from trl import SFTConfig, SFTTrainer
 from unsloth import FastLanguageModel
 from unsloth.chat_templates import train_on_responses_only
-from trl import SFTConfig, SFTTrainer
+
+import wandb
 
 
 class MemoryLoggingCallback(TrainerCallback):
@@ -72,7 +72,9 @@ class MemoryLoggingCallback(TrainerCallback):
             parts.append(f"RSS {rss_gb:.2f} GB")
         except ImportError:
             pass
-        print(f"[mem] {label}: {' | '.join(parts) if parts else 'no metrics available'}")
+        print(
+            f"[mem] {label}: {' | '.join(parts) if parts else 'no metrics available'}"
+        )
 
     def on_epoch_begin(self, args, state, control, **kwargs):
         self._snapshot(f"epoch {state.epoch:.0f} begin")
@@ -92,7 +94,7 @@ class MemoryLoggingCallback(TrainerCallback):
 
 # System prompt prepended to every training example. The model is being taught
 # to map natural-language browser automation requests to CDP commands.
-def convert_to_onnx(params: Dict):
+def convert_to_onnx(params: dict):
     """
     Merge LoRA + export ONNX using a pinned transformers<5 environment.
 
@@ -112,14 +114,14 @@ def convert_to_onnx(params: Dict):
     onnx_repo = params.get("onnx_repo", f"{hub_repo}-onnx")
     base_model = "unsloth/functiongemma-270m-it"
 
-    print(f"Convert to ONNX (transformers 4.x subprocess):", flush=True)
+    print("Convert to ONNX (transformers 4.x subprocess):", flush=True)
     print(f"  LoRA: {lora_path}", flush=True)
     print(f"  Upload to: {onnx_repo}", flush=True)
 
     # Step 1: Merge LoRA (uses the main environment's transformers 5.x)
     print("Merging LoRA...", flush=True)
-    from transformers import AutoModelForCausalLM, AutoTokenizer
     from peft import PeftModel
+    from transformers import AutoModelForCausalLM, AutoTokenizer
 
     base = AutoModelForCausalLM.from_pretrained(base_model, dtype=torch.float32)
     tokenizer = AutoTokenizer.from_pretrained(base_model)
@@ -135,7 +137,9 @@ def convert_to_onnx(params: Dict):
     onnx_path = f"/tmp/functiongemma-onnx-{os.getpid()}"
     print("Creating export environment + running ONNX export...", flush=True)
 
-    import subprocess, sys
+    import subprocess
+    import sys
+
     export_script = f"""
 import subprocess, sys, os
 
@@ -180,7 +184,7 @@ print("ONNX export done.", flush=True)
     return {"status": "success", "hub_url": hub_url, "onnx_repo": onnx_repo}
 
 
-def merge_and_push(params: Dict):
+def merge_and_push(params: dict):
     """
     Merge a LoRA adapter into the base model and push to HuggingFace Hub.
 
@@ -200,14 +204,14 @@ def merge_and_push(params: Dict):
     merged_repo = params.get("merged_repo", f"{hub_repo}-merged")
     base_model = "unsloth/functiongemma-270m-it"
 
-    print(f"Merge and push:", flush=True)
+    print("Merge and push:", flush=True)
     print(f"  LoRA: {lora_path}", flush=True)
     print(f"  Upload to: {merged_repo}", flush=True)
 
     # Merge LoRA into base model
     print("Loading base model...", flush=True)
-    from transformers import AutoModelForCausalLM, AutoTokenizer
     from peft import PeftModel
+    from transformers import AutoModelForCausalLM, AutoTokenizer
 
     base = AutoModelForCausalLM.from_pretrained(base_model, dtype=torch.float32)
     tokenizer = AutoTokenizer.from_pretrained(base_model)
@@ -239,7 +243,7 @@ def merge_and_push(params: Dict):
     return {"status": "success", "hub_url": hub_url, "merged_repo": merged_repo}
 
 
-def push_lora(params: Dict):
+def push_lora(params: dict):
     """
     Push an already-saved LoRA adapter from Cerebrium's persistent storage to
     HuggingFace Hub. Useful when a training run completed but the upload step
@@ -254,7 +258,11 @@ def push_lora(params: Dict):
         message:    commit message (default: "upload")
     """
     print("Push LoRA config:")
-    print(json.dumps({"hub_repo": params["hub_repo"], "lora_path": params["lora_path"]}, indent=2))
+    print(
+        json.dumps(
+            {"hub_repo": params["hub_repo"], "lora_path": params["lora_path"]}, indent=2
+        )
+    )
 
     login(token=os.getenv("HF_TOKEN"))
     api = HfApi(token=os.getenv("HF_TOKEN"))
@@ -269,7 +277,7 @@ def push_lora(params: Dict):
     return {"status": "success", "hub_url": url}
 
 
-def run_eval_inference(params: Dict, run_id: str = ""):
+def run_eval_inference(params: dict, run_id: str = ""):
     """
     Run inference on the held-out test split and return predictions.
 
@@ -310,7 +318,6 @@ def run_eval_inference(params: Dict, run_id: str = ""):
 
     base_model = resolved["base_model"]
     lora_path = resolved["lora_path"]
-    num_distractors = resolved["num_distractors"]
     max_new_tokens = resolved["max_new_tokens"]
     seed = resolved["seed"]
 
@@ -318,12 +325,14 @@ def run_eval_inference(params: Dict, run_id: str = ""):
     # need inference, not training optimizations.
     print("Loading base model...", flush=True)
     from transformers import AutoModelForCausalLM, AutoTokenizer
+
     tokenizer = AutoTokenizer.from_pretrained(base_model)
     model = AutoModelForCausalLM.from_pretrained(base_model, dtype=torch.bfloat16)
     print("Base model loaded.", flush=True)
     if lora_path:
         print(f"Loading LoRA from {lora_path}...", flush=True)
         from peft import PeftModel
+
         model = PeftModel.from_pretrained(model, lora_path)
         print("LoRA loaded.", flush=True)
     print("Moving model to GPU...", flush=True)
@@ -338,7 +347,9 @@ def run_eval_inference(params: Dict, run_id: str = ""):
     print("Loading dataset...", flush=True)
     raw_examples = load_cdp_dataset()
     raw_examples = balance_examples(
-        raw_examples, resolved["max_examples_per_tool"], seed,
+        raw_examples,
+        resolved["max_examples_per_tool"],
+        seed,
     )
     print(f"Dataset loaded: {len(raw_examples)} examples", flush=True)
 
@@ -360,7 +371,10 @@ def run_eval_inference(params: Dict, run_id: str = ""):
         if msg.get("tool_calls"):
             args = msg["tool_calls"][0]["function"]["arguments"]
             null_count = sum(1 for v in args.values() if v is None)
-            print(f"[dataset] first test example args: {len(args)} keys, {null_count} nulls", flush=True)
+            print(
+                f"[dataset] first test example args: {len(args)} keys, {null_count} nulls",
+                flush=True,
+            )
             break
 
     print("Starting inference...", flush=True)
@@ -374,12 +388,18 @@ def run_eval_inference(params: Dict, run_id: str = ""):
 
     def cast_value(raw):
         s = raw.strip().strip("'\"")
-        try: return int(s)
-        except ValueError: pass
-        try: return float(s)
-        except ValueError: pass
-        if s.lower() == "true": return True
-        if s.lower() == "false": return False
+        try:
+            return int(s)
+        except ValueError:
+            pass
+        try:
+            return float(s)
+        except ValueError:
+            pass
+        if s.lower() == "true":
+            return True
+        if s.lower() == "false":
+            return False
         return s
 
     def parse_tool_calls(text):
@@ -409,18 +429,23 @@ def run_eval_inference(params: Dict, run_id: str = ""):
         ]
 
         inputs = tokenizer.apply_chat_template(
-            messages, tools=tools, add_generation_prompt=True,
-            return_dict=True, return_tensors="pt",
+            messages,
+            tools=tools,
+            add_generation_prompt=True,
+            return_dict=True,
+            return_tensors="pt",
         ).to("cuda")
 
         with torch.no_grad():
             output = model.generate(
-                **inputs, max_new_tokens=max_new_tokens,
-                do_sample=False, pad_token_id=tokenizer.eos_token_id,
+                **inputs,
+                max_new_tokens=max_new_tokens,
+                do_sample=False,
+                pad_token_id=tokenizer.eos_token_id,
                 repetition_penalty=1.3,
             )
 
-        generated = output[0][inputs["input_ids"].shape[1]:]
+        generated = output[0][inputs["input_ids"].shape[1] :]
         raw = tokenizer.decode(generated, skip_special_tokens=False)
 
         # Include the expected tool calls so the Bun eval script can judge
@@ -429,24 +454,32 @@ def run_eval_inference(params: Dict, run_id: str = ""):
         for msg in example["messages"]:
             for tc in msg.get("tool_calls") or []:
                 # Defensive: strip any None values that might have leaked in
-                args = {k: v for k, v in tc["function"]["arguments"].items() if v is not None}
-                expected_calls.append({
-                    "name": tc["function"]["name"],
-                    "arguments": args,
-                })
+                args = {
+                    k: v
+                    for k, v in tc["function"]["arguments"].items()
+                    if v is not None
+                }
+                expected_calls.append(
+                    {
+                        "name": tc["function"]["name"],
+                        "arguments": args,
+                    }
+                )
 
         user_content = next(
             (m.get("content", "") for m in example["messages"] if m["role"] == "user"),
             "",
         )
 
-        predictions.append({
-            "id": i,
-            "user": user_content,
-            "expected": expected_calls,
-            "raw": raw,
-            "tool_calls": parse_tool_calls(raw),
-        })
+        predictions.append(
+            {
+                "id": i,
+                "user": user_content,
+                "expected": expected_calls,
+                "raw": raw,
+                "tool_calls": parse_tool_calls(raw),
+            }
+        )
 
         if (i + 1) % 20 == 0 or i == 0:
             last = predictions[-1]["tool_calls"]
@@ -467,7 +500,7 @@ def run_eval_inference(params: Dict, run_id: str = ""):
     return {"predictions": predictions, "saved_to": str(output_path)}
 
 
-def get_eval_predictions(params: Dict):
+def get_eval_predictions(params: dict):
     """
     Fetch saved eval predictions from persistent storage.
     Called after run_eval_inference completes asynchronously.
@@ -492,10 +525,15 @@ def get_eval_predictions(params: Dict):
         return {"error": "run_id is required"}
 
     path = Path(f"/persistent-storage/eval-predictions/{run_id}.json")
-    print(f"get_eval_predictions: looking for {path} (exists={path.exists()})", flush=True)
+    print(
+        f"get_eval_predictions: looking for {path} (exists={path.exists()})", flush=True
+    )
 
     if not path.exists():
-        return {"error": f"No predictions found for run_id {run_id}", "status": "not_found"}
+        return {
+            "error": f"No predictions found for run_id {run_id}",
+            "status": "not_found",
+        }
 
     data = json.loads(path.read_text())
     count = len(data.get("predictions", []))
@@ -524,14 +562,11 @@ def get_dataset_dir(revision: str | None = None) -> Path:
     switching revisions within the same container forces a fresh fetch.
     """
     global _dataset_dir, _dataset_dir_revision
-    if (
-        _dataset_dir
-        and _dataset_dir.exists()
-        and _dataset_dir_revision == revision
-    ):
+    if _dataset_dir and _dataset_dir.exists() and _dataset_dir_revision == revision:
         return _dataset_dir
 
     from huggingface_hub import snapshot_download
+
     local_path = snapshot_download(
         repo_id=HF_DATASET_REPO,
         repo_type="dataset",
@@ -574,7 +609,10 @@ def _diagnose_dataset(dataset_dir: Path) -> None:
         if msg.get("tool_calls"):
             first_args = msg["tool_calls"][0]["function"]["arguments"]
             break
-    print(f"[dataset] first 20 examples: {total_params} params, {null_count} nulls", flush=True)
+    print(
+        f"[dataset] first 20 examples: {total_params} params, {null_count} nulls",
+        flush=True,
+    )
     print(f"[dataset] example args: {json.dumps(first_args)}", flush=True)
 
 
@@ -609,7 +647,9 @@ def compress_tools(tools: list[dict]) -> list[dict]:
     return compressed
 
 
-def balance_examples(raw_examples: list[dict], max_per_tool: int, seed: int) -> list[dict]:
+def balance_examples(
+    raw_examples: list[dict], max_per_tool: int, seed: int
+) -> list[dict]:
     """
     Cap examples per primary tool to reduce class imbalance.
 
@@ -631,7 +671,10 @@ def balance_examples(raw_examples: list[dict], max_per_tool: int, seed: int) -> 
                 break
         by_tool[primary or "unknown"].append(ex)
 
-    print(f"[balance] before: {len(raw_examples)} examples across {len(by_tool)} tools", flush=True)
+    print(
+        f"[balance] before: {len(raw_examples)} examples across {len(by_tool)} tools",
+        flush=True,
+    )
     for name, exs in sorted(by_tool.items(), key=lambda x: -len(x[1])):
         print(f"  {name}: {len(exs)}", flush=True)
 
@@ -644,7 +687,10 @@ def balance_examples(raw_examples: list[dict], max_per_tool: int, seed: int) -> 
         else:
             balanced.extend(examples)
 
-    print(f"[balance] after: {len(balanced)} examples (cap={max_per_tool}/tool)", flush=True)
+    print(
+        f"[balance] after: {len(balanced)} examples (cap={max_per_tool}/tool)",
+        flush=True,
+    )
     return balanced
 
 
@@ -676,7 +722,7 @@ def load_cdp_dataset(dataset_revision: str | None = None) -> list[dict]:
     return examples
 
 
-def train_model(params: Dict):
+def train_model(params: dict):
     """
     Train a LoRA adapter for FunctionGemma on the CDP dataset.
 
@@ -780,8 +826,13 @@ def train_model(params: Dict):
         model,
         r=resolved["lora_r"],
         target_modules=[
-            "q_proj", "k_proj", "v_proj", "o_proj",
-            "gate_proj", "up_proj", "down_proj",
+            "q_proj",
+            "k_proj",
+            "v_proj",
+            "o_proj",
+            "gate_proj",
+            "up_proj",
+            "down_proj",
         ],
         lora_alpha=resolved["lora_alpha"],
         lora_dropout=resolved["lora_dropout"],
@@ -795,7 +846,9 @@ def train_model(params: Dict):
     # ------------------------------------------------------------------
     raw_examples = load_cdp_dataset(resolved.get("dataset_revision"))
     raw_examples = balance_examples(
-        raw_examples, resolved["max_examples_per_tool"], resolved["seed"],
+        raw_examples,
+        resolved["max_examples_per_tool"],
+        resolved["seed"],
     )
 
     # Baked-in tool knowledge: pass all tools with compressed schemas.
@@ -832,12 +885,20 @@ def train_model(params: Dict):
 
     # Sanity check: verify no "None" pollution leaked into the formatted text.
     # This catches Dataset.from_list() regressions or upstream data issues.
-    none_count = sum(1 for f in formatted[:50] if ":None" in f["text"] or ",None" in f["text"])
+    none_count = sum(
+        1 for f in formatted[:50] if ":None" in f["text"] or ",None" in f["text"]
+    )
     if none_count > 0:
-        print(f"WARNING: {none_count}/50 formatted examples contain 'None' values — "
-              f"possible null pollution from Dataset.from_list() or upstream data", flush=True)
+        print(
+            f"WARNING: {none_count}/50 formatted examples contain 'None' values — "
+            f"possible null pollution from Dataset.from_list() or upstream data",
+            flush=True,
+        )
     else:
-        print(f"[dataset] sanity check passed: 0/50 examples contain None values", flush=True)
+        print(
+            "[dataset] sanity check passed: 0/50 examples contain None values",
+            flush=True,
+        )
 
     dataset = Dataset.from_list(formatted)  # flat {"text": str} — no nesting issues
 
@@ -847,7 +908,9 @@ def train_model(params: Dict):
 
     before = len(dataset)
     dataset = dataset.filter(fits_in_context, num_proc=2)
-    print(f"Filtered {before - len(dataset)}/{before} examples over {max_seq_length} tokens")
+    print(
+        f"Filtered {before - len(dataset)}/{before} examples over {max_seq_length} tokens"
+    )
 
     if len(dataset) == 0:
         raise RuntimeError(

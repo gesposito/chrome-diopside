@@ -35,11 +35,11 @@ Usage:
 """
 
 import os
-from typing import Any, Dict
+from typing import Any
 
 import requests
-import wandb
 
+import wandb
 
 CEREBRIUM_API_KEY = os.getenv("CEREBRIUM_API_KEY")
 
@@ -54,7 +54,7 @@ ENDPOINT_URL = f"{ENDPOINT_BASE}/train_model?async=true"
 WANDB_PROJECT = "chrome-diopside"
 
 
-def train_with_params(params: Dict[str, Any]) -> Dict[str, Any]:
+def train_with_params(params: dict[str, Any]) -> dict[str, Any]:
     """
     Trigger one training run on Cerebrium with the given hyperparameters.
 
@@ -114,14 +114,16 @@ def main():
             # hub_repo is deliberately omitted: each sweep run saves its LoRA
             # to /persistent-storage/ only. After the sweep, pick the winner
             # from the W&B dashboard and push it with the push_lora endpoint.
-            params.update({
-                "wandb_project": WANDB_PROJECT,
-                "base_model": "unsloth/functiongemma-270m-it",
-                "run_name": f"sweep-{run.id}",
-                "num_distractors": 3,
-                "test_size": 0.2,
-                "seed": 3407,
-            })
+            params.update(
+                {
+                    "wandb_project": WANDB_PROJECT,
+                    "base_model": "unsloth/functiongemma-270m-it",
+                    "run_name": f"sweep-{run.id}",
+                    "num_distractors": 3,
+                    "test_size": 0.2,
+                    "seed": 3407,
+                }
+            )
 
             try:
                 result = train_with_params(params)

@@ -34,7 +34,6 @@ import torch
 from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-
 # Regex to pull tool calls out of FunctionGemma's output format. The model
 # emits calls as `<start_function_call>call:NAME{args}<end_function_call>`
 # where `args` is a flat key:value list, with each value optionally wrapped
@@ -116,9 +115,7 @@ def main():
     print(f"[eval-inference] device={device} dtype={dtype}", file=sys.stderr)
 
     tokenizer = AutoTokenizer.from_pretrained(args.base_model)
-    model = AutoModelForCausalLM.from_pretrained(
-        args.base_model, dtype=dtype
-    )
+    model = AutoModelForCausalLM.from_pretrained(args.base_model, dtype=dtype)
     if args.lora_dir:
         print(f"[eval-inference] loading LoRA from {args.lora_dir}", file=sys.stderr)
         model = PeftModel.from_pretrained(model, args.lora_dir)
@@ -161,13 +158,18 @@ def main():
             )
 
         # Strip the prompt tokens; we only want what the model generated.
-        generated = output[0][inputs["input_ids"].shape[1]:]
+        generated = output[0][inputs["input_ids"].shape[1] :]
         raw = tokenizer.decode(generated, skip_special_tokens=False)
         tool_calls = parse_tool_calls(raw)
 
         if count % 20 == 0 or count == 1:
-            tools_str = ", ".join(tc["name"] for tc in tool_calls) if tool_calls else "<none>"
-            print(f"[eval-inference] {count} examples done — last: {tools_str}", file=sys.stderr)
+            tools_str = (
+                ", ".join(tc["name"] for tc in tool_calls) if tool_calls else "<none>"
+            )
+            print(
+                f"[eval-inference] {count} examples done — last: {tools_str}",
+                file=sys.stderr,
+            )
 
         result = {
             "id": task["id"],
