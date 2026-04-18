@@ -26,8 +26,14 @@ import {
   selectTools,
   generate,
   type InferenceHandle,
+  type ParsedToolCall,
 } from "./inference.ts";
 import { loadRelease } from "./releases.ts";
+import { groundToolCall } from "./grounding.ts";
+import type { CdpAdapter } from "./cdp/adapter.ts";
+import { webviewAdapter } from "./cdp/webview.ts";
+import { remoteAdapter } from "./cdp/remote.ts";
+import { createBrowser, closeBrowser } from "./browser.ts";
 
 const ROOT = join(import.meta.dirname, "..");
 const DEFAULT_MODEL = "gesposito/chrome-diopside-onnx";
@@ -170,15 +176,198 @@ function handleHealth(s: ServerState): Response {
   });
 }
 
+// ── WebSocket: full inference → ground → execute pipeline ──────────────────
+
+/**
+ * Per-connection state. The adapter is pluggable: local Bun.WebView (owned
+ * by the server), remote Chrome over WS, or — eventually — a proxy back to
+ * a Chrome extension running chrome.debugger.
+ */
+interface WsSession {
+  adapter: CdpAdapter | null;
+  ownedView: InstanceType<typeof Bun.WebView> | null;
+}
+
+type ClientMessage =
+  | { type: "init"; target?: string; initialUrl?: string }
+  | {
+      type: "user-text";
+      text: string;
+      numTools?: number;
+      maxTokens?: number;
+    };
+
+function send(ws: { send(data: string): unknown }, payload: Record<string, unknown>): void {
+  ws.send(JSON.stringify(payload));
+}
+
+async function cleanupSession(session: WsSession): Promise<void> {
+  if (session.adapter?.close) {
+    await session.adapter.close().catch(() => {});
+  }
+  if (session.ownedView) {
+    try {
+      closeBrowser(session.ownedView);
+    } catch {}
+  }
+  session.adapter = null;
+  session.ownedView = null;
+}
+
+async function handleInit(
+  ws: { send(data: string): unknown },
+  msg: { target?: string; initialUrl?: string },
+  session: WsSession,
+): Promise<void> {
+  // A re-init on the same connection replaces the previous adapter.
+  await cleanupSession(session);
+
+  try {
+    if (msg.target && typeof msg.target === "string") {
+      // Remote Chrome reachable via WebSocket CDP endpoint.
+      session.adapter = await remoteAdapter(msg.target);
+      send(ws, { type: "ready", target: msg.target });
+    } else {
+      // Server owns a local Bun.WebView. Default URL keeps AX tree meaningful.
+      const view = await createBrowser({
+        initialUrl: msg.initialUrl ?? "about:blank",
+      });
+      session.ownedView = view;
+      session.adapter = webviewAdapter(view);
+      send(ws, { type: "ready", target: "webview" });
+    }
+  } catch (err) {
+    send(ws, {
+      type: "error",
+      where: "init",
+      message: err instanceof Error ? err.message : String(err),
+    });
+  }
+}
+
+async function handleUserText(
+  ws: { send(data: string): unknown },
+  msg: { text: string; numTools?: number; maxTokens?: number },
+  session: WsSession,
+  s: ServerState,
+): Promise<void> {
+  if (!session.adapter) {
+    send(ws, {
+      type: "error",
+      where: "user-text",
+      message: "session not initialized — send {type: 'init'} first",
+    });
+    return;
+  }
+  if (!msg.text || typeof msg.text !== "string") {
+    send(ws, {
+      type: "error",
+      where: "user-text",
+      message: "text required (string)",
+    });
+    return;
+  }
+
+  // ── Inference ──
+  const tools = await selectTools(msg.text, s.tools, msg.numTools ?? 8, s.handle, s.toolsPath);
+  const messages = [
+    { role: "developer", content: SYSTEM_MSG },
+    { role: "user", content: msg.text },
+  ];
+  const result = await generate(messages, tools, s.handle, msg.maxTokens ?? 256);
+  const prediction: ParsedToolCall | undefined = result.toolCalls[0];
+
+  send(ws, {
+    type: "prediction",
+    tool: prediction?.name ?? null,
+    arguments: prediction?.arguments ?? null,
+    raw: result.raw,
+    latencyMs: Math.round(result.latencyMs),
+  });
+
+  if (!prediction) {
+    send(ws, {
+      type: "error",
+      where: "user-text",
+      message: "no tool call parsed from model output",
+    });
+    return;
+  }
+
+  // ── Grounding ──
+  const grounded = await groundToolCall(msg.text, prediction, session.adapter);
+  send(ws, {
+    type: "grounding",
+    grounded: grounded.grounded,
+    reason: grounded.reason ?? null,
+    tool: grounded.call.name,
+    arguments: grounded.call.arguments,
+  });
+
+  // ── Execution ──
+  const start = performance.now();
+  try {
+    const execResult = await session.adapter.cdp(
+      grounded.call.name,
+      grounded.call.arguments as Record<string, unknown>,
+    );
+    send(ws, {
+      type: "execution",
+      ok: true,
+      result: execResult,
+      latencyMs: Math.round(performance.now() - start),
+    });
+  } catch (err) {
+    send(ws, {
+      type: "execution",
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+      latencyMs: Math.round(performance.now() - start),
+    });
+  }
+}
+
+async function handleWsMessage(
+  ws: { send(data: string): unknown; data: WsSession },
+  raw: string,
+  s: ServerState,
+): Promise<void> {
+  let msg: ClientMessage;
+  try {
+    msg = JSON.parse(raw) as ClientMessage;
+  } catch {
+    send(ws, {
+      type: "error",
+      where: "parse",
+      message: "invalid JSON",
+    });
+    return;
+  }
+  switch (msg.type) {
+    case "init":
+      await handleInit(ws, msg, ws.data);
+      return;
+    case "user-text":
+      await handleUserText(ws, msg, ws.data, s);
+      return;
+    default:
+      send(ws, {
+        type: "error",
+        where: "dispatch",
+        message: `unknown message type: ${(msg as { type: string }).type}`,
+      });
+  }
+}
+
 // ── Main ───────────────────────────────────────────────────────────────────
 
 async function main() {
   const config = parseArgs();
   state = await init(config);
 
-  Bun.serve({
+  Bun.serve<WsSession>({
     port: config.port,
-    async fetch(req) {
+    async fetch(req, server) {
       const s = state;
       if (!s) return new Response("not ready", { status: 503 });
       const url = new URL(req.url);
@@ -186,13 +375,34 @@ async function main() {
       if (url.pathname === "/infer" && req.method === "POST") {
         return handleInfer(req, s);
       }
+      if (url.pathname === "/ws") {
+        const session: WsSession = { adapter: null, ownedView: null };
+        if (server.upgrade(req, { data: session })) return undefined;
+        return new Response("WebSocket upgrade failed", { status: 400 });
+      }
       return new Response("not found", { status: 404 });
+    },
+    websocket: {
+      async message(ws, raw) {
+        const s = state;
+        if (!s) {
+          send(ws, { type: "error", message: "server not ready" });
+          return;
+        }
+        await handleWsMessage(ws, String(raw), s);
+      },
+      async close(ws) {
+        await cleanupSession(ws.data);
+      },
     },
   });
 
   console.error(`\nServing on http://localhost:${config.port}`);
   console.error(`  GET  /health   liveness + loaded model metadata`);
   console.error(`  POST /infer    { userText } → { prediction, raw, latencyMs }`);
+  console.error(
+    `  WS   /ws       stateful session: init → user-text → (prediction/grounding/execution)`,
+  );
 }
 
 main().catch((err) => {
