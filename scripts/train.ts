@@ -107,9 +107,7 @@ async function main() {
     if (release.dataset.sha && !params.dataset_revision) {
       params.dataset_revision = release.dataset.sha;
     }
-    console.log(
-      `Release ${release.name} → dataset@${release.dataset.sha?.slice(0, 8) ?? "HEAD"}`,
-    );
+    console.log(`Release ${release.name} → dataset@${release.dataset.sha?.slice(0, 8) ?? "HEAD"}`);
     delete params._release_name;
   }
 

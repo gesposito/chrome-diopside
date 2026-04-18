@@ -20,10 +20,7 @@ export interface CommandResult extends CdpResult {
 }
 
 export interface CommandQueue {
-  execute(
-    method: string,
-    params?: Record<string, unknown>,
-  ): Promise<CommandResult>;
+  execute(method: string, params?: Record<string, unknown>): Promise<CommandResult>;
 }
 
 // ── Policies ───────────────────────────────────────────────────────────────
@@ -52,10 +49,7 @@ export function createQueue(
   policy: RetryPolicy = NO_RETRY,
 ): CommandQueue {
   return {
-    async execute(
-      method: string,
-      params: Record<string, unknown> = {},
-    ): Promise<CommandResult> {
+    async execute(method: string, params: Record<string, unknown> = {}): Promise<CommandResult> {
       let lastResult: CdpResult | null = null;
 
       for (let attempt = 1; attempt <= policy.maxAttempts; attempt++) {
@@ -67,10 +61,7 @@ export function createQueue(
 
         // Don't retry on the last attempt
         if (attempt < policy.maxAttempts) {
-          const delay = Math.min(
-            policy.baseDelayMs * 2 ** (attempt - 1),
-            policy.maxDelayMs,
-          );
+          const delay = Math.min(policy.baseDelayMs * 2 ** (attempt - 1), policy.maxDelayMs);
           await Bun.sleep(delay);
         }
       }

@@ -7,23 +7,23 @@ requires-python = ">=3.11"
 
 # Base dependencies — needed locally for eval + sweep
 dependencies = [
-    "peft>=0.18.1",
-    "requests>=2.33.0",
-    "torch>=2.10.0",
-    "transformers>=5.5.0",
-    "wandb>=0.25.1",
+  "peft>=0.18.1",
+  "requests>=2.33.0",
+  "torch>=2.10.0",
+  "transformers>=5.5.0",
+  "wandb>=0.25.1",
 ]
 
 [project.optional-dependencies]
 # Additional deps for Cerebrium (training, ONNX export)
 # Not needed locally — these are GPU-only packages
 cerebrium = [
-    "accelerate>=1.13.0",
-    "bitsandbytes>=0.49.0",
-    "datasets>=4.3.0",
-    "protobuf>=6.0.0",
-    "psutil>=7.0.0",
-    "sentencepiece>=0.2.0",
-    "trl>=0.24.0",
-    "unsloth>=2026.4.4",
+  "accelerate>=1.13.0",
+  "bitsandbytes>=0.49.0",
+  "datasets>=4.3.0",
+  "protobuf>=6.0.0",
+  "psutil>=7.0.0",
+  "sentencepiece>=0.2.0",
+  "trl>=0.24.0",
+  "unsloth>=2026.4.4",
 ]

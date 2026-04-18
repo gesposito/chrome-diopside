@@ -27,10 +27,7 @@ export interface WandbRun {
 // GraphQL
 // ---------------------------------------------------------------------------
 
-async function wandbQuery(
-  query: string,
-  variables?: Record<string, unknown>,
-): Promise<any> {
+async function wandbQuery(query: string, variables?: Record<string, unknown>): Promise<any> {
   const key = process.env.WANDB_API_KEY;
   if (!key) throw new Error("WANDB_API_KEY is required");
 

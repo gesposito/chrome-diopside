@@ -28,9 +28,7 @@ const arg = process.argv[2];
 const target = arg ? targets[arg] : null;
 
 if (!target) {
-  console.error(
-    `Usage: bun scripts/clean.ts <${Object.keys(targets).join("|")}>`,
-  );
+  console.error(`Usage: bun scripts/clean.ts <${Object.keys(targets).join("|")}>`);
   process.exit(1);
 }
 

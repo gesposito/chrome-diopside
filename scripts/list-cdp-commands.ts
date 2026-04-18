@@ -44,8 +44,5 @@ const filtered = [...commands].filter((cmd) => {
 
 const sorted = filtered.sort();
 mkdirSync(FORMATTED, { recursive: true });
-writeFileSync(
-  join(FORMATTED, "cdp-commands.json"),
-  JSON.stringify(sorted, null, 2),
-);
+writeFileSync(join(FORMATTED, "cdp-commands.json"), JSON.stringify(sorted, null, 2));
 console.log(`${sorted.length} CDP commands written to dataset/formatted/cdp-commands.json`);

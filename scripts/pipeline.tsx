@@ -17,12 +17,7 @@ import { join } from "node:path";
 import type { WandbRun } from "./pipeline/wandb";
 import { fetchRecentRuns, fetchSweepRuns } from "./pipeline/wandb";
 import { PIPELINE, ALL_STEPS, formatArgHint } from "./pipeline/steps";
-import {
-  RunTable,
-  SweepTable,
-  TextInput,
-  CommandRunner,
-} from "./pipeline/components";
+import { RunTable, SweepTable, TextInput, CommandRunner } from "./pipeline/components";
 
 const ROOT = join(import.meta.dirname, "..");
 const ONNX_MODEL = "gesposito/chrome-diopside-onnx";
@@ -58,10 +53,7 @@ type SyncStatus = "synced" | "dirty" | "unknown";
  * Check if source files are newer than a marker file.
  * The marker is touched by the corresponding push/deploy script.
  */
-function checkSyncStatus(
-  markerPath: string,
-  sourcePaths: string[],
-): SyncStatus {
+function checkSyncStatus(markerPath: string, sourcePaths: string[]): SyncStatus {
   if (!existsSync(markerPath)) return "unknown";
   const { statSync } = require("node:fs");
   const markerMtime = statSync(markerPath).mtimeMs;
@@ -122,9 +114,7 @@ function ModelStatusBadge({ status }: { status: ModelStatus }) {
         </Text>
       );
     case "not-cached":
-      return (
-        <Text color="yellow">model: not cached ({status.remote} on Hub)</Text>
-      );
+      return <Text color="yellow">model: not cached ({status.remote} on Hub)</Text>;
     case "error":
       return <Text dimColor>model: offline</Text>;
   }
@@ -187,9 +177,7 @@ function PipelineView() {
       if (step.arg) {
         const autoValue = step.arg.from === "runId" ? runId : null;
         if (autoValue) {
-          const flag = step.arg.flag
-            ? ` ${step.arg.flag} ${autoValue}`
-            : ` ${autoValue}`;
+          const flag = step.arg.flag ? ` ${step.arg.flag} ${autoValue}` : ` ${autoValue}`;
           setState({
             type: "running",
             stepIndex: cursor,
@@ -261,9 +249,7 @@ function PipelineView() {
             label={step.arg!.label}
             onSubmit={(value) => {
               let cmd = step.command!;
-              cmd += step.arg?.flag
-                ? ` ${step.arg.flag} ${value}`
-                : ` ${value}`;
+              cmd += step.arg?.flag ? ` ${step.arg.flag} ${value}` : ` ${value}`;
               setState({
                 type: "running",
                 stepIndex: state.stepIndex,
@@ -288,12 +274,10 @@ function PipelineView() {
         command={state.command}
         step={step}
         onDone={() => {
-          if (step.id === "convert" || step.id === "infer")
-            refreshModelStatus();
+          if (step.id === "convert" || step.id === "infer") refreshModelStatus();
           if (step.id === "push-dataset" || step.id === "build")
             setDatasetSync(checkSyncStatus(DATASET_MARKER, DATASET_SOURCES));
-          if (step.id === "deploy")
-            setDeploySync(checkSyncStatus(DEPLOY_MARKER, DEPLOY_SOURCES));
+          if (step.id === "deploy") setDeploySync(checkSyncStatus(DEPLOY_MARKER, DEPLOY_SOURCES));
           setCursor((c) => Math.min(c + 1, ALL_STEPS.length - 1));
           setState({ type: "browsing" });
         }}
@@ -313,11 +297,7 @@ function PipelineView() {
         </Box>
         <Box gap={2}>
           <Text>{"  "}</Text>
-          {runId ? (
-            <Text color="cyan">run: {runId}</Text>
-          ) : (
-            <Text dimColor>run: none</Text>
-          )}
+          {runId ? <Text color="cyan">run: {runId}</Text> : <Text dimColor>run: none</Text>}
           {datasetSync === "dirty" ? (
             <Text color="red">dataset: rebuilt, not pushed</Text>
           ) : datasetSync === "synced" ? (

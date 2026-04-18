@@ -2,11 +2,11 @@
  * Shared UI components for the pipeline CLI.
  */
 import React, { useState, useEffect } from "react";
-import { Box, Text, useInput, useApp } from "ink";
+import { Box, Text, useInput } from "ink";
 import { spawn } from "node:child_process";
 import type { WandbRun } from "./wandb";
 import { loraPath, parseMetrics, parseConfig, fmt } from "./wandb";
-import { type PipelineStep, ALL_STEPS } from "./steps";
+import { ALL_STEPS } from "./steps";
 
 // ---------------------------------------------------------------------------
 // W&B components
@@ -66,9 +66,7 @@ export function RunTable({
       </Box>
       {runs.map((run, i) => {
         const m = parseMetrics(run);
-        const label = run.displayName
-          ? `${run.displayName} (${run.name})`
-          : run.name;
+        const label = run.displayName ? `${run.displayName} (${run.name})` : run.name;
         const pointer = i === cursor ? "> " : "  ";
         const isCurrent = i === cursor;
         return (
@@ -79,9 +77,7 @@ export function RunTable({
             <StateTag state={run.state} />
             <Text>{fmt(m["eval/loss"]).padEnd(10)}</Text>
             <Text>{fmt(m["train/loss"]).padEnd(10)}</Text>
-            <Text dimColor>
-              {run.state === "finished" ? loraPath(run.name) : "\u2014"}
-            </Text>
+            <Text dimColor>{run.state === "finished" ? loraPath(run.name) : "\u2014"}</Text>
           </Box>
         );
       })}
@@ -96,13 +92,7 @@ export function RunTable({
   );
 }
 
-export function SweepTable({
-  runs,
-  sweepId,
-}: {
-  runs: WandbRun[];
-  sweepId: string;
-}) {
+export function SweepTable({ runs, sweepId }: { runs: WandbRun[]; sweepId: string }) {
   const sorted = [...runs]
     .filter((r) => r.state === "finished")
     .sort((a, b) => {
@@ -238,7 +228,9 @@ export function CommandRunner({
         <Text bold color={step.stageColor}>
           {step.stageName}
         </Text>
-        <Text bold>{"\u2192"} {step.name}</Text>
+        <Text bold>
+          {"\u2192"} {step.name}
+        </Text>
       </Box>
       <Text dimColor>$ {command}</Text>
       <Box flexDirection="column" marginTop={1}>
@@ -252,9 +244,7 @@ export function CommandRunner({
         ) : exitCode === 0 ? (
           <Text color="green">Done. Press any key to continue.</Text>
         ) : (
-          <Text color="red">
-            Failed (exit {exitCode}). Press any key to continue.
-          </Text>
+          <Text color="red">Failed (exit {exitCode}). Press any key to continue.</Text>
         )}
       </Box>
     </Box>

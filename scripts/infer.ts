@@ -116,9 +116,7 @@ async function main() {
     modelId = release.onnx.repo;
     revision = release.onnx.sha ?? undefined;
     baseTokenizerRevision = release.base_model.sha ?? undefined;
-    console.error(
-      `Release ${release.name} → ${modelId}@${revision?.slice(0, 8) ?? "HEAD"}`,
-    );
+    console.error(`Release ${release.name} → ${modelId}@${revision?.slice(0, 8) ?? "HEAD"}`);
   }
 
   const handle = await loadModels(
@@ -128,13 +126,7 @@ async function main() {
     { revision, baseTokenizerRevision },
   );
 
-  const tools = await selectTools(
-    message,
-    allTools,
-    args.numTools,
-    handle,
-    args.toolsPath,
-  );
+  const tools = await selectTools(message, allTools, args.numTools, handle, args.toolsPath);
 
   console.error(`Tools: ${tools.map((t: any) => t.function.name).join(", ")}`);
 

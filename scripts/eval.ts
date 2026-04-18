@@ -108,10 +108,7 @@ interface Metrics {
   total: number;
   toolMatch: number;
   paramsMatch: number;
-  perMethod: Record<
-    string,
-    { total: number; toolMatch: number; paramsMatch: number }
-  >;
+  perMethod: Record<string, { total: number; toolMatch: number; paramsMatch: number }>;
 }
 
 // ---------------------------------------------------------------------------
@@ -196,9 +193,7 @@ function parseArgs(): CliArgs {
   }
 
   if (!args.hubRepo && !args.loraDir && !args.remote && !args.fetch) {
-    console.error(
-      "Error: must pass either --remote, --fetch, --hub-repo, or --lora-dir",
-    );
+    console.error("Error: must pass either --remote, --fetch, --hub-repo, or --lora-dir");
     process.exit(1);
   }
 
@@ -213,9 +208,7 @@ const WANDB_ENTITY = process.env.WANDB_ENTITY ?? "";
 const WANDB_PROJECT = process.env.WANDB_PROJECT ?? "chrome-diopside";
 const WANDB_API = "https://api.wandb.ai/graphql";
 
-async function resolveWandbRunId(
-  runId?: string,
-): Promise<{ id: string; displayName: string }> {
+async function resolveWandbRunId(runId?: string): Promise<{ id: string; displayName: string }> {
   const key = process.env.WANDB_API_KEY;
   if (!key) throw new Error("WANDB_API_KEY is required for --remote");
 
@@ -306,9 +299,7 @@ function loadTestSplit(): EvalSample[] {
   return testIndices.map((idx, i) => {
     const conversation = all[idx];
     const userMsg = conversation.find((m) => m.role === "user");
-    const assistantMsg = conversation.find(
-      (m) => m.role === "assistant" && m.tool_calls,
-    );
+    const assistantMsg = conversation.find((m) => m.role === "assistant" && m.tool_calls);
 
     return {
       id: i,
@@ -359,15 +350,9 @@ async function ensureLoraDir(args: CliArgs): Promise<string> {
   if (args.loraDir) return args.loraDir;
 
   const repo = { name: args.hubRepo!, type: "model" as const };
-  const credentials = process.env.HF_TOKEN
-    ? { accessToken: process.env.HF_TOKEN }
-    : undefined;
+  const credentials = process.env.HF_TOKEN ? { accessToken: process.env.HF_TOKEN } : undefined;
 
-  const localDir = join(
-    OUTPUT_DIR,
-    "downloaded-lora",
-    args.hubRepo!.replace("/", "_"),
-  );
+  const localDir = join(OUTPUT_DIR, "downloaded-lora", args.hubRepo!.replace("/", "_"));
   mkdirSync(localDir, { recursive: true });
 
   console.log(`Downloading ${args.hubRepo} → ${localDir}`);
@@ -583,9 +568,7 @@ async function fetchPredictions(runId: string): Promise<InferenceResult[]> {
   const body = (await res.json()) as any;
   const result = body.result ?? body;
   if (result.error || result.status === "not_found") {
-    throw new Error(
-      `Predictions not ready for run ${runId}. Is it still running?`,
-    );
+    throw new Error(`Predictions not ready for run ${runId}. Is it still running?`);
   }
 
   return result.predictions ?? [];
@@ -695,9 +678,7 @@ function buildMarkdownReport(
 
   lines.push(`## Per-method accuracy`);
   lines.push("");
-  lines.push(
-    `| Method | N | Base tool | Fine tool | Base params | Fine params |`,
-  );
+  lines.push(`| Method | N | Base tool | Fine tool | Base params | Fine params |`);
   lines.push(`| --- | --- | --- | --- | --- | --- |`);
 
   const methods = Object.keys(fineMetrics.perMethod).sort(
@@ -773,9 +754,7 @@ async function main() {
     let cachedBase: BaseCache | null = null;
 
     if (!args.refreshBase && existsSync(BASE_CACHE_PATH)) {
-      cachedBase = JSON.parse(
-        require("node:fs").readFileSync(BASE_CACHE_PATH, "utf-8"),
-      );
+      cachedBase = JSON.parse(require("node:fs").readFileSync(BASE_CACHE_PATH, "utf-8"));
     }
 
     if (cachedBase) {
@@ -783,10 +762,7 @@ async function main() {
       console.log(`  Reusing cached base predictions: ${baseRunId}`);
     } else {
       baseRunId = await fireRemoteInference(null);
-      await Bun.write(
-        BASE_CACHE_PATH,
-        JSON.stringify({ runId: baseRunId }, null, 2),
-      );
+      await Bun.write(BASE_CACHE_PATH, JSON.stringify({ runId: baseRunId }, null, 2));
     }
 
     const fineRunId = await fireRemoteInference(loraPath);
@@ -871,24 +847,12 @@ async function main() {
 
   let basePredictions: InferenceResult[];
   if (!args.refreshBase && existsSync(BASE_PREDICTIONS_PATH)) {
-    console.log(
-      `Loading cached base predictions from ${BASE_PREDICTIONS_PATH}`,
-    );
-    basePredictions = JSON.parse(
-      require("node:fs").readFileSync(BASE_PREDICTIONS_PATH, "utf-8"),
-    );
+    console.log(`Loading cached base predictions from ${BASE_PREDICTIONS_PATH}`);
+    basePredictions = JSON.parse(require("node:fs").readFileSync(BASE_PREDICTIONS_PATH, "utf-8"));
   } else {
     console.log("Running base model inference locally...");
-    basePredictions = await runInference(
-      samples,
-      allTools,
-      null,
-      args.pythonBin,
-    );
-    await Bun.write(
-      BASE_PREDICTIONS_PATH,
-      JSON.stringify(basePredictions, null, 2),
-    );
+    basePredictions = await runInference(samples, allTools, null, args.pythonBin);
+    await Bun.write(BASE_PREDICTIONS_PATH, JSON.stringify(basePredictions, null, 2));
     console.log(`Cached base predictions to ${BASE_PREDICTIONS_PATH}`);
   }
 
@@ -896,12 +860,7 @@ async function main() {
   const loraDir = await ensureLoraDir(args);
   console.log(`LoRA at ${loraDir}`);
   console.log("Running fine-tuned model inference locally...");
-  const finePredictions = await runInference(
-    samples,
-    allTools,
-    loraDir,
-    args.pythonBin,
-  );
+  const finePredictions = await runInference(samples, allTools, loraDir, args.pythonBin);
 
   await judgeAndReport(
     samples,

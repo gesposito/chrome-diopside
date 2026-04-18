@@ -7,9 +7,7 @@
  * Used by both scripts/infer.ts (CLI) and scripts/eval-exec.ts (execution eval).
  */
 
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { createHash } from "node:crypto";
 
 export const SYSTEM_MSG =
   "You are a browser automation assistant that translates user requests " +
@@ -68,9 +66,7 @@ export function makeProgressLogger(): (info: any) => void {
         lastStep = step;
         const mb = (info.loaded / 1024 / 1024).toFixed(1);
         const totalMb = (info.total / 1024 / 1024).toFixed(1);
-        console.error(
-          `  ${info.name} ${info.file} ${step}% (${mb}/${totalMb} MB)`,
-        );
+        console.error(`  ${info.name} ${info.file} ${step}% (${mb}/${totalMb} MB)`);
       }
     }
     if (info.status === "done") {
@@ -93,8 +89,7 @@ export async function loadModels(
   progress_callback?: (info: any) => void,
   options: { revision?: string; baseTokenizerRevision?: string } = {},
 ): Promise<InferenceHandle> {
-  const { AutoTokenizer, AutoModelForCausalLM, env } =
-    await import("@huggingface/transformers");
+  const { AutoTokenizer, AutoModelForCausalLM, env } = await import("@huggingface/transformers");
 
   env.cacheDir = cacheDir;
 
@@ -137,9 +132,7 @@ export function compressTools(tools: any[]): any[] {
       type: "function",
       function: {
         name: fn.name,
-        description: required.length
-          ? `${desc} Required: ${required.join(", ")}.`
-          : desc,
+        description: required.length ? `${desc} Required: ${required.join(", ")}.` : desc,
       },
     };
   });
@@ -198,8 +191,7 @@ export async function generate(
 
 // ── FunctionGemma output parsing ───────────────────────────────────────────
 
-const TOOL_CALL_RE =
-  /<start_function_call>call:(\w[\w.]+)\{(.*?)(?:\}<end_function_call>|\}?$)/s;
+const TOOL_CALL_RE = /<start_function_call>call:(\w[\w.]+)\{(.*?)(?:\}<end_function_call>|\}?$)/s;
 
 /**
  * Parse tool calls from FunctionGemma's output format:
@@ -300,11 +292,7 @@ function parseArgsBody(body: string): Record<string, unknown> {
 
   function parseLiteral(): unknown {
     let val = "";
-    while (
-      pos < body.length &&
-      !",}]".includes(peek()) &&
-      !body.startsWith("<escape>", pos)
-    ) {
+    while (pos < body.length && !",}]".includes(peek()) && !body.startsWith("<escape>", pos)) {
       val += advance();
     }
     val = val.trim();

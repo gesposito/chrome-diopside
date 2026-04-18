@@ -70,12 +70,7 @@ async function main() {
 
   // Touch marker so pipeline can detect dataset freshness.
   // Bun.write auto-creates parent dirs.
-  const marker = join(
-    import.meta.dirname,
-    "..",
-    "outputs",
-    ".last-push-dataset",
-  );
+  const marker = join(import.meta.dirname, "..", "outputs", ".last-push-dataset");
   await Bun.write(marker, new Date().toISOString());
 }
 

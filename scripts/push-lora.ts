@@ -37,7 +37,7 @@ function parseArgs() {
     } else if (argv[i] === "-h" || argv[i] === "--help") {
       console.log(
         "Usage: bun run push <wandb_run_id> [--repo <hf_repo>]\n" +
-        "       bun run push --path <lora_path> [--repo <hf_repo>]"
+          "       bun run push --path <lora_path> [--repo <hf_repo>]",
       );
       process.exit(0);
     } else if (!argv[i].startsWith("-")) {

@@ -61,14 +61,9 @@ export async function executeCdp(
 ): Promise<CdpResult> {
   const start = performance.now();
   try {
-    const cdpPromise = view.cdp(method, params) as Promise<
-      Record<string, unknown>
-    >;
+    const cdpPromise = view.cdp(method, params) as Promise<Record<string, unknown>>;
     const timeoutPromise = new Promise<never>((_, reject) =>
-      setTimeout(
-        () => reject(new Error(`CDP timeout after ${timeoutMs}ms`)),
-        timeoutMs,
-      ),
+      setTimeout(() => reject(new Error(`CDP timeout after ${timeoutMs}ms`)), timeoutMs),
     );
 
     const data = await Promise.race([cdpPromise, timeoutPromise]);

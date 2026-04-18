@@ -45,13 +45,8 @@ const DEFAULT_CONCURRENCY = 5;
 const USER_FACING_TOOLS: Record<string, ToolConfig> = {
   "Page.navigate": {
     description: "Navigate to a URL",
-    examples: [
-      "go to https://github.com",
-      "open the React docs",
-      "take me to my email inbox",
-    ],
-    paramHints:
-      "url is required. referrerPolicy is optional (usually omitted).",
+    examples: ["go to https://github.com", "open the React docs", "take me to my email inbox"],
+    paramHints: "url is required. referrerPolicy is optional (usually omitted).",
   },
   "Page.reload": {
     description: "Reload / refresh the current page",
@@ -165,8 +160,7 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "For a simple tap, use [{x, y}] with type 'touchStart'.",
   },
   "Emulation.setDeviceMetricsOverride": {
-    description:
-      "Emulate a device viewport (rendering area inside the browser)",
+    description: "Emulate a device viewport (rendering area inside the browser)",
     examples: [
       "set the viewport to 1024x768",
       "switch to mobile view",
@@ -188,8 +182,7 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "Use for messages framed around PIXEL DIMENSIONS, viewport width/height, mobile view for responsive testing, or explicit 'viewport' vocabulary.",
   },
   "Emulation.setUserAgentOverride": {
-    description:
-      "Change the browser's user agent string (what servers see as browser identity)",
+    description: "Change the browser's user agent string (what servers see as browser identity)",
     examples: [
       "pretend to be an iPhone",
       "set user agent to Chrome on Android",
@@ -224,11 +217,7 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
   },
   "Network.getCookies": {
     description: "Get / list browser cookies",
-    examples: [
-      "show me the cookies",
-      "list all cookies",
-      "get cookies for this page",
-    ],
+    examples: ["show me the cookies", "list all cookies", "get cookies for this page"],
     paramHints: "urls: optional array of URL strings to filter cookies for.",
   },
   "Network.setCookies": {
@@ -268,8 +257,7 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "the CDP command only deletes one named cookie at a time, so those phrasings can't be expressed as a single tool call.",
   },
   "Browser.setWindowBounds": {
-    description:
-      "Resize, move, minimize, maximize, or fullscreen the OS-level browser window",
+    description: "Resize, move, minimize, maximize, or fullscreen the OS-level browser window",
     examples: [
       "resize the browser window to 800x600",
       "maximize the browser window",
@@ -308,13 +296,8 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
   },
   "Emulation.setLocaleOverride": {
     description: "Change the browser's language / locale",
-    examples: [
-      "switch to French",
-      "set the language to Japanese",
-      "change locale to es-ES",
-    ],
-    paramHints:
-      "locale: BCP 47 language tag (e.g. 'fr-FR', 'ja-JP', 'es-ES', 'de-DE').",
+    examples: ["switch to French", "set the language to Japanese", "change locale to es-ES"],
+    paramHints: "locale: BCP 47 language tag (e.g. 'fr-FR', 'ja-JP', 'es-ES', 'de-DE').",
   },
   "Page.addScriptToEvaluateOnNewDocument": {
     description: "Inject a script that runs on every new page load",
@@ -323,8 +306,7 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "add code to override console.log on every page",
       "run a setup script before each page loads",
     ],
-    paramHints:
-      "source: JavaScript code as a string. worldName: optional isolated world name.",
+    paramHints: "source: JavaScript code as a string. worldName: optional isolated world name.",
   },
   "Browser.close": {
     description: "Close the browser completely",
@@ -381,18 +363,13 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
   },
   "DOM.setFileInputFiles": {
     description: "Upload a file to a file input element",
-    examples: [
-      "upload photo.jpg",
-      "attach the file resume.pdf",
-      "select document.xlsx for upload",
-    ],
+    examples: ["upload photo.jpg", "attach the file resume.pdf", "select document.xlsx for upload"],
     paramHints:
       "files: array of file path strings (e.g. ['/Users/me/photo.jpg']). " +
       "Use realistic file paths with common extensions (.jpg, .pdf, .png, .csv, .xlsx, .doc).",
   },
   "Emulation.setEmulatedMedia": {
-    description:
-      "Emulate display/media type (dark mode, print media, reduced motion)",
+    description: "Emulate display/media type (dark mode, print media, reduced motion)",
     examples: [
       "switch to dark mode",
       "render the page in print media mode",
@@ -414,11 +391,7 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
   },
   "Emulation.clearDeviceMetricsOverride": {
     description: "Reset viewport / device emulation to defaults",
-    examples: [
-      "reset the viewport",
-      "clear device emulation",
-      "go back to default screen size",
-    ],
+    examples: ["reset the viewport", "clear device emulation", "go back to default screen size"],
     paramHints: "No parameters.",
   },
   "Input.dispatchDragEvent": {
@@ -455,11 +428,7 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
   },
   "Target.createTarget": {
     description: "Open a new tab / page",
-    examples: [
-      "open a new tab",
-      "create a new page",
-      "open https://github.com in a new tab",
-    ],
+    examples: ["open a new tab", "create a new page", "open https://github.com in a new tab"],
     paramHints:
       "url: the URL to open (use 'about:blank' for empty tab). " +
       "background: true to open in background, false to focus. " +
@@ -557,18 +526,10 @@ function parseArgs(): CliArgs {
 
 // ── Generation ────────────────────────────────────────────────────────────
 
-function buildPrompt(
-  toolName: string,
-  toolSchema: any,
-  config: ToolConfig,
-  n: number,
-): string {
+function buildPrompt(toolName: string, toolSchema: any, config: ToolConfig, n: number): string {
   const params = toolSchema.function.parameters.properties ?? {};
   const paramList = Object.entries(params)
-    .map(
-      ([k, v]: [string, any]) =>
-        `  ${k}: ${v.type}${v.enum ? ` (${v.enum.join("|")})` : ""}`,
-    )
+    .map(([k, v]: [string, any]) => `  ${k}: ${v.type}${v.enum ? ` (${v.enum.join("|")})` : ""}`)
     .join("\n");
 
   const constraintBlock = config.constraint
@@ -625,8 +586,7 @@ async function withRateLimitRetry<T>(
     try {
       return await op();
     } catch (err) {
-      const isRateLimit =
-        err instanceof Anthropic.APIError && err.status === 429;
+      const isRateLimit = err instanceof Anthropic.APIError && err.status === 429;
       if (!isRateLimit || retry >= maxRetries) throw err;
       const waitMs = retryDelayMs(err, retry + 1);
       console.error(
@@ -673,14 +633,10 @@ async function generateForTool(
   // Validate
   for (const ex of examples) {
     if (typeof ex.user !== "string" || !ex.user.trim()) {
-      throw new Error(
-        `Invalid user message for ${toolName}: ${JSON.stringify(ex)}`,
-      );
+      throw new Error(`Invalid user message for ${toolName}: ${JSON.stringify(ex)}`);
     }
     if (typeof ex.arguments !== "object") {
-      throw new Error(
-        `Invalid arguments for ${toolName}: ${JSON.stringify(ex)}`,
-      );
+      throw new Error(`Invalid arguments for ${toolName}: ${JSON.stringify(ex)}`);
     }
   }
 
@@ -721,17 +677,11 @@ function typeMatches(expectedType: string, value: unknown): boolean {
   }
 }
 
-function validateAgainstSchema(
-  path: string,
-  value: unknown,
-  propSchema: any,
-): string[] {
+function validateAgainstSchema(path: string, value: unknown, propSchema: any): string[] {
   if (value === null || value === undefined) return [];
 
   if (propSchema.type && !typeMatches(propSchema.type, value)) {
-    return [
-      `Type mismatch at "${path}": expected ${propSchema.type}, got ${typeof value}`,
-    ];
+    return [`Type mismatch at "${path}": expected ${propSchema.type}, got ${typeof value}`];
   }
 
   const errors: string[] = [];
@@ -758,20 +708,14 @@ function validateAgainstSchema(
 
   if (propSchema.type === "array" && propSchema.items && Array.isArray(value)) {
     for (let i = 0; i < value.length; i++) {
-      errors.push(
-        ...validateAgainstSchema(`${path}[${i}]`, value[i], propSchema.items),
-      );
+      errors.push(...validateAgainstSchema(`${path}[${i}]`, value[i], propSchema.items));
     }
   }
 
   return errors;
 }
 
-function validateExample(
-  toolName: string,
-  ex: GeneratedExample,
-  schema: any,
-): string[] {
+function validateExample(toolName: string, ex: GeneratedExample, schema: any): string[] {
   const errors: string[] = [];
 
   if (ex.arguments === null || ex.arguments === undefined) {
@@ -820,9 +764,7 @@ async function pMap<T, R>(
       results[i] = await fn(items[i]!, i);
     }
   }
-  await Promise.all(
-    Array.from({ length: Math.min(concurrency, items.length) }, worker),
-  );
+  await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, worker));
   return results;
 }
 
@@ -841,9 +783,7 @@ interface ToolResult {
 async function main() {
   const args = parseArgs();
   const allToolSchemas = JSON.parse(await Bun.file(TOOLS_PATH).text());
-  const schemaByName = new Map(
-    allToolSchemas.map((t: any) => [t.function.name, t]),
-  );
+  const schemaByName = new Map(allToolSchemas.map((t: any) => [t.function.name, t]));
 
   const toolsToGenerate = args.tools.filter((toolName) => {
     if (!USER_FACING_TOOLS[toolName]) {
@@ -989,18 +929,13 @@ async function main() {
   if (isPartialRegen) {
     const existingDataFile = Bun.file(join(OUTPUT, "single-step.json"));
     if (await existingDataFile.exists()) {
-      const existing: Conversation[] = JSON.parse(
-        await existingDataFile.text(),
-      );
+      const existing: Conversation[] = JSON.parse(await existingDataFile.text());
       preservedExamples = existing.filter((conv) => {
-        const name = conv.find((m) => m.role === "assistant")?.tool_calls?.[0]
-          ?.function.name;
+        const name = conv.find((m) => m.role === "assistant")?.tool_calls?.[0]?.function.name;
         return name ? !regeneratedTools.has(name) : false;
       });
     }
-    const existingManifestFile = Bun.file(
-      join(OUTPUT, "generation-manifest.json"),
-    );
+    const existingManifestFile = Bun.file(join(OUTPUT, "generation-manifest.json"));
     if (await existingManifestFile.exists()) {
       const existingManifest = JSON.parse(await existingManifestFile.text());
       for (const [tool, entry] of Object.entries(
@@ -1011,17 +946,11 @@ async function main() {
     }
   }
 
-  const singleStep: Conversation[] = [
-    ...preservedExamples,
-    ...newConversations,
-  ];
+  const singleStep: Conversation[] = [...preservedExamples, ...newConversations];
   const mergedManifestTools = { ...preservedManifestTools, ...manifestTools };
 
   // Bun.write creates parent directories as needed.
-  await Bun.write(
-    join(OUTPUT, "single-step.json"),
-    JSON.stringify(singleStep, null, 2),
-  );
+  await Bun.write(join(OUTPUT, "single-step.json"), JSON.stringify(singleStep, null, 2));
   await Bun.write(join(OUTPUT, "multi-step.json"), "[]");
   await Bun.write(join(OUTPUT, "multi-turn.json"), "[]");
 
@@ -1033,10 +962,7 @@ async function main() {
     finished_at: new Date().toISOString(),
     tools: mergedManifestTools,
   };
-  await Bun.write(
-    join(OUTPUT, "generation-manifest.json"),
-    JSON.stringify(manifest, null, 2),
-  );
+  await Bun.write(join(OUTPUT, "generation-manifest.json"), JSON.stringify(manifest, null, 2));
 
   if (isPartialRegen) {
     console.log(
@@ -1050,10 +976,7 @@ async function main() {
   const failedCount = results.filter((r) => r.error).length;
   const header = `Per-tool results (${results.length - failedCount}/${results.length} completed${failedCount > 0 ? `, ${failedCount} FAILED` : ""}):`;
   console.log(`\n${header}`);
-  const nameWidth = Math.max(
-    ...results.map((r) => r.toolName.length),
-    "Tool".length,
-  );
+  const nameWidth = Math.max(...results.map((r) => r.toolName.length), "Tool".length);
   const sortedResults = [...results].sort((a, b) => {
     if (!!a.error !== !!b.error) return a.error ? -1 : 1;
     return a.kept - b.kept;
@@ -1069,14 +992,10 @@ async function main() {
     }
   }
 
-  console.log(
-    `\nDone: ${totalGenerated} examples generated, ${totalDropped} dropped`,
-  );
+  console.log(`\nDone: ${totalGenerated} examples generated, ${totalDropped} dropped`);
   if (Object.keys(dropReasons).length > 0) {
     console.log("Drop reasons (errors per category):");
-    for (const [reason, count] of Object.entries(dropReasons).sort(
-      (a, b) => b[1] - a[1],
-    )) {
+    for (const [reason, count] of Object.entries(dropReasons).sort((a, b) => b[1] - a[1])) {
       console.log(`  ${reason}: ${count}`);
     }
   }

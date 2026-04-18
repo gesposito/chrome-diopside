@@ -183,12 +183,7 @@ async function readEvalMetrics(): Promise<EvalMetrics | null> {
     if (s.paramsMatch) paramsMatch++;
     const predOk = s.predictedSkipped || s.predictedExec?.ok;
     if (s.toolMatch && predOk) combined++;
-    if (
-      s.toolMatch &&
-      s.predictedExec &&
-      !s.predictedExec.ok &&
-      !s.predictedSkipped
-    ) {
+    if (s.toolMatch && s.predictedExec && !s.predictedExec.ok && !s.predictedSkipped) {
       fp++;
     }
   }
@@ -206,34 +201,31 @@ async function main() {
   const args = parseArgs();
   const token = process.env.HF_TOKEN;
   if (!token) {
-    console.error(
-      "Warning: HF_TOKEN not set — SHA fetches for private repos will 401.",
-    );
+    console.error("Warning: HF_TOKEN not set — SHA fetches for private repos will 401.");
   }
 
   console.error(`Freezing ${args.name} (W&B run ${args.wandbRunId})...`);
 
-  const [datasetSha, baseModelSha, loraSha, onnxSha, gitSha, metrics] =
-    await Promise.all([
-      fetchHfSha("datasets", args.datasetRepo, token).catch((e: Error) => {
-        console.error(`  dataset: ${e.message}`);
-        return null;
-      }),
-      fetchHfSha("models", args.baseModel, token).catch((e: Error) => {
-        console.error(`  base model: ${e.message}`);
-        return null;
-      }),
-      fetchHfSha("models", args.loraRepo, token).catch((e: Error) => {
-        console.error(`  lora: ${e.message}`);
-        return null;
-      }),
-      fetchHfSha("models", args.onnxRepo, token).catch((e: Error) => {
-        console.error(`  onnx: ${e.message}`);
-        return null;
-      }),
-      currentGitSha(),
-      readEvalMetrics(),
-    ]);
+  const [datasetSha, baseModelSha, loraSha, onnxSha, gitSha, metrics] = await Promise.all([
+    fetchHfSha("datasets", args.datasetRepo, token).catch((e: Error) => {
+      console.error(`  dataset: ${e.message}`);
+      return null;
+    }),
+    fetchHfSha("models", args.baseModel, token).catch((e: Error) => {
+      console.error(`  base model: ${e.message}`);
+      return null;
+    }),
+    fetchHfSha("models", args.loraRepo, token).catch((e: Error) => {
+      console.error(`  lora: ${e.message}`);
+      return null;
+    }),
+    fetchHfSha("models", args.onnxRepo, token).catch((e: Error) => {
+      console.error(`  onnx: ${e.message}`);
+      return null;
+    }),
+    currentGitSha(),
+    readEvalMetrics(),
+  ]);
 
   const release = {
     name: args.name,
@@ -255,9 +247,7 @@ async function main() {
   await Bun.write(outPath, JSON.stringify(release, null, 2));
   console.error(`\nWritten: ${outPath}\n`);
   console.error(`Next:`);
-  console.error(
-    `  git add releases/${args.name}.json && git commit -m "Release ${args.name}"`,
-  );
+  console.error(`  git add releases/${args.name}.json && git commit -m "Release ${args.name}"`);
   console.error(`  git tag ${args.name}`);
   console.error(`  git push --tags`);
 }

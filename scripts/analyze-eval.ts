@@ -52,12 +52,7 @@ function analyze(report: Report): Analysis {
     if (j.paramsMatch) paramsMatch++;
     const predOk = j.predictedSkipped || j.predictedExec?.ok;
     if (j.toolMatch && predOk) combined++;
-    if (
-      j.toolMatch &&
-      j.predictedExec &&
-      !j.predictedExec.ok &&
-      !j.predictedSkipped
-    ) {
+    if (j.toolMatch && j.predictedExec && !j.predictedExec.ok && !j.predictedSkipped) {
       fp++;
       const name = j.predicted[0]?.name ?? "(none)";
       fpByTool[name] = (fpByTool[name] ?? 0) + 1;
@@ -86,12 +81,7 @@ function pct(n: number, total: number): string {
   return total === 0 ? "0.0%" : `${((n / total) * 100).toFixed(1)}%`;
 }
 
-function pctDelta(
-  curr: number,
-  currTotal: number,
-  prev: number,
-  prevTotal: number,
-): string {
+function pctDelta(curr: number, currTotal: number, prev: number, prevTotal: number): string {
   const c = currTotal === 0 ? 0 : (curr / currTotal) * 100;
   const p = prevTotal === 0 ? 0 : (prev / prevTotal) * 100;
   const d = c - p;
@@ -99,11 +89,7 @@ function pctDelta(
   return `${c.toFixed(1)}%  (${sign}${d.toFixed(1)} vs ${p.toFixed(1)}%)`;
 }
 
-function countAnnotation(
-  curr: number,
-  prev: number,
-  hasBaseline: boolean,
-): string {
+function countAnnotation(curr: number, prev: number, hasBaseline: boolean): string {
   if (!hasBaseline) return "";
   if (curr === 0 && prev > 0) return `  FIXED (was ${prev})`;
   if (curr > 0 && prev === 0) return "  NEW";
@@ -125,9 +111,7 @@ async function main() {
   if (argv.includes("--snapshot")) {
     const file = Bun.file(REPORT_PATH);
     if (!(await file.exists())) {
-      console.error(
-        `No report at ${REPORT_PATH}. Run \`bun run eval:exec\` first.`,
-      );
+      console.error(`No report at ${REPORT_PATH}. Run \`bun run eval:exec\` first.`);
       process.exit(1);
     }
     await Bun.write(BASELINE_PATH, await file.text());
@@ -137,15 +121,11 @@ async function main() {
 
   const baselineIdx = argv.indexOf("--baseline");
   const baselinePath =
-    baselineIdx >= 0 && argv[baselineIdx + 1]
-      ? argv[baselineIdx + 1]!
-      : BASELINE_PATH;
+    baselineIdx >= 0 && argv[baselineIdx + 1] ? argv[baselineIdx + 1]! : BASELINE_PATH;
 
   const report = await loadReport(REPORT_PATH);
   if (!report) {
-    console.error(
-      `No report at ${REPORT_PATH}. Run \`bun run eval:exec\` first.`,
-    );
+    console.error(`No report at ${REPORT_PATH}. Run \`bun run eval:exec\` first.`);
     process.exit(1);
   }
   const curr = analyze(report);
@@ -154,9 +134,7 @@ async function main() {
   const prev = prevReport ? analyze(prevReport) : null;
 
   // Summary
-  console.log(
-    `Samples: ${curr.total}${prev ? `    (baseline: ${prev.total})` : ""}`,
-  );
+  console.log(`Samples: ${curr.total}${prev ? `    (baseline: ${prev.total})` : ""}`);
   console.log();
   const rows: Array<[string, number, number | undefined]> = [
     ["Tool match", curr.toolMatch, prev?.toolMatch],
@@ -177,10 +155,7 @@ async function main() {
 
   // Confusion pairs
   console.log(`Confusion pairs (${curr.misses} misses):`);
-  const pairKeys = new Set([
-    ...Object.keys(curr.pairs),
-    ...(prev ? Object.keys(prev.pairs) : []),
-  ]);
+  const pairKeys = new Set([...Object.keys(curr.pairs), ...(prev ? Object.keys(prev.pairs) : [])]);
   const pairRows = Array.from(pairKeys)
     .map((k) => ({
       key: k,
@@ -192,9 +167,7 @@ async function main() {
   for (const row of pairRows) {
     if (row.curr === 0 && row.prev === 0) continue;
     const annot = countAnnotation(row.curr, row.prev, !!prev);
-    console.log(
-      `  ${String(row.curr).padStart(2)}x  ${row.key.padEnd(pairKeyW)}${annot}`,
-    );
+    console.log(`  ${String(row.curr).padStart(2)}x  ${row.key.padEnd(pairKeyW)}${annot}`);
   }
   console.log();
 
@@ -215,9 +188,7 @@ async function main() {
   for (const row of fpRows) {
     if (row.curr === 0 && row.prev === 0) continue;
     const annot = countAnnotation(row.curr, row.prev, !!prev);
-    console.log(
-      `  ${String(row.curr).padStart(2)}x  ${row.key.padEnd(fpKeyW)}${annot}`,
-    );
+    console.log(`  ${String(row.curr).padStart(2)}x  ${row.key.padEnd(fpKeyW)}${annot}`);
   }
 }
 

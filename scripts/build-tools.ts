@@ -7,22 +7,14 @@ const ROOT = join(import.meta.dirname, "..");
 const OUTPUT = join(ROOT, "dataset", "formatted");
 
 // Load our list of used CDP commands
-const usedCommands: string[] = JSON.parse(
-  readFileSync(join(OUTPUT, "cdp-commands.json"), "utf-8"),
-);
+const usedCommands: string[] = JSON.parse(readFileSync(join(OUTPUT, "cdp-commands.json"), "utf-8"));
 
 // Load both protocol specs
 const browserProtocol = JSON.parse(
-  readFileSync(
-    join(ROOT, "vendor/devtools-protocol/json/browser_protocol.json"),
-    "utf-8",
-  ),
+  readFileSync(join(ROOT, "vendor/devtools-protocol/json/browser_protocol.json"), "utf-8"),
 );
 const jsProtocol = JSON.parse(
-  readFileSync(
-    join(ROOT, "vendor/devtools-protocol/json/js_protocol.json"),
-    "utf-8",
-  ),
+  readFileSync(join(ROOT, "vendor/devtools-protocol/json/js_protocol.json"), "utf-8"),
 );
 
 // Index all commands by "Domain.method"
