@@ -1,15 +1,19 @@
 /**
- * AX-tree-based grounding for spatial CDP commands.
+ * AX-tree-based grounding for spatial and focus-targeted CDP commands.
  *
- * FunctionGemma emits coordinates by guessing — it has no vision or DOM
- * access. This module intercepts coordinate-bearing tool calls before
+ * FunctionGemma emits coordinates and param values by guessing — it has no
+ * vision or DOM access. This module intercepts predicted tool calls before
  * execution, queries the live page's Accessibility tree, matches the user's
- * intent text to a real element via fuzzy search, and rewrites the call's
- * coordinates to the element's actual centre.
+ * intent text to a real element via fuzzy search, and either:
+ *   - rewrites the call's coordinates to the element's real centre
+ *     (coord tools: Input.dispatchMouseEvent, Input.dispatchDragEvent), OR
+ *   - calls DOM.focus on the matched element as a side effect so that the
+ *     subsequent call runs against the correct focused target
+ *     (focus tools: Input.insertText, Input.dispatchKeyEvent).
  *
- * Phase 1 scope: Input.dispatchMouseEvent (click/move/hover).
- * Later phases extend to insertText, dispatchKeyEvent, dispatchDragEvent,
- * DOM.scrollIntoViewIfNeeded, DOM.setFileInputFiles.
+ * Phase 1+3 covers: Input.dispatchMouseEvent, Input.insertText,
+ * Input.dispatchKeyEvent, Input.dispatchDragEvent.
+ * Later phases extend to DOM.scrollIntoViewIfNeeded, DOM.setFileInputFiles.
  *
  * All other tools pass through unchanged with `grounded: false, reason: "not
  * applicable"` — the caller executes them as-is.
@@ -102,6 +106,13 @@ const INTERACTIVE_ROLES = new Set([
 ]);
 
 /**
+ * Subset of INTERACTIVE_ROLES that accept text input. Used by insertText /
+ * dispatchKeyEvent grounding to narrow the candidate pool — "type in the
+ * search box" should never match a button named "Search".
+ */
+const INPUT_ROLES = new Set(["textbox", "searchbox", "combobox", "spinbutton"]);
+
+/**
  * Tokens to strip from user text before fuzzy matching.
  *
  * Three categories:
@@ -113,7 +124,7 @@ const INTERACTIVE_ROLES = new Set([
  *      the accessible name). The role is already our candidate filter.
  */
 const STRIPPABLE_TOKENS = new Set([
-  // verbs
+  // mouse/interaction verbs
   "click",
   "tap",
   "press",
@@ -126,8 +137,19 @@ const STRIPPABLE_TOKENS = new Set([
   "check",
   "uncheck",
   "toggle",
+  // text-input verbs
+  "type",
+  "write",
+  "fill",
+  "enter",
+  // drag verbs
+  "drag",
+  "drop",
+  "move",
   // fillers
   "on",
+  "in",
+  "inside",
   "the",
   "a",
   "an",
@@ -151,6 +173,7 @@ const STRIPPABLE_TOKENS = new Set([
   "switch",
   "slider",
   "box",
+  "field",
 ]);
 
 const FUSE_OPTIONS = {
@@ -182,12 +205,29 @@ const REGION_ROLE_MAP: Record<string, string[]> = {
   search: ["search"],
 };
 
+/**
+ * Contexts where "in the X" could plausibly describe the TARGET element
+ * itself rather than a containing landmark. For these, resolveTarget falls
+ * back to a no-context search when the landmark filter yields nothing.
+ *
+ * Landmarks like header/footer/sidebar/main/nav are structural — if the
+ * page has no such region, the user's request can't be satisfied and we
+ * should fail loudly rather than pick a random match.
+ */
+const AMBIGUOUS_CONTEXTS = new Set(["search", "form"]);
+
 // ── Public API ─────────────────────────────────────────────────────────────
 
 /**
  * Ground a predicted tool call against the live page.
  *
- * Phase 1 handles `Input.dispatchMouseEvent`. Other tools pass through.
+ * Dispatches by tool name:
+ *   - Coord tools (Input.dispatchMouseEvent, Input.dispatchDragEvent) →
+ *     rewrite x/y to the matched element's centre.
+ *   - Focus tools (Input.insertText, Input.dispatchKeyEvent) → DOM.focus
+ *     on the matched target; call passes through unchanged.
+ *
+ * All other tools return `{ grounded: false, reason: "not applicable" }`.
  */
 export async function groundToolCall(
   userText: string,
@@ -196,7 +236,11 @@ export async function groundToolCall(
 ): Promise<GroundingResult> {
   switch (toolCall.name) {
     case "Input.dispatchMouseEvent":
-      return groundMouseEvent(userText, toolCall, view);
+    case "Input.dispatchDragEvent":
+      return groundCoordEvent(userText, toolCall, view);
+    case "Input.insertText":
+    case "Input.dispatchKeyEvent":
+      return groundFocusTarget(userText, toolCall, view);
     default:
       return { call: toolCall, grounded: false, reason: "not applicable" };
   }
@@ -225,48 +269,28 @@ export async function observe(
   }));
 }
 
-// ── Mouse event grounding ──────────────────────────────────────────────────
+// ── Coord-event grounding (mouse, drag) ────────────────────────────────────
 
-async function groundMouseEvent(
+/**
+ * Resolve the described element and rewrite the call's x/y to its centre.
+ * Covers tools that carry explicit coordinates in their args.
+ */
+async function groundCoordEvent(
   userText: string,
   toolCall: ParsedToolCall,
   view: CdpView,
 ): Promise<GroundingResult> {
-  // Parse context first ("in the header"), then ordinal ("3rd") from the
-  // remainder. Order matters: context usually trails the target ("click X
-  // in the header"), so stripping it first leaves a cleaner ordinal/target
-  // slice for the rest of the pipeline.
-  const { remaining: afterContext, context } = extractContext(userText);
-  const { remaining, ordinal } = extractOrdinal(afterContext);
-
-  // Fetch enough candidates to support the requested ordinal. For `last`
-  // (ordinal === -1) we need the full list; for positive ordinals we need
-  // at least that many. Default topN=10 covers the common case.
-  const topN = ordinal === -1 ? 50 : ordinal !== null ? Math.max(ordinal, 10) : 10;
-
-  const search = await findCandidates(remaining || userText, view, topN, context);
-  if (search.candidates.length === 0) {
-    return { call: toolCall, grounded: false, reason: search.reason };
+  const resolved = await resolveTarget(userText, view, INTERACTIVE_ROLES);
+  if (!resolved.ok) {
+    return { call: toolCall, grounded: false, reason: resolved.reason };
   }
 
-  const pickIdx =
-    ordinal === null ? 0 : ordinal === -1 ? search.candidates.length - 1 : ordinal - 1;
-
-  const best = search.candidates[pickIdx];
-  if (!best) {
-    return {
-      call: toolCall,
-      grounded: false,
-      reason: `ordinal ${ordinal} out of range — only ${search.candidates.length} match(es) for "${remaining}"`,
-    };
-  }
-
-  const coords = await coordsFor(best.backendNodeId, view);
+  const coords = await coordsFor(resolved.backendNodeId, view);
   if (!coords) {
     return {
       call: toolCall,
       grounded: false,
-      reason: `matched "${best.name}" but couldn't resolve coordinates`,
+      reason: `matched "${resolved.name}" but couldn't resolve coordinates`,
     };
   }
 
@@ -277,6 +301,117 @@ async function groundMouseEvent(
     },
     grounded: true,
   };
+}
+
+// ── Focus-target grounding (insertText, dispatchKeyEvent) ──────────────────
+
+/**
+ * For tools that act on whatever element is currently focused (Input.insertText
+ * types into focused input; Input.dispatchKeyEvent sends keys to it), find the
+ * user's target element and call DOM.focus on it so the subsequent tool call
+ * lands on the right input.
+ *
+ * Strips quoted content first: in `"type 'github' in the search box"`, the
+ * `'github'` is what gets TYPED (it lives in the model's `text` arg). Keeping
+ * it in the search string would pollute the fuzzy match against the target.
+ *
+ * The tool call itself is returned UNCHANGED — grounding is purely a
+ * page-state side effect. `grounded: true` means "DOM.focus succeeded on the
+ * matched target". `false` means the target couldn't be identified or focused;
+ * the caller may still execute the call (it'll hit whatever's already focused).
+ */
+async function groundFocusTarget(
+  userText: string,
+  toolCall: ParsedToolCall,
+  view: CdpView,
+): Promise<GroundingResult> {
+  const resolved = await resolveTarget(stripQuoted(userText), view, INPUT_ROLES);
+  if (!resolved.ok) {
+    return { call: toolCall, grounded: false, reason: resolved.reason };
+  }
+
+  const nodeId = await resolveNodeId(resolved.backendNodeId, view);
+  if (!nodeId) {
+    return {
+      call: toolCall,
+      grounded: false,
+      reason: `matched "${resolved.name}" but couldn't resolve nodeId`,
+    };
+  }
+
+  try {
+    await view.cdp("DOM.focus", { nodeId });
+  } catch (err) {
+    return {
+      call: toolCall,
+      grounded: false,
+      reason: `DOM.focus failed for "${resolved.name}": ${err instanceof Error ? err.message : String(err)}`,
+    };
+  }
+
+  return { call: toolCall, grounded: true };
+}
+
+// ── Shared target resolution ───────────────────────────────────────────────
+
+type TargetResolution =
+  | { ok: true; backendNodeId: number; name: string }
+  | { ok: false; reason: string };
+
+/**
+ * Parse context + ordinal from user text, run fuzzy search against candidates
+ * (optionally narrowed by role), return the picked element. Shared by
+ * coord-event and focus-target grounding paths.
+ */
+async function resolveTarget(
+  userText: string,
+  view: CdpView,
+  roleFilter: Set<string>,
+): Promise<TargetResolution> {
+  const { remaining: afterContext, context } = extractContext(userText);
+  const { remaining, ordinal } = extractOrdinal(afterContext);
+
+  const topN = ordinal === -1 ? 50 : ordinal !== null ? Math.max(ordinal, 10) : 10;
+
+  let search = await findCandidates(remaining || userText, view, topN, context, roleFilter);
+
+  // Graceful fallback for ambiguous contexts only: a user saying "type in
+  // the search" usually means the searchbox INPUT, not something inside a
+  // <search> landmark. For structural landmarks (header/footer/sidebar/
+  // main/nav), we stay strict — no landmark on the page → fail loudly
+  // rather than pick a random match elsewhere.
+  if (search.candidates.length === 0 && context && AMBIGUOUS_CONTEXTS.has(context)) {
+    search = await findCandidates(userText, view, topN, null, roleFilter);
+  }
+
+  if (search.candidates.length === 0) {
+    return { ok: false, reason: search.reason ?? "no candidates" };
+  }
+
+  const pickIdx =
+    ordinal === null ? 0 : ordinal === -1 ? search.candidates.length - 1 : ordinal - 1;
+
+  const best = search.candidates[pickIdx];
+  if (!best) {
+    return {
+      ok: false,
+      reason: `ordinal ${ordinal} out of range — only ${search.candidates.length} match(es) for "${remaining}"`,
+    };
+  }
+
+  return { ok: true, backendNodeId: best.backendNodeId, name: best.name };
+}
+
+/**
+ * Remove single-/double-/backtick-quoted substrings along with their
+ * contents. Used to pull the text-to-type out of insertText user prompts
+ * before matching the target element.
+ */
+export function stripQuoted(text: string): string {
+  return text
+    .replace(/(['"`])[^'"`]*\1/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 // ── Element resolution ─────────────────────────────────────────────────────
@@ -309,10 +444,19 @@ async function findCandidates(
   view: CdpView,
   topN: number,
   contextRegion: string | null = null,
+  roleFilter: Set<string> = INTERACTIVE_ROLES,
 ): Promise<CandidateSearch> {
   let nodes = await fetchInteractiveNodes(view);
   if (nodes.length === 0) {
     return { candidates: [], reason: "no interactive elements on page" };
+  }
+
+  // Narrower role filter (e.g. INPUT_ROLES for insertText grounding).
+  if (roleFilter !== INTERACTIVE_ROLES) {
+    nodes = nodes.filter((n) => roleFilter.has(n.role));
+    if (nodes.length === 0) {
+      return { candidates: [], reason: "no input-accepting elements on page" };
+    }
   }
 
   // Filter by ancestor role when the user named a landmark ("in the header").
@@ -506,21 +650,30 @@ export function normalizeUserText(text: string): string {
     .trim();
 }
 
-// ── Coordinate resolution ──────────────────────────────────────────────────
+// ── Coordinate / nodeId resolution ─────────────────────────────────────────
+
+/**
+ * Resolve an AX-tree backendDOMNodeId into a DOM frontend nodeId. Both
+ * coord rewriting (getBoxModel) and focus (DOM.focus) need the frontend
+ * nodeId, not the AX one.
+ *
+ * DOM backend→frontend ID mapping requires the document to have been
+ * "requested" first; without the prime, pushNodesByBackendIdsToFrontend
+ * fails with "Document needs to be requested first" on a fresh page.
+ */
+async function resolveNodeId(backendNodeId: number, view: CdpView): Promise<number | null> {
+  await view.cdp("DOM.getDocument");
+  const pushed = (await view.cdp("DOM.pushNodesByBackendIdsToFrontend", {
+    backendNodeIds: [backendNodeId],
+  })) as { nodeIds?: number[] };
+  return pushed.nodeIds?.[0] ?? null;
+}
 
 async function coordsFor(
   backendNodeId: number,
   view: CdpView,
 ): Promise<{ x: number; y: number } | null> {
-  // DOM backend→frontend ID mapping requires the document to have been
-  // "requested" first. Without this, pushNodesByBackendIdsToFrontend fails
-  // with "Document needs to be requested first" on a fresh page.
-  await view.cdp("DOM.getDocument");
-
-  const pushed = (await view.cdp("DOM.pushNodesByBackendIdsToFrontend", {
-    backendNodeIds: [backendNodeId],
-  })) as { nodeIds?: number[] };
-  const nodeId = pushed.nodeIds?.[0];
+  const nodeId = await resolveNodeId(backendNodeId, view);
   if (!nodeId) return null;
 
   const box = (await view.cdp("DOM.getBoxModel", { nodeId })) as {

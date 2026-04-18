@@ -5,6 +5,7 @@ import {
   normalizeUserText,
   extractOrdinal,
   extractContext,
+  stripQuoted,
   type CdpView,
 } from "./grounding.ts";
 import type { ParsedToolCall } from "./inference.ts";
@@ -25,11 +26,27 @@ interface MockNode {
  * CDP methods the grounding layer uses: Accessibility.getFullAXTree,
  * DOM.pushNodesByBackendIdsToFrontend, DOM.getBoxModel.
  */
+/** Captures DOM.focus calls so tests can assert which nodeId was focused. */
+interface MockResult {
+  view: CdpView;
+  focusCalls: number[];
+}
+
 function mockView(nodes: MockNode[]): CdpView {
-  return {
+  return buildMock(nodes).view;
+}
+
+function buildMock(nodes: MockNode[]): MockResult {
+  const focusCalls: number[] = [];
+  const view: CdpView = {
     async cdp(method, params) {
       if (method === "DOM.getDocument") {
         return { root: { nodeId: 0 } };
+      }
+      if (method === "DOM.focus") {
+        const nodeId = (params as { nodeId?: number }).nodeId;
+        if (typeof nodeId === "number") focusCalls.push(nodeId);
+        return {};
       }
       if (method === "Accessibility.getFullAXTree") {
         return {
@@ -61,6 +78,7 @@ function mockView(nodes: MockNode[]): CdpView {
       throw new Error(`unexpected CDP call: ${method}`);
     },
   };
+  return { view, focusCalls };
 }
 
 const click: ParsedToolCall = {
@@ -179,15 +197,122 @@ describe("groundToolCall — passthrough for non-applicable tools", () => {
     expect(r.call).toBe(navigate);
   });
 
-  test("Input.insertText passes through (phase 1 scope is click-only)", async () => {
+  test("Input.insertText with no input-accepting elements → grounded=false", async () => {
+    // Fixture has only a button, no textbox/searchbox. Phase 3 routes
+    // insertText through focus-target grounding; with no targets, it
+    // reports "no input-accepting elements" and leaves the call untouched.
     const insert: ParsedToolCall = {
       name: "Input.insertText",
       arguments: { text: "hello" },
     };
-    const r = await groundToolCall("type hello", insert, fixture);
+    const r = await groundToolCall("type hello in the search box", insert, fixture);
     expect(r.grounded).toBe(false);
-    expect(r.reason).toBe("not applicable");
+    expect(r.reason).toMatch(/no input-accepting elements/i);
     expect(r.call).toBe(insert);
+  });
+});
+
+// ── Phase 3: insertText / dispatchKeyEvent focus grounding ────────────────
+
+describe("groundToolCall — Input.insertText (focus-target)", () => {
+  const insert: ParsedToolCall = {
+    name: "Input.insertText",
+    arguments: { text: "github" },
+  };
+
+  test("focuses the matched searchbox, returns call unchanged", async () => {
+    const m = buildMock([
+      { role: "searchbox", name: "Site search", backendId: 501, box: [0, 0, 200, 30] },
+      { role: "textbox", name: "Username", backendId: 502, box: [0, 0, 200, 30] },
+    ]);
+    const r = await groundToolCall("type 'github' in the search", insert, m.view);
+    expect(r.grounded).toBe(true);
+    // Call is unchanged — focus is a side effect.
+    expect(r.call).toBe(insert);
+    // Verify we actually called DOM.focus on the searchbox (nodeId = backendId + 1000 per mock).
+    expect(m.focusCalls).toEqual([1501]);
+  });
+
+  test("strips quoted content before matching target", async () => {
+    const m = buildMock([{ role: "searchbox", name: "Search", backendId: 601, box: [0, 0, 0, 0] }]);
+    // If stripQuoted weren't applied, "github" would pollute the match.
+    const r = await groundToolCall("type 'github' in the search", insert, m.view);
+    expect(r.grounded).toBe(true);
+    expect(m.focusCalls).toEqual([1601]);
+  });
+
+  test("narrows to input roles — ignores buttons even if name matches", async () => {
+    const m = buildMock([
+      { role: "button", name: "Search", backendId: 701, box: [0, 0, 0, 0] }, // button, not input
+      { role: "searchbox", name: "Search", backendId: 702, box: [0, 0, 0, 0] },
+    ]);
+    const r = await groundToolCall("type 'hello' in the search", insert, m.view);
+    expect(r.grounded).toBe(true);
+    // Must focus the searchbox (702 → 1702), NOT the button (701).
+    expect(m.focusCalls).toEqual([1702]);
+  });
+
+  test("no input-accepting elements → grounded=false, nothing focused", async () => {
+    const m = buildMock([{ role: "button", name: "Submit", backendId: 801, box: [0, 0, 0, 0] }]);
+    const r = await groundToolCall("type 'hello' in the form", insert, m.view);
+    expect(r.grounded).toBe(false);
+    expect(m.focusCalls).toEqual([]);
+  });
+});
+
+describe("groundToolCall — Input.dispatchKeyEvent (focus-target)", () => {
+  const keyEvent: ParsedToolCall = {
+    name: "Input.dispatchKeyEvent",
+    arguments: { type: "keyDown", key: "Enter", code: "Enter" },
+  };
+
+  test("focuses the target when user names one ('press Enter in the search')", async () => {
+    const m = buildMock([
+      { role: "searchbox", name: "Site search", backendId: 901, box: [0, 0, 0, 0] },
+    ]);
+    const r = await groundToolCall("press Enter in the search", keyEvent, m.view);
+    expect(r.grounded).toBe(true);
+    expect(m.focusCalls).toEqual([1901]);
+  });
+});
+
+describe("groundToolCall — Input.dispatchDragEvent (coord-target)", () => {
+  const drag: ParsedToolCall = {
+    name: "Input.dispatchDragEvent",
+    arguments: { type: "dragOver", x: 100, y: 100 },
+  };
+
+  test("rewrites x/y to the matched element's centre (same shape as mouseEvent)", async () => {
+    const m = buildMock([
+      { role: "button", name: "Drop zone", backendId: 1001, box: [500, 400, 200, 100] },
+    ]);
+    const r = await groundToolCall("drag over the drop zone", drag, m.view);
+    expect(r.grounded).toBe(true);
+    // Drop zone centre: (600, 450)
+    expect(r.call.arguments.x).toBe(600);
+    expect(r.call.arguments.y).toBe(450);
+    // Non-coord args preserved
+    expect(r.call.arguments.type).toBe("dragOver");
+    // Drag grounding doesn't call DOM.focus
+    expect(m.focusCalls).toEqual([]);
+  });
+});
+
+// ── stripQuoted ───────────────────────────────────────────────────────────
+
+describe("stripQuoted", () => {
+  test("removes single-, double-, and backtick-quoted substrings", () => {
+    expect(stripQuoted("type 'github' in search")).toBe("type in search");
+    expect(stripQuoted('type "github" in search')).toBe("type in search");
+    expect(stripQuoted("type `github` in search")).toBe("type in search");
+  });
+
+  test("collapses whitespace from gaps left by removed quotes", () => {
+    expect(stripQuoted("click   'X'   button")).toBe("click button");
+  });
+
+  test("no-op on unquoted text", () => {
+    expect(stripQuoted("click the login button")).toBe("click the login button");
   });
 });
 

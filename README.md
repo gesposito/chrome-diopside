@@ -408,9 +408,26 @@ The script reads `outputs/eval/exec-report.json`; pass `--baseline <path>` to co
 
 ### Grounding (AX-tree element resolution)
 
-FunctionGemma emits `Input.dispatchMouseEvent` with guessed coordinates — it can't see the page. `src/grounding.ts` intercepts predicted calls, fetches the live page's accessibility tree via CDP (`Accessibility.getFullAXTree`), fuzzy-matches the user text against interactive elements' accessible names using `fuse.js`, and rewrites the call's `x`/`y` to the matched element's real centre (`DOM.getBoxModel`) before execution. Model coords stay intact as a fallback when grounding can't resolve.
+FunctionGemma emits `Input.dispatchMouseEvent`, `Input.insertText`, etc. with guessed coordinates and targets — it can't see the page. `src/grounding.ts` intercepts predicted calls, fetches the live page's accessibility tree via CDP (`Accessibility.getFullAXTree`), fuzzy-matches the user text against interactive elements' accessible names using `fuse.js`, and either rewrites coordinates or primes focus state before execution. Model args stay intact as a fallback when grounding can't resolve.
 
-Three entry points use it:
+**Two grounding modes, dispatched by tool:**
+
+| Tool | Mode | What grounding does |
+|---|---|---|
+| `Input.dispatchMouseEvent` | coord rewrite | Finds target, rewrites `x`/`y` to its bounding-box centre (`DOM.getBoxModel`) |
+| `Input.dispatchDragEvent` | coord rewrite | Same as mouse — single-target drag point |
+| `Input.insertText` | focus target | Finds target (filtered to `textbox`/`searchbox`/`combobox`), calls `DOM.focus` on it; call passes through unchanged |
+| `Input.dispatchKeyEvent` | focus target | Same pattern — focuses the named target so the subsequent keypress lands on it |
+
+**Utterance parsing** (powered by `compromise` for NLP, `fuse.js` for string matching):
+
+- Verbs and fillers stripped (`click`, `the`, `type`, `in`) before fuzzy search
+- Role words stripped (`button`, `link`, `checkbox`) since they describe the AX role, not the element name
+- Quoted content removed (`"type 'github' in the search"` → target match runs against `"in the search"`, not `"github"`)
+- Ordinal hints parsed via compromise: `"click the 3rd comments link"` → pick hits[2]; `"click the last reply"` → pick the final match; compound forms like `"twenty-third"` supported
+- Context hints parsed: `"click the login in the header"` filters candidates to those whose AX ancestor chain includes `banner`/`navigation` roles. Ambiguous contexts (`search`, `form`) fall back to no-filter matching when the landmark isn't present; unambiguous landmarks (header/footer/sidebar/main/nav) stay strict
+
+**Three entry points:**
 
 ```bash
 # End-to-end: model → ground → execute on a real page
@@ -425,7 +442,7 @@ bun run eval:exec --grounding
 bun run observe --url https://news.ycombinator.com "comments"
 ```
 
-Current scope: `Input.dispatchMouseEvent` only (click/hover/move). Later phases will extend to `insertText`, `dispatchKeyEvent`, `dispatchDragEvent`, and the nodeId-bearing `DOM.*` calls currently faked by `resolveRuntimeArgs()`. Multi-step decomposition (e.g. `"search for github"` = focus + type + Enter) is explicitly out of scope — the model emits one tool call per inference and the grounding layer deliberately doesn't try to plan sequences. See the `NOT IN SCOPE` block at the top of `src/grounding.ts` for full details.
+**Not in scope**: the nodeId-bearing `DOM.*` calls (`scrollIntoViewIfNeeded`, `setFileInputFiles`) are still handled by `resolveRuntimeArgs()` with hardcoded selectors — next phase cleans that up. Multi-step decomposition (e.g. `"search for github"` = focus + type + Enter) is explicitly out of scope: the model emits one tool call per inference and the grounding layer deliberately doesn't plan sequences. See the `NOT IN SCOPE` block at the top of `src/grounding.ts` for full details.
 
 ### Release pinning
 

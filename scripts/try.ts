@@ -184,6 +184,17 @@ async function main() {
         const preview = JSON.stringify(exec.data).slice(0, 200);
         console.log(`result:     ${preview}`);
       }
+      // FUTURE: screenshot verification. `exec.ok` only means CDP accepted
+      // the call — it doesn't prove the right element was clicked/focused.
+      // To add visual verification:
+      //   1. Sleep ~300ms so the UI update lands on-paint.
+      //   2. `view.cdp("Page.captureScreenshot", { format: "png" })` →
+      //      base64 PNG in `data`.
+      //   3. `Bun.write(outputs/try/<ISO-timestamp>.png, Buffer.from(data, "base64"))`.
+      //   4. Add `--screenshot <path>` override + `--no-screenshot` opt-out
+      //      flags in parseArgs; print the saved path here.
+      // Not enabled by default because payloads are ~200 KB each. Keep it
+      // to `try.ts` — batch eval would generate 281 PNGs per run.
     }
   } finally {
     closeBrowser(view);
