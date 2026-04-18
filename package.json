@@ -36,6 +36,7 @@
     "@anthropic-ai/sdk": "^0.88.0",
     "@huggingface/hub": "^2.11.0",
     "@huggingface/transformers": "^4.0.1",
+    "compromise": "^14.15.0",
     "fuse.js": "^7.3.0",
     "ink": "^7.0.0",
     "onnxruntime-node": "^1.24.3",

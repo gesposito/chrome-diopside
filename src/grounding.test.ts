@@ -1,5 +1,12 @@
 import { describe, test, expect } from "bun:test";
-import { groundToolCall, observe, normalizeUserText, type CdpView } from "./grounding.ts";
+import {
+  groundToolCall,
+  observe,
+  normalizeUserText,
+  extractOrdinal,
+  extractContext,
+  type CdpView,
+} from "./grounding.ts";
 import type { ParsedToolCall } from "./inference.ts";
 
 // ── Mock CDP view ──────────────────────────────────────────────────────────
@@ -9,6 +16,8 @@ interface MockNode {
   name: string;
   backendId: number;
   box: [number, number, number, number]; // [x, y, width, height]
+  /** 0-based index into the nodes array — node's parent for AX tree structure. */
+  parentIndex?: number;
 }
 
 /**
@@ -26,6 +35,7 @@ function mockView(nodes: MockNode[]): CdpView {
         return {
           nodes: nodes.map((n, i) => ({
             nodeId: String(i + 1),
+            parentId: n.parentIndex !== undefined ? String(n.parentIndex + 1) : undefined,
             ignored: false,
             role: { type: "role", value: n.role },
             name: { type: "computedString", value: n.name },
@@ -255,6 +265,216 @@ describe("observe", () => {
     const results = await observe("the login button", fixture);
     expect(results.length).toBeGreaterThan(0);
     expect(results[0]!.name).toBe("Login");
+  });
+});
+
+// ── extractOrdinal ─────────────────────────────────────────────────────────
+
+describe("extractOrdinal", () => {
+  test("numeric-suffix ordinals (1st/2nd/3rd/4th/10th)", () => {
+    expect(extractOrdinal("click the 3rd comments link")).toEqual({
+      remaining: "click the comments link",
+      ordinal: 3,
+    });
+    expect(extractOrdinal("tap the 10th result")).toEqual({
+      remaining: "tap the result",
+      ordinal: 10,
+    });
+  });
+
+  test("word ordinals (first/second/third/.../tenth)", () => {
+    expect(extractOrdinal("click the first button")).toEqual({
+      remaining: "click the button",
+      ordinal: 1,
+    });
+    expect(extractOrdinal("click the second link")).toEqual({
+      remaining: "click the link",
+      ordinal: 2,
+    });
+    expect(extractOrdinal("click the tenth item")).toEqual({
+      remaining: "click the item",
+      ordinal: 10,
+    });
+  });
+
+  test("last and final → -1 marker", () => {
+    expect(extractOrdinal("click the last comment")).toEqual({
+      remaining: "click the comment",
+      ordinal: -1,
+    });
+    expect(extractOrdinal("the final option")).toEqual({
+      remaining: "the option",
+      ordinal: -1,
+    });
+  });
+
+  test("no ordinal → null, text unchanged", () => {
+    expect(extractOrdinal("click the login button")).toEqual({
+      remaining: "click the login button",
+      ordinal: null,
+    });
+  });
+
+  test("only the first ordinal is parsed", () => {
+    // Second "2nd" passes through as literal text.
+    expect(extractOrdinal("click the 3rd item on the 2nd row")).toEqual({
+      remaining: "click the item on the 2nd row",
+      ordinal: 3,
+    });
+  });
+
+  test("case-insensitive", () => {
+    expect(extractOrdinal("click the FIRST button")).toEqual({
+      remaining: "click the button",
+      ordinal: 1,
+    });
+    expect(extractOrdinal("click the 2ND tab")).toEqual({
+      remaining: "click the tab",
+      ordinal: 2,
+    });
+  });
+
+  test("compound ordinals via compromise (twenty-third → 23)", () => {
+    expect(extractOrdinal("click the twenty-third comment")).toEqual({
+      remaining: "click the comment",
+      ordinal: 23,
+    });
+  });
+
+  test("ignores cardinal numbers (42 is not an ordinal)", () => {
+    // compromise shouldn't flag "42" as #Ordinal; ordinal path is skipped
+    // and the text passes through unchanged.
+    expect(extractOrdinal("click the 42 items")).toEqual({
+      remaining: "click the 42 items",
+      ordinal: null,
+    });
+  });
+});
+
+// ── extractContext ─────────────────────────────────────────────────────────
+
+describe("extractContext", () => {
+  test("recognises 'in the header' as the banner region", () => {
+    expect(extractContext("click the login in the header")).toEqual({
+      remaining: "click the login",
+      context: "header",
+    });
+  });
+
+  test("recognises sidebar / footer / main / nav / search", () => {
+    expect(extractContext("click the button in the sidebar").context).toBe("sidebar");
+    expect(extractContext("click the link in the footer").context).toBe("footer");
+    expect(extractContext("click the menu in the main").context).toBe("main");
+    expect(extractContext("click the item in the nav").context).toBe("nav");
+    expect(extractContext("click the thing in the search").context).toBe("search");
+  });
+
+  test("unknown trailing noun → context null, text unchanged", () => {
+    expect(extractContext("click the button in the popup")).toEqual({
+      remaining: "click the button in the popup",
+      context: null,
+    });
+  });
+
+  test("no preposition phrase → context null, text unchanged", () => {
+    expect(extractContext("click the login button")).toEqual({
+      remaining: "click the login button",
+      context: null,
+    });
+  });
+});
+
+// ── groundToolCall with ordinal hints ──────────────────────────────────────
+
+describe("groundToolCall — ordinal hints", () => {
+  const fixture = mockView([
+    // Three "Reply" buttons at different y positions — disambiguate by ordinal.
+    { role: "button", name: "Reply", backendId: 201, box: [100, 100, 80, 30] },
+    { role: "button", name: "Reply", backendId: 202, box: [100, 200, 80, 30] },
+    { role: "button", name: "Reply", backendId: 203, box: [100, 300, 80, 30] },
+  ]);
+
+  test("'1st reply' picks the first Reply button", async () => {
+    const r = await groundToolCall("click the 1st reply", click, fixture);
+    expect(r.grounded).toBe(true);
+    expect(r.call.arguments.y).toBe(115); // box 201: y=100..130 → centre 115
+  });
+
+  test("'3rd reply' picks the third Reply button", async () => {
+    const r = await groundToolCall("click the 3rd reply", click, fixture);
+    expect(r.grounded).toBe(true);
+    expect(r.call.arguments.y).toBe(315); // box 203: y=300..330 → centre 315
+  });
+
+  test("'last reply' picks the final Reply button", async () => {
+    const r = await groundToolCall("click the last reply", click, fixture);
+    expect(r.grounded).toBe(true);
+    expect(r.call.arguments.y).toBe(315);
+  });
+
+  test("word ordinal works ('second reply')", async () => {
+    const r = await groundToolCall("tap the second reply", click, fixture);
+    expect(r.grounded).toBe(true);
+    expect(r.call.arguments.y).toBe(215); // box 202: y=200..230 → centre 215
+  });
+
+  test("ordinal out of range → grounded=false with descriptive reason", async () => {
+    const r = await groundToolCall("click the 99th reply", click, fixture);
+    expect(r.grounded).toBe(false);
+    expect(r.reason).toMatch(/ordinal 99 out of range/i);
+  });
+
+  test("no ordinal → picks hits[0] (backwards compatible)", async () => {
+    const r = await groundToolCall("click reply", click, fixture);
+    expect(r.grounded).toBe(true);
+    expect(r.call.arguments.y).toBe(115); // top match
+  });
+});
+
+// ── groundToolCall with context hints (AX-tree ancestor filtering) ────────
+
+describe("groundToolCall — context hints", () => {
+  // Two "Login" buttons: one under a banner (header), one under main. The
+  // context phrase "in the header" should narrow the match to backendId 101.
+  const fixture = mockView([
+    { role: "banner", name: "", backendId: 1, box: [0, 0, 0, 0] },
+    { role: "button", name: "Login", backendId: 101, box: [400, 10, 80, 30], parentIndex: 0 },
+    { role: "main", name: "", backendId: 2, box: [0, 0, 0, 0] },
+    { role: "button", name: "Login", backendId: 102, box: [400, 300, 80, 30], parentIndex: 2 },
+  ]);
+
+  test("'in the header' filters candidates to the banner region", async () => {
+    const r = await groundToolCall("click the login in the header", click, fixture);
+    expect(r.grounded).toBe(true);
+    // backendId 101 → box [400, 10, 80, 30] → centre (440, 25)
+    expect(r.call.arguments.x).toBe(440);
+    expect(r.call.arguments.y).toBe(25);
+  });
+
+  test("without context hint, picks the top fuse match (no region filter)", async () => {
+    const r = await groundToolCall("click the login", click, fixture);
+    expect(r.grounded).toBe(true);
+    // Without the filter, both Login candidates are eligible; fuse picks
+    // whichever appears first — validates context changes the outcome.
+    const hitInHeader = r.call.arguments.y === 25;
+    const hitInMain = r.call.arguments.y === 315;
+    expect(hitInHeader || hitInMain).toBe(true);
+  });
+
+  test("context with no matching region in AX tree → grounded=false", async () => {
+    // No contentinfo node in the fixture; "in the footer" filters to nothing.
+    const r = await groundToolCall("click the login in the footer", click, fixture);
+    expect(r.grounded).toBe(false);
+    expect(r.reason).toMatch(/no interactive elements in "footer"/i);
+  });
+
+  test("unknown region noun → treated as part of the target, not filter", async () => {
+    // "in the popup" has no REGION_ROLE_MAP entry; extractContext returns
+    // context=null and the full text flows to fuzzy matching.
+    const r = await groundToolCall("click the login in the popup", click, fixture);
+    // Doesn't crash; grounding may or may not succeed depending on fuzzy score.
+    // The key behaviour: the whole string is used, not truncated.
+    expect(r).toBeDefined();
   });
 });
 

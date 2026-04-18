@@ -41,6 +41,7 @@
  */
 
 import Fuse from "fuse.js";
+import nlp from "compromise";
 import type { ParsedToolCall } from "./inference.ts";
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -68,6 +69,7 @@ export interface ObserveCandidate {
 /** Minimal AX node shape — covers what we read from Accessibility.getFullAXTree. */
 interface AxNode {
   nodeId: string;
+  parentId?: string;
   ignored?: boolean;
   role?: { type: string; value: string };
   name?: { type: string; value: string };
@@ -159,6 +161,27 @@ const FUSE_OPTIONS = {
   minMatchCharLength: 2,
 };
 
+/**
+ * User-facing region names → ARIA landmark roles. When the user says
+ * `"click the login in the header"`, we filter AX candidates to those whose
+ * ancestor chain contains one of the listed roles.
+ *
+ * Positional hints ("top", "bottom", "left", "right") are NOT included
+ * because they're geometric, not structural — they'd need bounding-box
+ * comparison, which is out of current scope.
+ */
+const REGION_ROLE_MAP: Record<string, string[]> = {
+  header: ["banner", "navigation"],
+  nav: ["navigation"],
+  navigation: ["navigation"],
+  footer: ["contentinfo"],
+  sidebar: ["complementary"],
+  aside: ["complementary"],
+  main: ["main"],
+  form: ["form"],
+  search: ["search"],
+};
+
 // ── Public API ─────────────────────────────────────────────────────────────
 
 /**
@@ -193,7 +216,8 @@ export async function observe(
   view: CdpView,
   topN: number = 10,
 ): Promise<ObserveCandidate[]> {
-  const search = await findCandidates(userText, view, topN);
+  const { remaining, context } = extractContext(userText);
+  const search = await findCandidates(remaining || userText, view, topN, context);
   return search.candidates.map((c) => ({
     name: c.name,
     role: c.role,
@@ -208,10 +232,33 @@ async function groundMouseEvent(
   toolCall: ParsedToolCall,
   view: CdpView,
 ): Promise<GroundingResult> {
-  const search = await findCandidates(userText, view, 1);
-  const best = search.candidates[0];
-  if (!best) {
+  // Parse context first ("in the header"), then ordinal ("3rd") from the
+  // remainder. Order matters: context usually trails the target ("click X
+  // in the header"), so stripping it first leaves a cleaner ordinal/target
+  // slice for the rest of the pipeline.
+  const { remaining: afterContext, context } = extractContext(userText);
+  const { remaining, ordinal } = extractOrdinal(afterContext);
+
+  // Fetch enough candidates to support the requested ordinal. For `last`
+  // (ordinal === -1) we need the full list; for positive ordinals we need
+  // at least that many. Default topN=10 covers the common case.
+  const topN = ordinal === -1 ? 50 : ordinal !== null ? Math.max(ordinal, 10) : 10;
+
+  const search = await findCandidates(remaining || userText, view, topN, context);
+  if (search.candidates.length === 0) {
     return { call: toolCall, grounded: false, reason: search.reason };
+  }
+
+  const pickIdx =
+    ordinal === null ? 0 : ordinal === -1 ? search.candidates.length - 1 : ordinal - 1;
+
+  const best = search.candidates[pickIdx];
+  if (!best) {
+    return {
+      call: toolCall,
+      grounded: false,
+      reason: `ordinal ${ordinal} out of range — only ${search.candidates.length} match(es) for "${remaining}"`,
+    };
   }
 
   const coords = await coordsFor(best.backendNodeId, view);
@@ -261,10 +308,23 @@ async function findCandidates(
   userText: string,
   view: CdpView,
   topN: number,
+  contextRegion: string | null = null,
 ): Promise<CandidateSearch> {
-  const nodes = await fetchInteractiveNodes(view);
+  let nodes = await fetchInteractiveNodes(view);
   if (nodes.length === 0) {
     return { candidates: [], reason: "no interactive elements on page" };
+  }
+
+  // Filter by ancestor role when the user named a landmark ("in the header").
+  if (contextRegion) {
+    const regionRoles = REGION_ROLE_MAP[contextRegion] ?? [];
+    nodes = nodes.filter((n) => n.ancestorRoles.some((r) => regionRoles.includes(r)));
+    if (nodes.length === 0) {
+      return {
+        candidates: [],
+        reason: `no interactive elements in "${contextRegion}"`,
+      };
+    }
   }
 
   const query = normalizeUserText(userText);
@@ -297,24 +357,137 @@ interface Candidate {
   name: string;
   role: string;
   backendNodeId: number;
+  /**
+   * Roles of all ancestors up to the root, in order from immediate parent
+   * outward. Enables context filtering ("in the header" → keep only
+   * candidates whose ancestor chain includes a `banner`/`navigation` role).
+   */
+  ancestorRoles: string[];
 }
 
 async function fetchInteractiveNodes(view: CdpView): Promise<Candidate[]> {
   const result = (await view.cdp("Accessibility.getFullAXTree")) as {
     nodes?: AxNode[];
   };
-  const nodes = result.nodes ?? [];
+  const allNodes = result.nodes ?? [];
+
+  // Build id → node map across ALL nodes (including non-interactive ones
+  // like banners and main) so we can walk ancestor chains.
+  const byId = new Map<string, AxNode>();
+  for (const n of allNodes) byId.set(n.nodeId, n);
+
+  function getAncestorRoles(node: AxNode): string[] {
+    const roles: string[] = [];
+    let current: AxNode | undefined = node;
+    while (current?.parentId) {
+      const parent: AxNode | undefined = byId.get(current.parentId);
+      if (!parent) break;
+      const r = parent.role?.value;
+      if (r) roles.push(r);
+      current = parent;
+    }
+    return roles;
+  }
+
   const out: Candidate[] = [];
-  for (const n of nodes) {
+  for (const n of allNodes) {
     if (n.ignored) continue;
     const role = n.role?.value;
     const name = n.name?.value?.trim();
     const backendNodeId = n.backendDOMNodeId;
     if (!role || !name || !backendNodeId) continue;
     if (!INTERACTIVE_ROLES.has(role)) continue;
-    out.push({ name, role, backendNodeId });
+    out.push({
+      name,
+      role,
+      backendNodeId,
+      ancestorRoles: getAncestorRoles(n),
+    });
   }
   return out;
+}
+
+// ── Ordinal hints ──────────────────────────────────────────────────────────
+
+/**
+ * Extract a positional hint ("3rd", "last", "twenty-third") from user text.
+ * Returns the cleaned text (with the hint removed) and the parsed ordinal:
+ *   - Positive number (1-based) for explicit positions (including compound
+ *     forms like "twenty-third" = 23, via compromise)
+ *   - -1 for "last" / "final"
+ *   - null when no ordinal is present
+ *
+ * Only the first ordinal is consumed — "click the 3rd item on the 2nd row"
+ * returns ordinal=3 and leaves "2nd" in the remaining text.
+ */
+export function extractOrdinal(text: string): {
+  remaining: string;
+  ordinal: number | null;
+} {
+  // "last"/"final" aren't flagged as #Ordinal by compromise — handle them
+  // explicitly before falling through to the number extraction path.
+  const lastMatch = text.match(/\b(last|final)\b/i);
+  if (lastMatch) {
+    return {
+      remaining: text
+        .replace(/\b(last|final)\b/i, "")
+        .replace(/\s+/g, " ")
+        .trim(),
+      ordinal: -1,
+    };
+  }
+
+  const doc = nlp(text);
+  const nums = doc.numbers();
+  for (let i = 0; i < nums.length; i++) {
+    const n = nums.eq(i);
+    if (!n.has("#Ordinal")) continue;
+    const json = n.json() as Array<{ number?: { num?: number } }>;
+    const num = json[0]?.number?.num;
+    if (typeof num !== "number") continue;
+    const ordinalText = n.text();
+    return {
+      remaining: text.replace(ordinalText, "").replace(/\s+/g, " ").trim(),
+      ordinal: num,
+    };
+  }
+
+  return { remaining: text, ordinal: null };
+}
+
+// ── Context hints (prepositional phrases) ──────────────────────────────────
+
+/**
+ * Extract a structural context hint ("in the header", "at the bottom") from
+ * user text. Returns the cleaned text plus the matched region name when the
+ * trailing preposition phrase names a known landmark (header, footer,
+ * sidebar, main, nav, search, form).
+ *
+ * Unknown nouns pass through — `"click the button in the popup"` returns
+ * context=null because `popup` isn't a recognised landmark; the rest of
+ * grounding then treats the whole utterance as a single target description.
+ */
+export function extractContext(text: string): {
+  remaining: string;
+  context: string | null;
+} {
+  const doc = nlp(text);
+  const prepPhrases = doc.match("#Preposition the? #Noun+").out("array") as string[];
+  if (prepPhrases.length === 0) return { remaining: text, context: null };
+
+  // Use the LAST prep phrase — "click the X in the Y" parses Y as context
+  // (Y being the trailing landmark), X remains the target.
+  const phrase = prepPhrases[prepPhrases.length - 1]!;
+  const words = phrase.trim().toLowerCase().split(/\s+/);
+  const lastNoun = words[words.length - 1];
+  if (!lastNoun || !REGION_ROLE_MAP[lastNoun]) {
+    return { remaining: text, context: null };
+  }
+
+  return {
+    remaining: text.replace(phrase, "").replace(/\s+/g, " ").trim(),
+    context: lastNoun,
+  };
 }
 
 // ── Text normalization ─────────────────────────────────────────────────────
