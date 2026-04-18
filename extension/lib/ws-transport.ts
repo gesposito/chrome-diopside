@@ -1,5 +1,5 @@
 import type { ChatTransport, InferUIMessageChunk } from "ai";
-import type { Browser } from "wxt/browser";
+import type { PanelConnection } from "./panel-connection.ts";
 import type {
   ChromeDiopsideUIMessage,
   ExecutionData,
@@ -25,10 +25,11 @@ import type {
  * Wire messages emitted (client → server):
  *   { kind: "user-text", text, msgId }
  *
- * The underlying duplex is a `browser.runtime.Port` to the extension's
- * background service worker, which owns the real WebSocket to the server.
- * We reuse one Port across many `sendMessages` calls; per-message routing
- * is by `msgId`.
+ * The underlying duplex is a `PanelConnection` — a durable wrapper around
+ * the side panel's `browser.runtime.Port` to the background service worker.
+ * It survives MV3 worker recycles by swapping the inner Port on reconnect;
+ * listeners registered via `onMessage` / `onDisconnect` persist across
+ * reopens, so this transport doesn't need to rewire anything.
  */
 type ServerMessage =
   | {
@@ -61,7 +62,7 @@ type ServerMessage =
 type Chunk = InferUIMessageChunk<ChromeDiopsideUIMessage>;
 
 export class WsChatTransport implements ChatTransport<ChromeDiopsideUIMessage> {
-  constructor(private readonly port: Browser.runtime.Port) {}
+  constructor(private readonly conn: PanelConnection) {}
 
   async sendMessages(options: {
     trigger: "submit-message" | "regenerate-message";
@@ -83,11 +84,14 @@ export class WsChatTransport implements ChatTransport<ChromeDiopsideUIMessage> {
     return new ReadableStream<Chunk>({
       start: (controller) => {
         let closed = false;
+        let offMessage: (() => void) | null = null;
+        let offDisconnect: (() => void) | null = null;
+
         const close = () => {
           if (closed) return;
           closed = true;
-          this.port.onMessage.removeListener(onMessage);
-          this.port.onDisconnect.removeListener(onDisconnect);
+          offMessage?.();
+          offDisconnect?.();
           try {
             controller.close();
           } catch {}
@@ -95,8 +99,8 @@ export class WsChatTransport implements ChatTransport<ChromeDiopsideUIMessage> {
         const fail = (err: unknown) => {
           if (closed) return;
           closed = true;
-          this.port.onMessage.removeListener(onMessage);
-          this.port.onDisconnect.removeListener(onDisconnect);
+          offMessage?.();
+          offDisconnect?.();
           try {
             controller.error(err instanceof Error ? err : new Error(String(err)));
           } catch {}
@@ -177,11 +181,11 @@ export class WsChatTransport implements ChatTransport<ChromeDiopsideUIMessage> {
           { once: true },
         );
 
-        this.port.onMessage.addListener(onMessage);
-        this.port.onDisconnect.addListener(onDisconnect);
+        offMessage = this.conn.onMessage(onMessage);
+        offDisconnect = this.conn.onDisconnect(onDisconnect);
 
         try {
-          this.port.postMessage({ kind: "user-text", text, msgId });
+          this.conn.postMessage({ kind: "user-text", text, msgId });
         } catch (err) {
           fail(err);
         }

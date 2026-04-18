@@ -115,21 +115,60 @@ header h1 {
   border-left-color: var(--ready);
 }
 
+.entry-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.entry-head:hover .entry-summary {
+  color: var(--fg);
+}
+
 .entry-label {
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--muted);
-  margin-bottom: 2px;
-  display: flex;
+  display: inline-flex;
   gap: 6px;
   align-items: baseline;
+  flex-shrink: 0;
 }
 
 .entry-meta {
   text-transform: none;
   letter-spacing: 0;
   opacity: 0.75;
+}
+
+.entry-summary {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entry-caret {
+  color: var(--muted);
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.entry-passthrough {
+  opacity: 0.6;
 }
 
 .entry-pending {

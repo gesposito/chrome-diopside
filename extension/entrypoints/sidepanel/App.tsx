@@ -1,7 +1,7 @@
 import { useChat } from "@ai-sdk/react";
 import { useEffect, useRef, useState } from "react";
-import type { Browser } from "wxt/browser";
 
+import { PanelConnection } from "../../lib/panel-connection.ts";
 import { WsChatTransport } from "../../lib/ws-transport.ts";
 import type {
   ChromeDiopsideUIMessage,
@@ -38,11 +38,11 @@ function App() {
   const [attachError, setAttachError] = useState<string | null>(null);
   const logRef = useRef<HTMLDivElement | null>(null);
 
-  // Port + transport are created once and stable across renders.
-  const [port] = useState<Browser.runtime.Port>(() =>
-    browser.runtime.connect({ name: "cdp-diopside" }),
-  );
-  const [transport] = useState(() => new WsChatTransport(port));
+  // Connection + transport are stable across renders. The connection
+  // survives MV3 worker recycles — `reconnect()` swaps the underlying Port
+  // and existing subscribers stay wired.
+  const [conn] = useState(() => new PanelConnection("cdp-diopside"));
+  const [transport] = useState(() => new WsChatTransport(conn));
 
   const {
     messages,
@@ -52,7 +52,7 @@ function App() {
   } = useChat<ChromeDiopsideUIMessage>({ transport });
 
   useEffect(() => {
-    const onControl = (raw: unknown) => {
+    const offMsg = conn.onMessage((raw: unknown) => {
       const m = raw as ControlMessage;
       // Out-of-band control messages (no msgId): connection lifecycle.
       // Per-turn messages (msgId present) are the transport's concern.
@@ -66,13 +66,21 @@ function App() {
           typeof m.message === "string" ? m.message : "unknown error",
         );
       }
-    };
-    port.onMessage.addListener(onControl);
+    });
+    const offDisc = conn.onDisconnect(() => {
+      // MV3 killed the background worker. Surface it so the reconnect
+      // button appears instead of silently leaving the UI on "ready".
+      setStatus("error");
+      setAttachError(
+        "background disconnected (the service worker likely went idle). Click reconnect.",
+      );
+    });
     return () => {
-      port.onMessage.removeListener(onControl);
-      port.disconnect();
+      offMsg();
+      offDisc();
+      conn.dispose();
     };
-  }, [port]);
+  }, [conn]);
 
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
@@ -80,9 +88,20 @@ function App() {
 
   const connect = () => {
     if (status === "connecting" || status === "ready") return;
+    // If the Port died (MV3 recycle, bg crash, or a previous error), open
+    // a fresh one. A new Port spins up a new Session in background.ts,
+    // which redoes the debugger-attach + WS-init flow.
+    if (conn.isDisconnected) conn.reconnect();
     setStatus("connecting");
     setAttachError(null);
-    port.postMessage({ kind: "connect" });
+    try {
+      conn.postMessage({ kind: "connect" });
+    } catch (err) {
+      setStatus("error");
+      setAttachError(
+        `could not reach background: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
   };
 
   const onSubmit = (e: React.FormEvent) => {
@@ -207,38 +226,39 @@ function MessageBlock({ message }: { message: ChromeDiopsideUIMessage }) {
 function PredictionEntry({ data }: { data: PredictionData }) {
   return (
     <div className="entry entry-prediction">
-      <div className="entry-label">
-        prediction <span className="entry-meta">{data.latencyMs}ms</span>
-      </div>
-      <pre className="entry-body">
-        {JSON.stringify(
-          { tool: data.tool, arguments: data.arguments },
-          null,
-          2,
-        )}
-      </pre>
+      <CollapsibleEntry
+        label="prediction"
+        summary={summarizeCall(data.tool, data.arguments)}
+        meta={`${data.latencyMs}ms`}
+        payload={{ tool: data.tool, arguments: data.arguments }}
+      />
     </div>
   );
 }
 
 function GroundingEntry({ data }: { data: GroundingData }) {
+  if (!data.grounded) {
+    // Passthrough — args are identical to the prediction above; no point
+    // re-rendering them.
+    return (
+      <div className="entry entry-grounding entry-passthrough">
+        <div className="entry-label">
+          grounding
+          <span className="entry-meta">
+            passthrough — {data.reason ?? "n/a"}
+          </span>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="entry entry-grounding">
-      <div className="entry-label">
-        grounding{" "}
-        <span className="entry-meta">
-          {data.grounded
-            ? "rewritten"
-            : `passthrough — ${data.reason ?? "n/a"}`}
-        </span>
-      </div>
-      <pre className="entry-body">
-        {JSON.stringify(
-          { tool: data.tool, arguments: data.arguments },
-          null,
-          2,
-        )}
-      </pre>
+      <CollapsibleEntry
+        label="grounding"
+        summary={summarizeCall(data.tool, data.arguments)}
+        meta="rewritten"
+        payload={{ tool: data.tool, arguments: data.arguments }}
+      />
     </div>
   );
 }
@@ -246,17 +266,87 @@ function GroundingEntry({ data }: { data: GroundingData }) {
 function ExecutionEntry({ data }: { data: ExecutionData }) {
   return (
     <div className={`entry entry-execution${data.ok ? "" : " entry-error"}`}>
-      <div className="entry-label">
-        execution{" "}
-        <span className="entry-meta">
-          {data.ok ? "ok" : "failed"} · {data.latencyMs}ms
-        </span>
-      </div>
-      <pre className="entry-body">
-        {JSON.stringify(data.ok ? data.result : { error: data.error }, null, 2)}
-      </pre>
+      <CollapsibleEntry
+        label="execution"
+        summary={
+          data.ok ? summarizeResult(data.result) : (data.error ?? "failed")
+        }
+        meta={`${data.ok ? "ok" : "failed"} · ${data.latencyMs}ms`}
+        payload={data.ok ? { result: data.result } : { error: data.error }}
+      />
     </div>
   );
+}
+
+function CollapsibleEntry({
+  label,
+  summary,
+  meta,
+  payload,
+}: {
+  label: string;
+  summary: string;
+  meta?: string;
+  payload: unknown;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        className="entry-head"
+        onClick={() => setOpen((o) => !o)}
+      >
+        <span className="entry-label">
+          {label}
+          {meta && <span className="entry-meta">{meta}</span>}
+        </span>
+        <span className="entry-summary">{summary}</span>
+        <span className="entry-caret">{open ? "▾" : "▸"}</span>
+      </button>
+      {open && (
+        <pre className="entry-body">{JSON.stringify(payload, null, 2)}</pre>
+      )}
+    </>
+  );
+}
+
+/** Tool-specific one-liners. Falls back to single-line JSON for unknown tools. */
+function summarizeCall(tool: string | null, args: unknown): string {
+  if (!tool) return "(no tool)";
+  const a = (args ?? {}) as Record<string, unknown>;
+  switch (tool) {
+    case "Page.navigate":
+      return `${tool} → ${asStr(a.url) ?? "?"}`;
+    case "Input.dispatchMouseEvent":
+      return `${tool} → ${asStr(a.type) ?? "?"} · ${asStr(a.button) ?? "?"} · (${a.x ?? "?"}, ${a.y ?? "?"})`;
+    case "Input.dispatchKeyEvent":
+      return `${tool} → ${asStr(a.type) ?? "?"} · ${asStr(a.key) ?? asStr(a.code) ?? "?"}`;
+    case "Input.insertText":
+      return `${tool} → ${JSON.stringify(a.text ?? "")}`;
+    case "Page.navigateToHistoryEntry":
+      return `${tool} → entryId=${a.entryId ?? "?"}`;
+    case "DOM.scrollIntoViewIfNeeded":
+    case "DOM.setFileInputFiles":
+      return tool;
+    case "Page.reload":
+      return tool;
+    default: {
+      const s = JSON.stringify(args ?? {});
+      return `${tool} ${s.length > 60 ? s.slice(0, 57) + "…" : s}`;
+    }
+  }
+}
+
+function summarizeResult(result: unknown): string {
+  if (result === undefined || result === null) return "ok";
+  const s = JSON.stringify(result);
+  if (s === "{}") return "ok";
+  return s.length > 60 ? s.slice(0, 57) + "…" : s;
+}
+
+function asStr(v: unknown): string | undefined {
+  return typeof v === "string" ? v : undefined;
 }
 
 function statusLabel(s: Status, chat: string): string {
