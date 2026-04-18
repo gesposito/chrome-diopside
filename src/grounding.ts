@@ -1,19 +1,22 @@
 /**
- * AX-tree-based grounding for spatial and focus-targeted CDP commands.
+ * AX-tree-based grounding for spatial, focus-targeted, and nodeId-bearing
+ * CDP commands.
  *
- * FunctionGemma emits coordinates and param values by guessing — it has no
- * vision or DOM access. This module intercepts predicted tool calls before
- * execution, queries the live page's Accessibility tree, matches the user's
- * intent text to a real element via fuzzy search, and either:
+ * FunctionGemma emits coordinates, nodeIds, and param values by guessing —
+ * it has no vision or DOM access. This module intercepts predicted tool
+ * calls before execution, queries the live page's Accessibility tree,
+ * matches the user's intent text to a real element via fuzzy search, and:
  *   - rewrites the call's coordinates to the element's real centre
  *     (coord tools: Input.dispatchMouseEvent, Input.dispatchDragEvent), OR
- *   - calls DOM.focus on the matched element as a side effect so that the
+ *   - calls DOM.focus on the matched element as a side effect so the
  *     subsequent call runs against the correct focused target
- *     (focus tools: Input.insertText, Input.dispatchKeyEvent).
+ *     (focus tools: Input.insertText, Input.dispatchKeyEvent), OR
+ *   - injects a real frontend nodeId into the call's args
+ *     (nodeId tools: DOM.scrollIntoViewIfNeeded, DOM.setFileInputFiles).
  *
- * Phase 1+3 covers: Input.dispatchMouseEvent, Input.insertText,
- * Input.dispatchKeyEvent, Input.dispatchDragEvent.
- * Later phases extend to DOM.scrollIntoViewIfNeeded, DOM.setFileInputFiles.
+ * Phase 1+3+4 covers six tools: Input.dispatchMouseEvent,
+ * Input.dispatchDragEvent, Input.insertText, Input.dispatchKeyEvent,
+ * DOM.scrollIntoViewIfNeeded, DOM.setFileInputFiles.
  *
  * All other tools pass through unchanged with `grounded: false, reason: "not
  * applicable"` — the caller executes them as-is.
@@ -113,6 +116,26 @@ const INTERACTIVE_ROLES = new Set([
 const INPUT_ROLES = new Set(["textbox", "searchbox", "combobox", "spinbutton"]);
 
 /**
+ * Broader role set for scroll-to-element targets. Users say "scroll to the
+ * comments section" or "scroll to the header" — the target is often a
+ * structural landmark (heading, region, main), not an interactive element.
+ * Used only by DOM.scrollIntoViewIfNeeded grounding.
+ */
+const SCROLLABLE_ROLES = new Set([
+  ...INTERACTIVE_ROLES,
+  "heading",
+  "region",
+  "article",
+  "banner",
+  "main",
+  "navigation",
+  "contentinfo",
+  "complementary",
+  "form",
+  "search",
+]);
+
+/**
  * Tokens to strip from user text before fuzzy matching.
  *
  * Three categories:
@@ -146,6 +169,14 @@ const STRIPPABLE_TOKENS = new Set([
   "drag",
   "drop",
   "move",
+  // scroll + file-input verbs
+  "scroll",
+  "scrolls",
+  "scrolled",
+  "bring",
+  "upload",
+  "attach",
+  "add",
   // fillers
   "on",
   "in",
@@ -159,7 +190,7 @@ const STRIPPABLE_TOKENS = new Set([
   "please",
   "can",
   "you",
-  // role words + common synonyms ("box" for textbox/searchbox inputs)
+  // role words + structural synonyms
   "button",
   "link",
   "checkbox",
@@ -174,6 +205,8 @@ const STRIPPABLE_TOKENS = new Set([
   "slider",
   "box",
   "field",
+  "section",
+  "area",
 ]);
 
 const FUSE_OPTIONS = {
@@ -241,6 +274,10 @@ export async function groundToolCall(
     case "Input.insertText":
     case "Input.dispatchKeyEvent":
       return groundFocusTarget(userText, toolCall, view);
+    case "DOM.scrollIntoViewIfNeeded":
+      return groundNodeIdTarget(userText, toolCall, view, SCROLLABLE_ROLES);
+    case "DOM.setFileInputFiles":
+      return groundNodeIdTarget(userText, toolCall, view, INTERACTIVE_ROLES);
     default:
       return { call: toolCall, grounded: false, reason: "not applicable" };
   }
@@ -352,6 +389,47 @@ async function groundFocusTarget(
   return { call: toolCall, grounded: true };
 }
 
+// ── NodeId-target grounding (scrollIntoViewIfNeeded, setFileInputFiles) ───
+
+/**
+ * For tools that carry an explicit `nodeId` in their args (DOM.*), resolve
+ * the described element and inject the frontend nodeId. Covers tools where
+ * the model can't possibly guess a valid runtime ID.
+ *
+ * Previously faked by `resolveRuntimeArgs()` in eval-exec.ts with hardcoded
+ * selectors (`"#target, div, body"`, `"input[type=file], #f"`) that only
+ * worked on the eval fixture. Phase 4 replaces that with real AX-tree
+ * resolution so these tools work on arbitrary pages.
+ */
+async function groundNodeIdTarget(
+  userText: string,
+  toolCall: ParsedToolCall,
+  view: CdpView,
+  roleFilter: Set<string>,
+): Promise<GroundingResult> {
+  const resolved = await resolveTarget(userText, view, roleFilter);
+  if (!resolved.ok) {
+    return { call: toolCall, grounded: false, reason: resolved.reason };
+  }
+
+  const nodeId = await resolveNodeId(resolved.backendNodeId, view);
+  if (!nodeId) {
+    return {
+      call: toolCall,
+      grounded: false,
+      reason: `matched "${resolved.name}" but couldn't resolve nodeId`,
+    };
+  }
+
+  return {
+    call: {
+      name: toolCall.name,
+      arguments: { ...toolCall.arguments, nodeId },
+    },
+    grounded: true,
+  };
+}
+
 // ── Shared target resolution ───────────────────────────────────────────────
 
 type TargetResolution =
@@ -446,17 +524,24 @@ async function findCandidates(
   contextRegion: string | null = null,
   roleFilter: Set<string> = INTERACTIVE_ROLES,
 ): Promise<CandidateSearch> {
-  let nodes = await fetchInteractiveNodes(view);
+  // fetchCandidateNodes returns ALL named non-ignored nodes; findCandidates
+  // owns role filtering so callers can pass broader sets (e.g.
+  // SCROLLABLE_ROLES includes structural landmarks that fetch-time filter
+  // by INTERACTIVE_ROLES would drop).
+  let nodes = await fetchCandidateNodes(view);
   if (nodes.length === 0) {
-    return { candidates: [], reason: "no interactive elements on page" };
+    return { candidates: [], reason: "no named elements on page" };
   }
 
-  // Narrower role filter (e.g. INPUT_ROLES for insertText grounding).
-  if (roleFilter !== INTERACTIVE_ROLES) {
-    nodes = nodes.filter((n) => roleFilter.has(n.role));
-    if (nodes.length === 0) {
-      return { candidates: [], reason: "no input-accepting elements on page" };
-    }
+  nodes = nodes.filter((n) => roleFilter.has(n.role));
+  if (nodes.length === 0) {
+    const label =
+      roleFilter === INPUT_ROLES
+        ? "input-accepting elements"
+        : roleFilter === INTERACTIVE_ROLES
+          ? "interactive elements"
+          : "matching elements";
+    return { candidates: [], reason: `no ${label} on page` };
   }
 
   // Filter by ancestor role when the user named a landmark ("in the header").
@@ -509,7 +594,13 @@ interface Candidate {
   ancestorRoles: string[];
 }
 
-async function fetchInteractiveNodes(view: CdpView): Promise<Candidate[]> {
+/**
+ * Return every named, non-ignored AX node with a backendDOMNodeId. Role
+ * filtering happens downstream in findCandidates so different callers can
+ * pass different role sets (INTERACTIVE_ROLES for clicks, INPUT_ROLES for
+ * text input, SCROLLABLE_ROLES for scroll-to-element).
+ */
+async function fetchCandidateNodes(view: CdpView): Promise<Candidate[]> {
   const result = (await view.cdp("Accessibility.getFullAXTree")) as {
     nodes?: AxNode[];
   };
@@ -540,7 +631,6 @@ async function fetchInteractiveNodes(view: CdpView): Promise<Candidate[]> {
     const name = n.name?.value?.trim();
     const backendNodeId = n.backendDOMNodeId;
     if (!role || !name || !backendNodeId) continue;
-    if (!INTERACTIVE_ROLES.has(role)) continue;
     out.push({
       name,
       role,

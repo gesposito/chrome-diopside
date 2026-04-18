@@ -165,11 +165,11 @@ describe("groundToolCall — mouse events", () => {
     expect(r.call).toBe(click);
   });
 
-  test("returns grounded=false when page has no interactive elements", async () => {
+  test("returns grounded=false when page has no named elements", async () => {
     const empty = mockView([]);
     const r = await groundToolCall("click login", click, empty);
     expect(r.grounded).toBe(false);
-    expect(r.reason).toMatch(/no interactive elements/i);
+    expect(r.reason).toMatch(/no named elements/i);
   });
 
   test("returns grounded=false when user text is all fillers", async () => {
@@ -295,6 +295,59 @@ describe("groundToolCall — Input.dispatchDragEvent (coord-target)", () => {
     expect(r.call.arguments.type).toBe("dragOver");
     // Drag grounding doesn't call DOM.focus
     expect(m.focusCalls).toEqual([]);
+  });
+});
+
+// ── Phase 4: DOM.scrollIntoViewIfNeeded / setFileInputFiles (nodeId) ──────
+
+describe("groundToolCall — DOM.scrollIntoViewIfNeeded (nodeId-target)", () => {
+  test("injects the matched element's nodeId", async () => {
+    const m = buildMock([
+      { role: "heading", name: "Installation", backendId: 2001, box: [0, 0, 0, 0] },
+      { role: "heading", name: "Usage", backendId: 2002, box: [0, 0, 0, 0] },
+    ]);
+    const call: ParsedToolCall = {
+      name: "DOM.scrollIntoViewIfNeeded",
+      arguments: {},
+    };
+    const r = await groundToolCall("scroll to the installation section", call, m.view);
+    expect(r.grounded).toBe(true);
+    // Heading 2001 → frontend nodeId 3001 (backend + 1000 per mock)
+    expect(r.call.arguments.nodeId).toBe(3001);
+  });
+
+  test("includes structural landmarks in the candidate pool (not just interactives)", async () => {
+    // Phase 4 uses SCROLLABLE_ROLES, a superset of INTERACTIVE_ROLES that
+    // includes heading/region/main/etc. This test fails if we narrow to
+    // INTERACTIVE_ROLES only, since 'heading' would be filtered out.
+    const m = buildMock([
+      { role: "heading", name: "Comments", backendId: 2101, box: [0, 0, 0, 0] },
+    ]);
+    const call: ParsedToolCall = {
+      name: "DOM.scrollIntoViewIfNeeded",
+      arguments: {},
+    };
+    const r = await groundToolCall("scroll to the comments section", call, m.view);
+    expect(r.grounded).toBe(true);
+    expect(r.call.arguments.nodeId).toBe(3101);
+  });
+});
+
+describe("groundToolCall — DOM.setFileInputFiles (nodeId-target)", () => {
+  test("injects nodeId for the matched file-input-like element", async () => {
+    const m = buildMock([
+      { role: "button", name: "Profile picture", backendId: 2201, box: [0, 0, 0, 0] },
+      { role: "button", name: "Cancel", backendId: 2202, box: [0, 0, 0, 0] },
+    ]);
+    const call: ParsedToolCall = {
+      name: "DOM.setFileInputFiles",
+      arguments: { files: ["/Users/me/photo.jpg"] },
+    };
+    const r = await groundToolCall("upload my profile picture", call, m.view);
+    expect(r.grounded).toBe(true);
+    expect(r.call.arguments.nodeId).toBe(3201);
+    // Original `files` arg preserved
+    expect(r.call.arguments.files).toEqual(["/Users/me/photo.jpg"]);
   });
 });
 

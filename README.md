@@ -418,6 +418,8 @@ FunctionGemma emits `Input.dispatchMouseEvent`, `Input.insertText`, etc. with gu
 | `Input.dispatchDragEvent` | coord rewrite | Same as mouse — single-target drag point |
 | `Input.insertText` | focus target | Finds target (filtered to `textbox`/`searchbox`/`combobox`), calls `DOM.focus` on it; call passes through unchanged |
 | `Input.dispatchKeyEvent` | focus target | Same pattern — focuses the named target so the subsequent keypress lands on it |
+| `DOM.scrollIntoViewIfNeeded` | nodeId inject | Finds target (broader role set incl. `heading`/`region`/landmarks), injects the real frontend `nodeId` into args |
+| `DOM.setFileInputFiles` | nodeId inject | Finds target among interactive elements, injects `nodeId`; preserves the model's `files` arg |
 
 **Utterance parsing** (powered by `compromise` for NLP, `fuse.js` for string matching):
 
@@ -442,7 +444,13 @@ bun run eval:exec --grounding
 bun run observe --url https://news.ycombinator.com "comments"
 ```
 
-**Not in scope**: the nodeId-bearing `DOM.*` calls (`scrollIntoViewIfNeeded`, `setFileInputFiles`) are still handled by `resolveRuntimeArgs()` with hardcoded selectors — next phase cleans that up. Multi-step decomposition (e.g. `"search for github"` = focus + type + Enter) is explicitly out of scope: the model emits one tool call per inference and the grounding layer deliberately doesn't plan sequences. See the `NOT IN SCOPE` block at the top of `src/grounding.ts` for full details.
+**Not in scope**: multi-step decomposition (e.g. `"search for github"` = focus + type + Enter) is explicitly out of scope — the model emits one tool call per inference and the grounding layer deliberately doesn't plan sequences. See the `NOT IN SCOPE` block at the top of `src/grounding.ts` for full details.
+
+**`resolveRuntimeArgs()` in `eval-exec.ts`** now holds only two categories:
+- **Session-state pulls** (`Page.navigateToHistoryEntry` fetches real entry IDs)
+- **Eval-harness band-aids** (`Network.deleteCookies` default URL, `Page.navigate` URL rewriting for the `data:` sandbox)
+
+The two `DOM.*` cases (`scrollIntoViewIfNeeded`, `setFileInputFiles`) moved to `grounding.ts` in phase 4 — they previously faked nodeId resolution with hardcoded selectors (`"#target, div, body"`, `"input[type=file], #f"`) that only worked on the eval fixture.
 
 ### Release pinning
 
