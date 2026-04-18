@@ -21,6 +21,7 @@
     "push": "bun scripts/push-lora.ts",
     "convert": "bun scripts/convert.ts",
     "infer": "bun scripts/infer.ts",
+    "try": "bun scripts/try.ts",
     "clean:eval": "bun scripts/clean.ts eval",
     "clean:model": "bun scripts/clean.ts model",
     "pipeline": "bun scripts/pipeline.tsx",

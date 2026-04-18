@@ -19,6 +19,9 @@ interface MockNode {
 function mockView(nodes: MockNode[]): CdpView {
   return {
     async cdp(method, params) {
+      if (method === "DOM.getDocument") {
+        return { root: { nodeId: 0 } };
+      }
       if (method === "Accessibility.getFullAXTree") {
         return {
           nodes: nodes.map((n, i) => ({
@@ -31,8 +34,7 @@ function mockView(nodes: MockNode[]): CdpView {
         };
       }
       if (method === "DOM.pushNodesByBackendIdsToFrontend") {
-        const backendIds = (params as { backendNodeIds?: number[] })
-          .backendNodeIds;
+        const backendIds = (params as { backendNodeIds?: number[] }).backendNodeIds;
         return { nodeIds: backendIds?.map((b) => b + 1000) };
       }
       if (method === "DOM.getBoxModel") {

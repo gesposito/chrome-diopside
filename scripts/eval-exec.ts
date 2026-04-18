@@ -23,6 +23,7 @@ import {
   type InferenceHandle,
 } from "../src/inference.ts";
 import { loadRelease } from "../src/releases.ts";
+import { groundToolCall } from "../src/grounding.ts";
 import {
   createBrowser,
   resetBrowser,
@@ -137,6 +138,7 @@ interface CliArgs {
   numTools: number;
   maxTokens: number;
   maxFailures: number;
+  grounding: boolean;
 }
 
 function parseArgs(): CliArgs {
@@ -145,6 +147,7 @@ function parseArgs(): CliArgs {
     numTools: 8,
     maxTokens: 256,
     maxFailures: 10,
+    grounding: false,
   };
 
   const argv = process.argv.slice(2);
@@ -171,6 +174,9 @@ function parseArgs(): CliArgs {
       case "--max-failures":
         args.maxFailures = Number(argv[++i]);
         break;
+      case "--grounding":
+        args.grounding = true;
+        break;
       case "-h":
       case "--help":
         console.log(
@@ -182,7 +188,8 @@ function parseArgs(): CliArgs {
             "  --predictions <path>   Skip inference, use saved predictions JSON\n" +
             "  --num-tools <n>        Max tools per inference (default: 8)\n" +
             "  --max-tokens <n>       Max tokens to generate (default: 256)\n" +
-            "  --max-failures <n>     Failure samples in report (default: 10)\n",
+            "  --max-failures <n>     Failure samples in report (default: 10)\n" +
+            "  --grounding            Apply AX-tree grounding to predicted calls before exec\n",
         );
         process.exit(0);
     }
@@ -225,7 +232,9 @@ async function loadTestSplit(maxExamples?: number): Promise<EvalSample[]> {
   const samples = testIndices.map((idx, i) => {
     const conversation = all[idx];
     const userMsg = conversation.find((m) => m.role === "user");
-    const assistantMsg = conversation.find((m) => m.role === "assistant" && m.tool_calls);
+    const assistantMsg = conversation.find(
+      (m) => m.role === "assistant" && m.tool_calls,
+    );
     return {
       id: i,
       user: userMsg?.content ?? "",
@@ -357,7 +366,8 @@ async function cdpWithTimeout(
     new Promise<never>((_, reject) =>
       setTimeout(() => {
         const paramStr = JSON.stringify(params);
-        const summary = paramStr.length > 120 ? `${paramStr.slice(0, 117)}...` : paramStr;
+        const summary =
+          paramStr.length > 120 ? `${paramStr.slice(0, 117)}...` : paramStr;
         reject(new Error(`cdp timeout: ${method} ${summary} (${timeoutMs}ms)`));
       }, timeoutMs),
     ),
@@ -418,7 +428,11 @@ async function resolveRuntimeArgs(
     case "Page.navigateToHistoryEntry": {
       // Get actual history entry IDs
       try {
-        const history = (await cdpWithTimeout(view, "Page.getNavigationHistory", {})) as any;
+        const history = (await cdpWithTimeout(
+          view,
+          "Page.getNavigationHistory",
+          {},
+        )) as any;
         const entries = history?.entries ?? [];
         if (entries.length > 0) {
           // Pick the first entry (go back to start)
@@ -494,10 +508,14 @@ function computeMetrics(judged: ExecJudgedSample[]): ExecMetrics {
     if (s.expectedSetupFailed) metrics.execution.expectedSetupFailed++;
     if (s.predictedSetupFailed) metrics.execution.predictedSetupFailed++;
 
-    if (s.toolMatch && s.predictedExec.ok) metrics.execution.matchedAndExecuted++;
-    if (s.toolMatch && !s.predictedExec.ok) metrics.execution.matchedButFailed++;
-    if (!s.toolMatch && s.predictedExec.ok) metrics.execution.mismatchedButExecuted++;
-    if (!s.toolMatch && !s.predictedExec.ok) metrics.execution.mismatchedAndFailed++;
+    if (s.toolMatch && s.predictedExec.ok)
+      metrics.execution.matchedAndExecuted++;
+    if (s.toolMatch && !s.predictedExec.ok)
+      metrics.execution.matchedButFailed++;
+    if (!s.toolMatch && s.predictedExec.ok)
+      metrics.execution.mismatchedButExecuted++;
+    if (!s.toolMatch && !s.predictedExec.ok)
+      metrics.execution.mismatchedAndFailed++;
 
     const method = s.expected[0]?.name ?? "<none>";
     if (!metrics.perMethod[method]) {
@@ -602,7 +620,9 @@ function buildReport(
   // Cross-tabulation
   lines.push("## String match × Execution (predicted command)");
   lines.push("");
-  lines.push("How often the model's tool name matches AND the command executes against Chrome.");
+  lines.push(
+    "How often the model's tool name matches AND the command executes against Chrome.",
+  );
   lines.push("");
   lines.push("| | Predicted command executes | Predicted command fails |");
   lines.push("| --- | --- | --- |");
@@ -620,8 +640,12 @@ function buildReport(
   lines.push("Columns:");
   lines.push("- **N**: number of test examples for this expected tool");
   lines.push("- **Tool match**: % where the model picked this exact tool name");
-  lines.push("- **Params**: % where the model included all required params for this tool");
-  lines.push("- **Expected exec**: % where the ground-truth command ran successfully in Chrome");
+  lines.push(
+    "- **Params**: % where the model included all required params for this tool",
+  );
+  lines.push(
+    "- **Expected exec**: % where the ground-truth command ran successfully in Chrome",
+  );
   lines.push(
     '- **Predicted exec**: % where the model\'s predicted command ran successfully in Chrome (raw — counts skipped tools as "success")',
   );
@@ -629,9 +653,13 @@ function buildReport(
     "- **Skipped**: count of predicted tools in SKIP_EXECUTION (not actually run); inflates Predicted exec %",
   );
   lines.push("");
-  lines.push("| Method | N | Tool match | Params | Expected exec | Predicted exec | Skipped |");
+  lines.push(
+    "| Method | N | Tool match | Params | Expected exec | Predicted exec | Skipped |",
+  );
   lines.push("| --- | --- | --- | --- | --- | --- | --- |");
-  const sorted = Object.entries(metrics.perMethod).sort((a, b) => b[1].total - a[1].total);
+  const sorted = Object.entries(metrics.perMethod).sort(
+    (a, b) => b[1].total - a[1].total,
+  );
   for (const [method, m] of sorted) {
     lines.push(
       `| ${method} | ${m.total} | ${pct(m.toolMatch, m.total)} | ${pct(m.paramsMatch, m.total)} | ${pct(m.expectedExec, m.total)} | ${pct(m.predictedExec, m.total)} | ${m.predictedSkipped} |`,
@@ -649,16 +677,24 @@ function buildReport(
       const pred = f.predicted[0];
       const exp = f.expected[0];
       lines.push(`- **user**: ${f.user}`);
-      lines.push(`- **expected**: \`${exp?.name}\` ${JSON.stringify(exp?.arguments)}`);
-      lines.push(`- **predicted**: \`${pred?.name}\` ${JSON.stringify(pred?.arguments)}`);
+      lines.push(
+        `- **expected**: \`${exp?.name}\` ${JSON.stringify(exp?.arguments)}`,
+      );
+      lines.push(
+        `- **predicted**: \`${pred?.name}\` ${JSON.stringify(pred?.arguments)}`,
+      );
       lines.push(`- **exec error**: ${f.predictedExec.error}`);
-      lines.push(`- **string match**: tool=${f.toolMatch}, params=${f.paramsMatch}`);
+      lines.push(
+        `- **string match**: tool=${f.toolMatch}, params=${f.paramsMatch}`,
+      );
       lines.push("");
     }
   }
 
   // String match correct but execution failed
-  const falsePositives = failures.filter((f) => f.toolMatch && !f.predictedExec.ok);
+  const falsePositives = failures.filter(
+    (f) => f.toolMatch && !f.predictedExec.ok,
+  );
   if (falsePositives.length > 0) {
     lines.push("## False positives (string match correct, execution failed)");
     lines.push("");
@@ -666,7 +702,9 @@ function buildReport(
       lines.push(`### #${f.id}`);
       const pred = f.predicted[0];
       lines.push(`- **user**: ${f.user}`);
-      lines.push(`- **predicted**: \`${pred?.name}\` ${JSON.stringify(pred?.arguments)}`);
+      lines.push(
+        `- **predicted**: \`${pred?.name}\` ${JSON.stringify(pred?.arguments)}`,
+      );
       lines.push(`- **exec error**: ${f.predictedExec.error}`);
       lines.push("");
     }
@@ -772,21 +810,35 @@ async function main() {
       modelId = release.onnx.repo;
       revision = release.onnx.sha ?? undefined;
       baseTokenizerRevision = release.base_model.sha ?? undefined;
-      console.error(`Release ${release.name} → ${modelId}@${revision?.slice(0, 8) ?? "HEAD"}`);
+      console.error(
+        `Release ${release.name} → ${modelId}@${revision?.slice(0, 8) ?? "HEAD"}`,
+      );
     }
     console.error("Loading inference models...");
-    handle = await loadModels(modelId, join(ROOT, "outputs", "hf-cache"), makeProgressLogger(), {
-      revision,
-      baseTokenizerRevision,
-    });
+    handle = await loadModels(
+      modelId,
+      join(ROOT, "outputs", "hf-cache"),
+      makeProgressLogger(),
+      {
+        revision,
+        baseTokenizerRevision,
+      },
+    );
   }
 
   // Load saved predictions if provided
-  let savedPredictions: Map<number, { raw: string; toolCalls: ParsedToolCall[] }> | null = null;
+  let savedPredictions: Map<
+    number,
+    { raw: string; toolCalls: ParsedToolCall[] }
+  > | null = null;
   if (args.predictionsPath) {
-    const preds: unknown = JSON.parse(await Bun.file(args.predictionsPath).text());
+    const preds: unknown = JSON.parse(
+      await Bun.file(args.predictionsPath).text(),
+    );
     if (!Array.isArray(preds)) {
-      throw new Error(`Predictions file must be a JSON array: ${args.predictionsPath}`);
+      throw new Error(
+        `Predictions file must be a JSON array: ${args.predictionsPath}`,
+      );
     }
     savedPredictions = new Map();
     for (let idx = 0; idx < preds.length; idx++) {
@@ -805,7 +857,9 @@ async function main() {
         throw new Error(`Predictions[${idx}] id=${id}: "raw" must be a string`);
       }
       if (!Array.isArray(toolCalls)) {
-        throw new Error(`Predictions[${idx}] id=${id}: "tool_calls"/"toolCalls" must be an array`);
+        throw new Error(
+          `Predictions[${idx}] id=${id}: "tool_calls"/"toolCalls" must be an array`,
+        );
       }
       savedPredictions.set(id, {
         raw,
@@ -816,6 +870,7 @@ async function main() {
 
   // Run evaluation
   const judged: ExecJudgedSample[] = [];
+  let groundedCount = 0;
 
   for (let i = 0; i < samples.length; i++) {
     const sample = samples[i];
@@ -841,13 +896,22 @@ async function main() {
         { role: "developer", content: SYSTEM_MSG },
         { role: "user", content: sample.user },
       ];
-      const result = await generate(chatMessages, tools, handle!, args.maxTokens);
+      const result = await generate(
+        chatMessages,
+        tools,
+        handle!,
+        args.maxTokens,
+      );
       raw = result.raw;
       predicted = result.toolCalls;
     }
 
     // String-match judge
-    const { toolMatch, paramsMatch } = judge(sample.expected, predicted, toolSchemas);
+    const { toolMatch, paramsMatch } = judge(
+      sample.expected,
+      predicted,
+      toolSchemas,
+    );
 
     const expectedMethod = sample.expected[0]?.name ?? "";
     const predictedMethod = predicted[0]?.name ?? "";
@@ -871,7 +935,9 @@ async function main() {
     // whether they all succeeded. A setup step that returns ok:false
     // or throws is surfaced here so the caller can distinguish
     // harness-fault from model-fault failures.
-    async function runSetup(method: string): Promise<{ ok: true } | { ok: false; error: string }> {
+    async function runSetup(
+      method: string,
+    ): Promise<{ ok: true } | { ok: false; error: string }> {
       const setup = getSetupCommands(method);
       if (!setup) return { ok: true };
       try {
@@ -906,7 +972,9 @@ async function main() {
           error: `setup: ${expSetup.error}`,
           latencyMs: 0,
         };
-        console.error(`  setup failed (expected ${expectedMethod}): ${expSetup.error}`);
+        console.error(
+          `  setup failed (expected ${expectedMethod}): ${expSetup.error}`,
+        );
       } else if (sample.expected.length > 0) {
         const exp = sample.expected[0]!;
         if (SKIP_EXECUTION.has(exp.name)) {
@@ -936,19 +1004,40 @@ async function main() {
           error: `setup: ${predSetup.error}`,
           latencyMs: 0,
         };
-        console.error(`  setup failed (predicted ${predictedMethod}): ${predSetup.error}`);
+        console.error(
+          `  setup failed (predicted ${predictedMethod}): ${predSetup.error}`,
+        );
       } else if (predicted.length > 0) {
         const pred = predicted[0]!;
         if (SKIP_EXECUTION.has(pred.name)) {
           predictedSkipped = true;
           predictedExec = { ok: true, error: undefined, latencyMs: 0 };
         } else {
+          // AX-tree grounding rewrites coordinates against the real page before
+          // resolveRuntimeArgs + execution. Runs only when --grounding is set.
+          let groundedName = pred.name;
+          let groundedArgs = pred.arguments as Record<string, unknown>;
+          if (args.grounding) {
+            const g = await groundToolCall(
+              sample.user,
+              { name: pred.name, arguments: groundedArgs },
+              browser.view,
+            );
+            if (g.grounded) {
+              groundedName = g.call.name;
+              groundedArgs = g.call.arguments;
+              groundedCount++;
+            }
+          }
           const patchedArgs = await resolveRuntimeArgs(
-            pred.name,
-            pred.arguments as Record<string, unknown>,
+            groundedName,
+            groundedArgs,
             browser.view,
           );
-          predictedExec = await browser.queue.execute(pred.name, patchedArgs);
+          predictedExec = await browser.queue.execute(
+            groundedName,
+            patchedArgs,
+          );
         }
       }
 
@@ -1022,7 +1111,10 @@ async function main() {
   const reportMd = buildReport(metrics, failures, args.maxFailures);
 
   await Bun.write(EXEC_REPORT_MD, reportMd);
-  await Bun.write(EXEC_REPORT_JSON, JSON.stringify({ metrics, judged }, null, 2));
+  await Bun.write(
+    EXEC_REPORT_JSON,
+    JSON.stringify({ metrics, judged }, null, 2),
+  );
 
   // Print summary
   const t = metrics.total;
@@ -1055,6 +1147,11 @@ async function main() {
   console.error(
     `Combined     — right tool BUT command fails (false positive): ${pct(ex.matchedButFailed, t)}`,
   );
+  if (args.grounding) {
+    console.error(
+      `Grounding    — predictions rewritten via AX tree:          ${groundedCount}/${t}`,
+    );
+  }
   console.error("=".repeat(72));
   console.error(`\nReport: ${EXEC_REPORT_MD}`);
 

@@ -203,10 +203,7 @@ type ResolveResult =
  * 4. Resolve the best match's backendDOMNodeId to a frontend nodeId, then to
  *    a bounding box centre via DOM.getBoxModel.
  */
-async function resolveElement(
-  userText: string,
-  view: CdpView,
-): Promise<ResolveResult> {
+async function resolveElement(userText: string, view: CdpView): Promise<ResolveResult> {
   const candidates = await fetchInteractiveNodes(view);
   if (candidates.length === 0) {
     return { ok: false, reason: "no interactive elements on page" };
@@ -291,6 +288,11 @@ async function coordsFor(
   backendNodeId: number,
   view: CdpView,
 ): Promise<{ x: number; y: number } | null> {
+  // DOM backend→frontend ID mapping requires the document to have been
+  // "requested" first. Without this, pushNodesByBackendIdsToFrontend fails
+  // with "Document needs to be requested first" on a fresh page.
+  await view.cdp("DOM.getDocument");
+
   const pushed = (await view.cdp("DOM.pushNodesByBackendIdsToFrontend", {
     backendNodeIds: [backendNodeId],
   })) as { nodeIds?: number[] };
