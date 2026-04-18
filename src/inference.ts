@@ -82,11 +82,16 @@ export function makeProgressLogger(): (info: any) => void {
 /**
  * Load the tokenizer, ONNX generation model, and embedding model.
  * Call once, reuse the handle for multiple inferences.
+ *
+ * `options.revision` pins the ONNX model to a specific HF commit SHA.
+ * `options.baseTokenizerRevision` pins the tokenizer to a specific SHA of
+ * the base model repo. Both default to HEAD of `main`.
  */
 export async function loadModels(
   modelId: string,
   cacheDir: string,
   progress_callback?: (info: any) => void,
+  options: { revision?: string; baseTokenizerRevision?: string } = {},
 ): Promise<InferenceHandle> {
   const { AutoTokenizer, AutoModelForCausalLM, env } =
     await import("@huggingface/transformers");
@@ -96,6 +101,7 @@ export async function loadModels(
   console.error("Loading tokenizer...");
   const tokenizer = await AutoTokenizer.from_pretrained(BASE_TOKENIZER, {
     progress_callback,
+    revision: options.baseTokenizerRevision,
   });
 
   console.error("Loading model...");
@@ -103,6 +109,7 @@ export async function loadModels(
     dtype: "fp32",
     subfolder: "",
     progress_callback,
+    revision: options.revision,
   });
 
   return {

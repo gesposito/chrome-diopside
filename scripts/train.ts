@@ -11,6 +11,8 @@
  *   bun run train --name v9 --lora-r 64
  */
 
+import { loadRelease } from "../src/releases.ts";
+
 const CEREBRIUM_API_KEY = process.env.CEREBRIUM_API_KEY;
 const ENDPOINT_BASE = (
   process.env.CEREBRIUM_ENDPOINT_URL ??
@@ -32,15 +34,17 @@ function parseArgs(): Record<string, unknown> {
       console.log(
         "Usage: bun run train --name <run_name> [options]\n\n" +
           "Options:\n" +
-          "  --name <name>              Run name (required)\n" +
-          "  --hub-repo <repo>          Push LoRA to HF Hub on completion\n" +
-          "  --lora-r <n>               LoRA rank (default: 32)\n" +
-          "  --lora-alpha <n>           LoRA alpha (default: 64)\n" +
-          "  --learning-rate <n>        Learning rate (default: 2e-4)\n" +
-          "  --num-train-epochs <n>     Epochs (default: 3)\n" +
-          "  --batch-size <n>           Per-device batch size (default: 1)\n" +
+          "  --name <name>               Run name (required)\n" +
+          "  --hub-repo <repo>           Push LoRA to HF Hub on completion\n" +
+          "  --release <name>            Pin dataset commit SHA from releases/<name>.json\n" +
+          "  --dataset-revision <sha>    Pin dataset to a specific HF commit SHA directly\n" +
+          "  --lora-r <n>                LoRA rank (default: 32)\n" +
+          "  --lora-alpha <n>            LoRA alpha (default: 64)\n" +
+          "  --learning-rate <n>         Learning rate (default: 2e-4)\n" +
+          "  --num-train-epochs <n>      Epochs (default: 3)\n" +
+          "  --batch-size <n>            Per-device batch size (default: 1)\n" +
           "  --max-examples-per-tool <n> Cap examples per tool (default: 50, 0=off)\n" +
-          "  --lr-scheduler-type <s>    constant|linear|cosine (default: linear)\n",
+          "  --lr-scheduler-type <s>     constant|linear|cosine (default: linear)\n",
       );
       process.exit(0);
     }
@@ -52,6 +56,12 @@ function parseArgs(): Record<string, unknown> {
         break;
       case "--hub-repo":
         params.hub_repo = value;
+        break;
+      case "--release":
+        params._release_name = value;
+        break;
+      case "--dataset-revision":
+        params.dataset_revision = value;
         break;
       case "--lora-r":
         params.lora_r = Number(value);
@@ -90,6 +100,19 @@ function parseArgs(): Record<string, unknown> {
 
 async function main() {
   const params = parseArgs();
+
+  // Resolve --release <name> → dataset_revision (unless already set directly)
+  if (params._release_name) {
+    const release = await loadRelease(params._release_name as string);
+    if (release.dataset.sha && !params.dataset_revision) {
+      params.dataset_revision = release.dataset.sha;
+    }
+    console.log(
+      `Release ${release.name} → dataset@${release.dataset.sha?.slice(0, 8) ?? "HEAD"}`,
+    );
+    delete params._release_name;
+  }
+
   const url = `${ENDPOINT_BASE}/train_model?async=true`;
 
   console.log(`Training: ${params.run_name}`);

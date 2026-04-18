@@ -20,6 +20,7 @@ import {
   selectTools,
   generate,
 } from "../src/inference.ts";
+import { loadRelease } from "../src/releases.ts";
 
 const ROOT = join(import.meta.dirname, "..");
 const DEFAULT_MODEL = "gesposito/chrome-diopside-onnx";
@@ -31,6 +32,7 @@ interface CliArgs {
   toolsPath: string;
   numTools: number;
   maxTokens: number;
+  release?: string;
 }
 
 function parseArgs(): CliArgs {
@@ -45,10 +47,13 @@ function parseArgs(): CliArgs {
   for (let i = 0; i < argv.length; i++) {
     switch (argv[i]) {
       case "--model":
-        args.model = argv[++i];
+        args.model = argv[++i] ?? args.model;
+        break;
+      case "--release":
+        args.release = argv[++i];
         break;
       case "--tools":
-        args.toolsPath = argv[++i];
+        args.toolsPath = argv[++i] ?? args.toolsPath;
         break;
       case "--num-tools":
         args.numTools = Number(argv[++i]);
@@ -62,13 +67,14 @@ function parseArgs(): CliArgs {
           "Usage: bun run infer <message> [options]\n\n" +
             "Options:\n" +
             "  --model <id>        HF model (default: gesposito/chrome-diopside-onnx)\n" +
+            "  --release <name>    Load pinned ONNX + tokenizer SHAs from releases/<name>.json\n" +
             "  --tools <path>      Tools JSON file (default: dataset/formatted/tools.json)\n" +
             "  --num-tools <n>     Max tools in prompt (default: 8)\n" +
             "  --max-tokens <n>    Max tokens to generate (default: 256)\n",
         );
         process.exit(0);
       default:
-        if (!argv[i].startsWith("-")) {
+        if (argv[i] && !argv[i]!.startsWith("-")) {
           args.message = argv[i];
         }
     }
@@ -102,10 +108,24 @@ async function main() {
 
   console.error(`Message: ${message}\n`);
 
+  let modelId = args.model;
+  let revision: string | undefined;
+  let baseTokenizerRevision: string | undefined;
+  if (args.release) {
+    const release = await loadRelease(args.release);
+    modelId = release.onnx.repo;
+    revision = release.onnx.sha ?? undefined;
+    baseTokenizerRevision = release.base_model.sha ?? undefined;
+    console.error(
+      `Release ${release.name} → ${modelId}@${revision?.slice(0, 8) ?? "HEAD"}`,
+    );
+  }
+
   const handle = await loadModels(
-    args.model,
+    modelId,
     join(ROOT, "outputs", "hf-cache"),
     makeProgressLogger(),
+    { revision, baseTokenizerRevision },
   );
 
   const tools = await selectTools(
@@ -116,9 +136,7 @@ async function main() {
     args.toolsPath,
   );
 
-  console.error(
-    `Tools: ${tools.map((t: any) => t.function.name).join(", ")}`,
-  );
+  console.error(`Tools: ${tools.map((t: any) => t.function.name).join(", ")}`);
 
   const messages = [
     { role: "developer", content: SYSTEM_MSG },

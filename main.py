@@ -513,18 +513,29 @@ SYSTEM_MSG = (
 HF_DATASET_REPO = os.getenv("HF_DATASET_REPO", "gesposito/chrome-diopside-dataset")
 
 _dataset_dir: Path | None = None
+_dataset_dir_revision: str | None = None
 
 
-def get_dataset_dir() -> Path:
-    """Download the dataset from HuggingFace Hub (cached after first call)."""
-    global _dataset_dir
-    if _dataset_dir and _dataset_dir.exists():
+def get_dataset_dir(revision: str | None = None) -> Path:
+    """Download the dataset from HuggingFace Hub (cached after first call).
+
+    If `revision` is a commit SHA/tag/branch, pins the download to that ref
+    for reproducible retraining. The in-memory cache is keyed on revision so
+    switching revisions within the same container forces a fresh fetch.
+    """
+    global _dataset_dir, _dataset_dir_revision
+    if (
+        _dataset_dir
+        and _dataset_dir.exists()
+        and _dataset_dir_revision == revision
+    ):
         return _dataset_dir
 
     from huggingface_hub import snapshot_download
     local_path = snapshot_download(
         repo_id=HF_DATASET_REPO,
         repo_type="dataset",
+        revision=revision,
         token=os.getenv("HF_TOKEN"),
         # Cache to ephemeral /tmp instead of persistent storage. Cerebrium
         # sets HF_HOME to /persistent-storage/.cache/huggingface/ which
@@ -535,7 +546,12 @@ def get_dataset_dir() -> Path:
         cache_dir="/tmp/hf_dataset_cache",
     )
     _dataset_dir = Path(local_path)
-    print(f"Dataset loaded from {HF_DATASET_REPO} → {_dataset_dir}", flush=True)
+    _dataset_dir_revision = revision
+    rev_label = revision[:8] if revision else "HEAD"
+    print(
+        f"Dataset loaded from {HF_DATASET_REPO}@{rev_label} → {_dataset_dir}",
+        flush=True,
+    )
     _diagnose_dataset(_dataset_dir)
     return _dataset_dir
 
@@ -632,7 +648,7 @@ def balance_examples(raw_examples: list[dict], max_per_tool: int, seed: int) -> 
     return balanced
 
 
-def load_cdp_dataset() -> list[dict]:
+def load_cdp_dataset(dataset_revision: str | None = None) -> list[dict]:
     """
     Load the CDP training data as a plain Python list.
 
@@ -641,8 +657,12 @@ def load_cdp_dataset() -> list[dict]:
     unified schema across all examples and pads missing argument keys with
     None, which reintroduces the null pollution we stripped in the formatter.
     Callers convert to Dataset after rendering to flat text strings.
+
+    `dataset_revision` pins the HF dataset commit for reproducible retraining
+    (e.g. when re-running against a frozen release snapshot). Defaults to
+    HEAD of `main`.
     """
-    dataset_dir = get_dataset_dir()
+    dataset_dir = get_dataset_dir(dataset_revision)
     tools = json.loads((dataset_dir / "tools.json").read_text())
     single_step = json.loads((dataset_dir / "single-step.json").read_text())
     multi_step = json.loads((dataset_dir / "multi-step.json").read_text())
@@ -708,6 +728,10 @@ def train_model(params: Dict):
         "weight_decay": params.get("weight_decay", 0.001),
         "lr_scheduler_type": params.get("lr_scheduler_type", "linear"),
         "max_examples_per_tool": params.get("max_examples_per_tool", 50),
+        # Dataset pinning: HF commit SHA of the dataset repo. None = HEAD of
+        # main. Set via `bun run train --release <name>` to tie a retrain to
+        # a frozen release bundle.
+        "dataset_revision": params.get("dataset_revision"),
     }
 
     print("Resolved training config:")
@@ -769,7 +793,7 @@ def train_model(params: Dict):
     # ------------------------------------------------------------------
     # 3. Load and format the dataset
     # ------------------------------------------------------------------
-    raw_examples = load_cdp_dataset()
+    raw_examples = load_cdp_dataset(resolved.get("dataset_revision"))
     raw_examples = balance_examples(
         raw_examples, resolved["max_examples_per_tool"], resolved["seed"],
     )

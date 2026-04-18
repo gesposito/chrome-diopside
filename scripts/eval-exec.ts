@@ -23,6 +23,7 @@ import {
   type ParsedToolCall,
   type InferenceHandle,
 } from "../src/inference.ts";
+import { loadRelease } from "../src/releases.ts";
 import {
   createBrowser,
   executeCdp,
@@ -132,6 +133,7 @@ interface ExecMetrics {
 
 interface CliArgs {
   model: string;
+  release?: string;
   maxExamples?: number;
   predictionsPath?: string;
   numTools: number;
@@ -151,7 +153,10 @@ function parseArgs(): CliArgs {
   for (let i = 0; i < argv.length; i++) {
     switch (argv[i]) {
       case "--model":
-        args.model = argv[++i];
+        args.model = argv[++i] ?? args.model;
+        break;
+      case "--release":
+        args.release = argv[++i];
         break;
       case "--max-examples":
         args.maxExamples = Number(argv[++i]);
@@ -174,6 +179,7 @@ function parseArgs(): CliArgs {
           "Usage: bun run eval:exec [options]\n\n" +
             "Options:\n" +
             "  --model <id>           HF model (default: gesposito/chrome-diopside-onnx)\n" +
+            "  --release <name>       Pin ONNX + tokenizer SHAs from releases/<name>.json\n" +
             "  --max-examples <n>     Limit number of test examples\n" +
             "  --predictions <path>   Skip inference, use saved predictions JSON\n" +
             "  --num-tools <n>        Max tools per inference (default: 8)\n" +
@@ -791,11 +797,24 @@ async function main() {
   // Load inference models (unless using saved predictions)
   let handle: InferenceHandle | null = null;
   if (!args.predictionsPath) {
+    let modelId = args.model;
+    let revision: string | undefined;
+    let baseTokenizerRevision: string | undefined;
+    if (args.release) {
+      const release = await loadRelease(args.release);
+      modelId = release.onnx.repo;
+      revision = release.onnx.sha ?? undefined;
+      baseTokenizerRevision = release.base_model.sha ?? undefined;
+      console.error(
+        `Release ${release.name} → ${modelId}@${revision?.slice(0, 8) ?? "HEAD"}`,
+      );
+    }
     console.error("Loading inference models...");
     handle = await loadModels(
-      args.model,
+      modelId,
       join(ROOT, "outputs", "hf-cache"),
       makeProgressLogger(),
+      { revision, baseTokenizerRevision },
     );
   }
 
