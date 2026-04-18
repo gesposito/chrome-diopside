@@ -330,7 +330,8 @@ async function handleUserText(
   // ── Execution ──
   const start = performance.now();
   try {
-    const execResult = await session.adapter.cdp(
+    const execResult = await executeCall(
+      session.adapter,
       grounded.call.name,
       grounded.call.arguments as Record<string, unknown>,
     );
@@ -348,6 +349,34 @@ async function handleUserText(
       latencyMs: Math.round(performance.now() - start),
     });
   }
+}
+
+/**
+ * Invoke a CDP tool, applying runtime-only protocol fixups the fine-tune
+ * doesn't produce on its own.
+ *
+ * Click completion: the model emits a single `Input.dispatchMouseEvent` with
+ * `type: "mousePressed"`, but page click handlers fire on the `click` DOM
+ * event, which requires a matching `mouseReleased` on the same coordinates.
+ * We dispatch the release right after the press so the extension / try flow
+ * produces real clicks. Release errors are ignored — if the tab closed mid-
+ * click the press is what mattered anyway, and surfacing the release failure
+ * would mask the user-visible success of the press.
+ *
+ * Not applied in `scripts/eval-exec.ts` by default: it'd shift the baseline
+ * (both expected and predicted press calls would now have side effects) and
+ * require re-running `bun run eval:baseline`. See the note there.
+ */
+async function executeCall(
+  adapter: CdpAdapter,
+  name: string,
+  args: Record<string, unknown>,
+): Promise<unknown> {
+  const result = await adapter.cdp(name, args);
+  if (name === "Input.dispatchMouseEvent" && args.type === "mousePressed") {
+    await adapter.cdp(name, { ...args, type: "mouseReleased" }).catch(() => {});
+  }
+  return result;
 }
 
 async function handleWsMessage(

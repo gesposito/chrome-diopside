@@ -302,6 +302,15 @@ function getSetupCommands(
     case "Input.dispatchMouseEvent":
     case "Input.dispatchTouchEvent":
     case "Input.dispatchDragEvent":
+      // TODO(#click-expansion): `src/server.ts` expands each `mousePressed`
+      // into press+release at runtime so real page clicks fire, but this
+      // eval path executes the single call as-authored. To align metrics
+      // with runtime behavior, gate expansion behind a `--expand-clicks`
+      // flag here, apply it to both expected and predicted dispatches, and
+      // re-run `bun run eval:baseline` to absorb the one-shot metric shift
+      // from side-effecting clicks. Until then this harness reports "did
+      // CDP accept the command?" rather than "did the page register the
+      // click?".
       return [{ method: "Page.navigate", params: { url: SETUP_PAGES.input } }];
 
     case "DOM.scrollIntoViewIfNeeded":
