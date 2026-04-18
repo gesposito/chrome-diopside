@@ -33,6 +33,7 @@ import { groundToolCall } from "./grounding.ts";
 import type { CdpAdapter } from "./cdp/adapter.ts";
 import { webviewAdapter } from "./cdp/webview.ts";
 import { remoteAdapter } from "./cdp/remote.ts";
+import { proxyAdapter, type ProxyAdapter } from "./cdp/proxy.ts";
 import { createBrowser, closeBrowser } from "./browser.ts";
 
 const ROOT = join(import.meta.dirname, "..");
@@ -186,6 +187,13 @@ function handleHealth(s: ServerState): Response {
 interface WsSession {
   adapter: CdpAdapter | null;
   ownedView: InstanceType<typeof Bun.WebView> | null;
+  /**
+   * When the adapter is a ProxyAdapter (the client is a Chrome extension
+   * forwarding CDP over the same WS), incoming `cdp-response` messages
+   * have to be routed here so pending `adapter.cdp(...)` promises resolve.
+   * Non-null iff the adapter is a proxy.
+   */
+  proxyResponder: null | ((msg: { id: number; result?: unknown; error?: string }) => void);
 }
 
 type ClientMessage =
@@ -195,6 +203,12 @@ type ClientMessage =
       text: string;
       numTools?: number;
       maxTokens?: number;
+    }
+  | {
+      type: "cdp-response";
+      id: number;
+      result?: unknown;
+      error?: string;
     };
 
 function send(ws: { send(data: string): unknown }, payload: Record<string, unknown>): void {
@@ -212,6 +226,7 @@ async function cleanupSession(session: WsSession): Promise<void> {
   }
   session.adapter = null;
   session.ownedView = null;
+  session.proxyResponder = null;
 }
 
 async function handleInit(
@@ -223,7 +238,15 @@ async function handleInit(
   await cleanupSession(session);
 
   try {
-    if (msg.target && typeof msg.target === "string") {
+    if (msg.target === "proxy") {
+      // Client (e.g. Chrome extension) will handle CDP calls itself via
+      // chrome.debugger. Server sends `cdp-call` messages; client replies
+      // with `cdp-response`. We don't own a browser here.
+      const proxy: ProxyAdapter = proxyAdapter(ws);
+      session.adapter = proxy;
+      session.proxyResponder = proxy.handleResponse;
+      send(ws, { type: "ready", target: "proxy" });
+    } else if (msg.target && typeof msg.target === "string") {
       // Remote Chrome reachable via WebSocket CDP endpoint.
       session.adapter = await remoteAdapter(msg.target);
       send(ws, { type: "ready", target: msg.target });
@@ -350,6 +373,11 @@ async function handleWsMessage(
     case "user-text":
       await handleUserText(ws, msg, ws.data, s);
       return;
+    case "cdp-response":
+      // Proxy adapter is waiting on this id. Route to it; no-op if there's
+      // no proxy responder (e.g. the session uses webview/remote adapters).
+      ws.data.proxyResponder?.(msg);
+      return;
     default:
       send(ws, {
         type: "error",
@@ -376,7 +404,11 @@ async function main() {
         return handleInfer(req, s);
       }
       if (url.pathname === "/ws") {
-        const session: WsSession = { adapter: null, ownedView: null };
+        const session: WsSession = {
+          adapter: null,
+          ownedView: null,
+          proxyResponder: null,
+        };
         if (server.upgrade(req, { data: session })) return undefined;
         return new Response("WebSocket upgrade failed", { status: 400 });
       }
