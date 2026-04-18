@@ -632,7 +632,7 @@
     "type": "function",
     "function": {
       "name": "Input.dispatchMouseEvent",
-      "description": "Dispatches a mouse event to the page.",
+      "description": "Dispatches a mouse event to the page. For clicks, use type='mousePressed' with button='left' (or 'right'/'middle' for right/middle clicks). NEVER use button='none' for a press/release — 'none' is valid only for type='mouseMoved' and 'mouseWheel'.",
       "parameters": {
         "type": "object",
         "properties": {

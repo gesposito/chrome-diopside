@@ -129,7 +129,10 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "user describes a target by name rather than coords — emit plausible " +
       "coords (e.g., {x:150, y:80}). A runtime grounding layer rewrites " +
       "them to the real element's centre before execution. " +
-      "button: 'left', 'right', 'middle', or 'none' (for mouseMoved). " +
+      "button: MUST be 'left' for a normal click, 'right' for right/context " +
+      "click, or 'middle' for middle click. " +
+      "NEVER emit button='none' with type='mousePressed' or 'mouseReleased' — " +
+      "'none' is valid ONLY with type='mouseMoved' (and implied for 'mouseWheel'). " +
       "clickCount: 1 for single click, 2 for double click. " +
       "For a click, type should be 'mousePressed'. " +
       "Vary the coordinates across examples.",

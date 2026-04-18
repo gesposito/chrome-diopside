@@ -162,6 +162,17 @@ const RUNTIME_PARAMS = new Set([
   "contextId",
 ]);
 
+// Per-tool behavioral hints appended to the CDP spec description. The tool
+// description is the only signal the compressed schema (see compress_tools in
+// main.py) surfaces about parameter semantics — the full JSON Schema is
+// stripped to fit 63 tools into the 8k context. So any constraint the model
+// needs to respect at inference has to live here, in natural language.
+const DESCRIPTION_HINTS: Record<string, string> = {
+  "Input.dispatchMouseEvent":
+    "For clicks, use type='mousePressed' with button='left' (or 'right'/'middle' for right/middle clicks). " +
+    "NEVER use button='none' for a press/release — 'none' is valid only for type='mouseMoved' and 'mouseWheel'.",
+};
+
 // Build tools array
 const tools: any[] = [];
 const missing: string[] = [];
@@ -185,11 +196,15 @@ for (const fullName of usedCommands) {
     }
   }
 
+  const baseDesc = spec.description ?? "";
+  const hint = DESCRIPTION_HINTS[fullName];
+  const description = hint ? `${baseDesc} ${hint}`.trim() : baseDesc;
+
   const tool: any = {
     type: "function",
     function: {
       name: fullName,
-      description: spec.description ?? "",
+      description,
       parameters: {
         type: "object",
         properties,
