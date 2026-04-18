@@ -41,6 +41,11 @@ bun run infer "message"      # local inference (pure Bun, no Python)
 bun run try --url <url> "msg" # end-to-end: infer + ground + execute on a real page
 bun run observe --url <url> "q" # list AX-tree candidates matching a query (no model)
 bun run release <name> <id>  # freeze release manifest (SHAs + metrics)
+
+# ── Runtime ──────────────────────────────────────────────────
+bun run dev                  # server + extension in parallel (prefixed output)
+bun run serve                # inference server only: HTTP /infer + WS /ws
+bun run ext                  # extension dev build only (WXT, loads as MV3 unpacked)
 ```
 
 Dataset changes only need `bun run build && bun run push-dataset` — no `bun run deploy` required. The training endpoint downloads the dataset from HuggingFace Hub at runtime. Code changes (`main.py`, `cerebrium.toml`) or Python dep changes need `bun run deploy`.
@@ -471,6 +476,104 @@ Captured fields: `dataset`, `base_model`, `lora`, `onnx` (each with `repo` + `sh
 
 Not yet wired: `infer.ts` and `eval-exec.ts` don't load `--release v19` to pin the ONNX SHA, and `main.py`'s `snapshot_download` doesn't take a `revision=` arg. The release file documents the pins; using them for reproducible re-runs is manual for now.
 
+### Runtime: inference server + Chrome extension
+
+`bun run try` is single-shot — fine for developing grounding against fixed URLs, not for using the model interactively. For a real "type a prompt, watch it drive a tab" loop the pieces are split across a **Bun server** (loads the model once, serves inference + grounding + execution) and a **Chrome extension** (WXT-based MV3 side panel that wires the active tab's `chrome.debugger` into the server over WebSocket).
+
+#### CDP adapter abstraction
+
+`src/grounding.ts` and the server code only know about a `CdpAdapter` interface — `cdp(method, params) → Promise<unknown>`. Three transports implement it:
+
+| Backend | File | Use case |
+|---|---|---|
+| Local `Bun.WebView` | `src/cdp/webview.ts` | Server owns a headless Chrome (default for `bun run try`, `eval:exec`) |
+| Remote Chrome over WS | `src/cdp/remote.ts` | Chrome running with `--remote-debugging-port=9222` (CI farms, Docker) |
+| Proxy to client | `src/cdp/proxy.ts` | Extension bridges the active tab's `chrome.debugger` back over the same WS |
+
+Every entry point (`try`, `observe`, `eval-exec`, `serve`) takes a `CdpAdapter` — the grounding layer is identical regardless of which one.
+
+#### Bun inference server
+
+```bash
+bun run serve                              # default: :3765, gesposito/chrome-diopside-onnx
+PORT=4000 bun run serve
+CDP_MODEL=user/my-model bun run serve
+bun run serve --release v20                # pin ONNX SHA + tokenizer SHA from releases/v20.json
+```
+
+Loads the model + compressed tools catalog once at startup, then exposes:
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /health` | `{ok, model, revision, startedAt, toolsLoaded}` |
+| `POST /infer` | Stateless: `{userText}` → `{prediction, raw, latencyMs}`. No grounding, no execution. |
+| `WS /ws` | Stateful session — see below |
+
+WebSocket messages are a thin JSON envelope with a `type` field. Client → server:
+
+| Client message | Meaning |
+|---|---|
+| `{type: "init", target}` | Open a session. `target` selects the adapter: `"webview"` (default, server-owned), `"ws://…"` (remote Chrome), `"proxy"` (client will handle `cdp-call` messages and reply with `cdp-response`). |
+| `{type: "user-text", text}` | Run inference → grounding → execution against the session's adapter. |
+| `{type: "cdp-response", id, result \| error}` | Proxy-mode only: reply to a `cdp-call` the server emitted. |
+
+Server → client:
+
+| Server message | Meaning |
+|---|---|
+| `{type: "ready"}` | Session adapter attached, accepting user-text. |
+| `{type: "prediction", tool, arguments, latencyMs}` | Raw model output before grounding. |
+| `{type: "grounding", rewritten, ...}` | Whether grounding fired + before/after args. |
+| `{type: "execution", ok, result? \| error?}` | CDP call result from the adapter. |
+| `{type: "cdp-call", id, method, params}` | Proxy-mode only: server asks the client to invoke a CDP method. |
+| `{type: "error", message}` | Attach / transport / exec failure. |
+
+#### Chrome extension (WXT, MV3)
+
+The extension in `extension/` is a thin bridge — the side panel UI is plain React, the background worker is a `chrome.debugger` ↔ WebSocket forwarder. All model inference, tool selection, grounding, and CDP orchestration happen server-side.
+
+```
+┌───────────────────────────────┐            ┌──────────────────────┐
+│ Chrome extension (MV3)        │            │ Bun server :3765     │
+│                               │            │                      │
+│  entrypoints/sidepanel/       │ runtime.   │  WsSession           │
+│  App.tsx ── user prompt ──────┼─ Port ────►│  ├─ proxyAdapter     │
+│                               │            │  ├─ inference        │
+│  entrypoints/background.ts    │            │  ├─ groundToolCall   │
+│  ├─ browser.debugger.attach   │ WebSocket  │  └─ adapter.cdp(…) ──┼─┐
+│  ├─ WS client ────────────────┼────────────┤                      │ │
+│  └─ runs CDP calls the        │            │                      │ │
+│     server proxies back ◄─────┼────────────┼──── cdp-call ────────┼─┘
+└───────────────────────────────┘            └──────────────────────┘
+```
+
+**One-time setup:**
+
+```bash
+cd extension
+bun install          # if you haven't already
+bun run dev          # rebuild on change → extension/.output/chrome-mv3/
+```
+
+Then in Chrome:
+
+1. `chrome://extensions` → Developer mode ON
+2. **Load unpacked** → select `extension/.output/chrome-mv3/`
+3. Start the server in a separate terminal: `bun run serve`
+4. Click the extension action → side panel opens → type a prompt
+
+When a side-panel session is active, Chrome shows its standard `Chrome Diopside started debugging this browser` banner (any use of `chrome.debugger` triggers it — not suppressible).
+
+**Files:**
+
+| File | Role |
+|---|---|
+| `extension/wxt.config.ts` | Manifest + permissions (`debugger`, `activeTab`, `sidePanel`); WXT builds MV3 |
+| `extension/entrypoints/background.ts` | Service worker: per-port `Session` owns one `browser.debugger` attachment + one WS to the server. On server `cdp-call`, invokes `browser.debugger.sendCommand` and replies with `cdp-response`. All other server messages forward verbatim to the side panel. |
+| `extension/entrypoints/sidepanel/App.tsx` | React side-panel UI: long-lived `browser.runtime.Port` to background, color-coded log, status banner |
+
+The extension uses WXT's `browser.*` polyfill (no `@types/chrome` needed — `@wxt-dev/browser` types `browser.debugger` and `browser.sidePanel` directly).
+
 ## Project structure
 
 ```
@@ -484,6 +587,14 @@ src/
   browser.ts                # Bun.WebView wrapper + executeCdp with timeout
   queue.ts                  # Sequential CDP command queue with retry policy
   inference.ts              # Shared inference module (shared by infer.ts + eval-exec.ts)
+  grounding.ts              # AX-tree element resolution (6 CDP tools, 3 modes)
+  releases.ts               # Release manifest loader (releases/<name>.json)
+  server.ts                 # Bun inference server: HTTP /infer + WS /ws
+  cdp/
+    adapter.ts              # CdpAdapter interface — unifies the three transports
+    webview.ts              # Local Bun.WebView adapter
+    remote.ts               # Remote Chrome over ws://host:9222/devtools/page/<id>
+    proxy.ts                # Server-side adapter that forwards CDP to a client (extension)
 scripts/
   train.ts                  # Trigger a single training run on Cerebrium
   sweep.ts                  # Launch hyperparameter sweep (spawns run.py)
@@ -504,6 +615,11 @@ scripts/
   list-cdp-commands.ts      # Extract unique CDP commands used
   build-tools.ts            # Build tool definitions from CDP protocol spec
   clean.ts                  # Remove generated artifacts
+extension/              # Chrome MV3 extension (WXT + React)
+  wxt.config.ts             # Manifest + permissions
+  entrypoints/
+    background.ts           # Service worker: chrome.debugger ↔ WS bridge
+    sidepanel/              # React side panel UI
 dataset/
   puppeteer/            # raw CDP logs from puppeteer tests
   playwright/           # raw CDP logs from playwright tests
