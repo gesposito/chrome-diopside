@@ -50,6 +50,11 @@
 import Fuse from "fuse.js";
 import nlp from "compromise";
 import type { ParsedToolCall } from "./inference.ts";
+import type { CdpAdapter } from "./cdp/adapter.ts";
+
+// Re-export so callers that already import CdpAdapter from grounding.ts
+// still work (grounding is the primary public surface for now).
+export type { CdpAdapter } from "./cdp/adapter.ts";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -81,11 +86,6 @@ interface AxNode {
   role?: { type: string; value: string };
   name?: { type: string; value: string };
   backendDOMNodeId?: number;
-}
-
-/** Subset of Bun.WebView the grounding layer needs — keeps this module testable. */
-export interface CdpView {
-  cdp(method: string, params?: Record<string, unknown>): Promise<unknown>;
 }
 
 // ── Config ─────────────────────────────────────────────────────────────────
@@ -265,7 +265,7 @@ const AMBIGUOUS_CONTEXTS = new Set(["search", "form"]);
 export async function groundToolCall(
   userText: string,
   toolCall: ParsedToolCall,
-  view: CdpView,
+  view: CdpAdapter,
 ): Promise<GroundingResult> {
   switch (toolCall.name) {
     case "Input.dispatchMouseEvent":
@@ -294,7 +294,7 @@ export async function groundToolCall(
  */
 export async function observe(
   userText: string,
-  view: CdpView,
+  view: CdpAdapter,
   topN: number = 10,
 ): Promise<ObserveCandidate[]> {
   const { remaining, context } = extractContext(userText);
@@ -315,7 +315,7 @@ export async function observe(
 async function groundCoordEvent(
   userText: string,
   toolCall: ParsedToolCall,
-  view: CdpView,
+  view: CdpAdapter,
 ): Promise<GroundingResult> {
   const resolved = await resolveTarget(userText, view, INTERACTIVE_ROLES);
   if (!resolved.ok) {
@@ -360,7 +360,7 @@ async function groundCoordEvent(
 async function groundFocusTarget(
   userText: string,
   toolCall: ParsedToolCall,
-  view: CdpView,
+  view: CdpAdapter,
 ): Promise<GroundingResult> {
   const resolved = await resolveTarget(stripQuoted(userText), view, INPUT_ROLES);
   if (!resolved.ok) {
@@ -404,7 +404,7 @@ async function groundFocusTarget(
 async function groundNodeIdTarget(
   userText: string,
   toolCall: ParsedToolCall,
-  view: CdpView,
+  view: CdpAdapter,
   roleFilter: Set<string>,
 ): Promise<GroundingResult> {
   const resolved = await resolveTarget(userText, view, roleFilter);
@@ -443,7 +443,7 @@ type TargetResolution =
  */
 async function resolveTarget(
   userText: string,
-  view: CdpView,
+  view: CdpAdapter,
   roleFilter: Set<string>,
 ): Promise<TargetResolution> {
   const { remaining: afterContext, context } = extractContext(userText);
@@ -519,7 +519,7 @@ interface CandidateSearch {
  */
 async function findCandidates(
   userText: string,
-  view: CdpView,
+  view: CdpAdapter,
   topN: number,
   contextRegion: string | null = null,
   roleFilter: Set<string> = INTERACTIVE_ROLES,
@@ -600,7 +600,7 @@ interface Candidate {
  * pass different role sets (INTERACTIVE_ROLES for clicks, INPUT_ROLES for
  * text input, SCROLLABLE_ROLES for scroll-to-element).
  */
-async function fetchCandidateNodes(view: CdpView): Promise<Candidate[]> {
+async function fetchCandidateNodes(view: CdpAdapter): Promise<Candidate[]> {
   const result = (await view.cdp("Accessibility.getFullAXTree")) as {
     nodes?: AxNode[];
   };
@@ -751,7 +751,7 @@ export function normalizeUserText(text: string): string {
  * "requested" first; without the prime, pushNodesByBackendIdsToFrontend
  * fails with "Document needs to be requested first" on a fresh page.
  */
-async function resolveNodeId(backendNodeId: number, view: CdpView): Promise<number | null> {
+async function resolveNodeId(backendNodeId: number, view: CdpAdapter): Promise<number | null> {
   await view.cdp("DOM.getDocument");
   const pushed = (await view.cdp("DOM.pushNodesByBackendIdsToFrontend", {
     backendNodeIds: [backendNodeId],
@@ -761,7 +761,7 @@ async function resolveNodeId(backendNodeId: number, view: CdpView): Promise<numb
 
 async function coordsFor(
   backendNodeId: number,
-  view: CdpView,
+  view: CdpAdapter,
 ): Promise<{ x: number; y: number } | null> {
   const nodeId = await resolveNodeId(backendNodeId, view);
   if (!nodeId) return null;

@@ -6,8 +6,8 @@ import {
   extractOrdinal,
   extractContext,
   stripQuoted,
-  type CdpView,
 } from "./grounding.ts";
+import type { CdpAdapter } from "./cdp/adapter.ts";
 import type { ParsedToolCall } from "./inference.ts";
 
 // ── Mock CDP view ──────────────────────────────────────────────────────────
@@ -22,23 +22,23 @@ interface MockNode {
 }
 
 /**
- * Build a CdpView mock backed by a fixed list of AX nodes. Handles the three
+ * Build a CdpAdapter mock backed by a fixed list of AX nodes. Handles the three
  * CDP methods the grounding layer uses: Accessibility.getFullAXTree,
  * DOM.pushNodesByBackendIdsToFrontend, DOM.getBoxModel.
  */
 /** Captures DOM.focus calls so tests can assert which nodeId was focused. */
 interface MockResult {
-  view: CdpView;
+  view: CdpAdapter;
   focusCalls: number[];
 }
 
-function mockView(nodes: MockNode[]): CdpView {
+function mockView(nodes: MockNode[]): CdpAdapter {
   return buildMock(nodes).view;
 }
 
 function buildMock(nodes: MockNode[]): MockResult {
   const focusCalls: number[] = [];
-  const view: CdpView = {
+  const view: CdpAdapter = {
     async cdp(method, params) {
       if (method === "DOM.getDocument") {
         return { root: { nodeId: 0 } };
