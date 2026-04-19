@@ -250,6 +250,16 @@ class Session {
     if (msg.type === "cdp-call" && typeof msg.id === "number" && msg.method) {
       try {
         const result = await this.runCdp(msg.method, msg.params ?? {});
+        // Auto-attach + promote the newly-created tab so that subsequent
+        // turns operate on it (e.g., "open a new tab" → "navigate to github"
+        // should navigate the NEW tab, not the one the Target.createTarget
+        // call ran on). See `autoAttachNewTarget` for the tab-id lookup.
+        if (msg.method === "Target.createTarget") {
+          const targetId = (result as { targetId?: string } | undefined)?.targetId;
+          if (typeof targetId === "string") {
+            await this.autoAttachNewTarget(targetId);
+          }
+        }
         this.ws?.send(JSON.stringify({ type: "cdp-response", id: msg.id, result }));
       } catch (err) {
         this.ws?.send(
@@ -276,6 +286,45 @@ class Session {
     return browser.debugger.sendCommand({ tabId }, method, params);
   }
 
+  /**
+   * Attach chrome.debugger to a target the model just created and promote
+   * it as `currentTabId` so follow-up turns operate on the new tab.
+   *
+   * `Target.createTarget` returns a CDP `targetId`, not a Chrome `tabId`.
+   * We resolve the mapping via `chrome.debugger.getTargets()`, which lists
+   * every debuggable target in the browser along with the `tabId` Chrome
+   * assigned to it. Non-tab targets (background pages, service workers,
+   * devtools) are skipped — we only auto-follow page targets.
+   *
+   * Failures here are intentionally swallowed: if the attach doesn't work
+   * (restricted URL, race with the tab closing, getTargets unavailable),
+   * we leave `currentTabId` on the previous tab and surface the issue on
+   * the next real `cdp-call` rather than breaking the in-flight one.
+   */
+  private async autoAttachNewTarget(targetId: string): Promise<void> {
+    try {
+      const targets = (await browser.debugger.getTargets()) as Array<{
+        tabId?: number;
+        targetId?: string;
+        type?: string;
+      }>;
+      const target = targets.find((t) => t.targetId === targetId);
+      if (!target?.tabId || target.type !== "page") return;
+      const newTabId = target.tabId;
+      if (!this.attachedTabs.has(newTabId)) {
+        await browser.debugger.attach({ tabId: newTabId }, CDP_VERSION);
+        if (this.disposed) {
+          browser.debugger.detach({ tabId: newTabId }).catch(() => {});
+          return;
+        }
+        this.attachedTabs.add(newTabId);
+      }
+      this.currentTabId = newTabId;
+    } catch {
+      // Leave currentTabId unchanged; next user-text turn will re-resolve.
+    }
+  }
+
   // ── External detach (tab close, banner dismissed, Chrome timeout) ────────
 
   private onExternalDetach(source: { tabId?: number }, reason: string): void {
@@ -283,13 +332,26 @@ class Session {
     if (tabId === undefined) return;
     if (!this.attachedTabs.has(tabId)) return;
     this.attachedTabs.delete(tabId);
-    if (tabId === this.currentTabId) {
-      this.currentTabId = null;
-      this.postToPanel({
-        type: "error",
-        message: `debugger detached from current tab (${reason})`,
-      });
-    }
+    if (tabId !== this.currentTabId) return;
+
+    this.currentTabId = null;
+
+    // `target_closed` means the tab was closed (either by the user or by a
+    // tool call like `Page.close`). That's not an error state — the user is
+    // done with this tab. Next `user-text` turn will transparently resolve
+    // the now-active tab via `resolveAndAttachActiveTab`. Staying in
+    // "ready" keeps the input enabled so the user isn't forced to click
+    // reconnect after an intentional close.
+    //
+    // Other reasons (`canceled_by_user` = banner dismissed,
+    // `replaced_with_devtools` = DevTools opened on the tab) are real
+    // disruptions the user should see and explicitly recover from.
+    if (reason === "target_closed") return;
+
+    this.postToPanel({
+      type: "error",
+      message: `debugger detached from current tab (${reason})`,
+    });
   }
 
   // ── Panel plumbing + teardown ────────────────────────────────────────────
