@@ -2973,1050 +2973,6 @@
   [
     {
       "role": "user",
-      "content": "save this page as a PDF"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "export to PDF in landscape mode"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "landscape": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "print the page to a PDF file with background colors"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "printBackground": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "download this page as a PDF"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "generate a PDF of this page on A4 paper"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "paperWidth": 8.27,
-              "paperHeight": 11.69
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "export the current page as a PDF with headers and footers"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "displayHeaderFooter": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "save as PDF in landscape with background images"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "landscape": true,
-              "printBackground": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "create a PDF of this page, only pages 1 to 3"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "pageRanges": "1-3"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "export page to PDF scaled at 150 percent"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "scale": 1.5
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make a PDF with half inch margins on all sides"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "marginTop": 0.5,
-              "marginBottom": 0.5,
-              "marginLeft": 0.5,
-              "marginRight": 0.5
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "save this as a PDF on letter size paper"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "paperWidth": 8.5,
-              "paperHeight": 11
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "export to PDF with no margins"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "marginTop": 0,
-              "marginBottom": 0,
-              "marginLeft": 0,
-              "marginRight": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "print to PDF in landscape on legal paper"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "landscape": true,
-              "paperWidth": 8.5,
-              "paperHeight": 14
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "generate a tagged PDF for accessibility"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "generateTaggedPDF": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "save the page as PDF and include a document outline"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "generateDocumentOutline": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "export this page to PDF at 75 percent scale"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "scale": 0.75
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "download as PDF with the page header showing the title"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "displayHeaderFooter": true,
-              "headerTemplate": "<span class='title'></span>"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "save as PDF using the CSS page size settings"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "preferCSSPageSize": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "export to PDF with 1 inch margins"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "marginTop": 1,
-              "marginBottom": 1,
-              "marginLeft": 1,
-              "marginRight": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "create a PDF only of page 5"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "pageRanges": "5"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "print to PDF in portrait with background graphics"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "landscape": false,
-              "printBackground": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "save this as a PDF file, landscape, letter size, with backgrounds"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "landscape": true,
-              "paperWidth": 8.5,
-              "paperHeight": 11,
-              "printBackground": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "export PDF with footer showing page numbers"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "displayHeaderFooter": true,
-              "footerTemplate": "<span class='pageNumber'></span>"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "generate a PDF at double scale"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "scale": 2
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "save page as PDF with very small margins, like 0.25 inches"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "marginTop": 0.25,
-              "marginBottom": 0.25,
-              "marginLeft": 0.25,
-              "marginRight": 0.25
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "export this to PDF, pages 2 through 6"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "pageRanges": "2-6"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make a PDF with tagged content and an outline"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "generateTaggedPDF": true,
-              "generateDocumentOutline": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "download as PDF on A3 paper in landscape"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "paperWidth": 11.69,
-              "paperHeight": 16.54,
-              "landscape": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "export to PDF scaled at 90 percent"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "scale": 0.9
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "save this page as a PDF with header and footer and background colors"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "displayHeaderFooter": true,
-              "printBackground": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "print to PDF, letter paper, 1.5 inch top and bottom margins"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "paperWidth": 8.5,
-              "paperHeight": 11,
-              "marginTop": 1.5,
-              "marginBottom": 1.5
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "export the page as a PDF using CSS defined page dimensions"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "preferCSSPageSize": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "generate a PDF of just the first page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "pageRanges": "1"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "save as PDF with a 2 inch left margin"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "marginLeft": 2
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "export this as a PDF at minimum scale"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "scale": 0.1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "create a PDF file of this page in landscape with headers"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "landscape": true,
-              "displayHeaderFooter": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "download this as PDF, pages 1, 3, and 5"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "pageRanges": "1,3,5"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "print this page to a PDF with no header or footer"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "displayHeaderFooter": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "save the page as a PDF file on tabloid paper"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "paperWidth": 11,
-              "paperHeight": 17
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "export to PDF with backgrounds and tagged accessibility content"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "printBackground": true,
-              "generateTaggedPDF": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make a PDF of this page, scale it to 1.2"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "scale": 1.2
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "save this as a PDF with 0.75 inch margins all around"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "marginTop": 0.75,
-              "marginBottom": 0.75,
-              "marginLeft": 0.75,
-              "marginRight": 0.75
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "export page to PDF in landscape, A4, with background and footer"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "landscape": true,
-              "paperWidth": 8.27,
-              "paperHeight": 11.69,
-              "printBackground": true,
-              "displayHeaderFooter": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "generate a PDF and return it as a stream"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "transferMode": "ReturnAsStream"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "save as PDF and return the data as base64"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "transferMode": "ReturnAsBase64"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "export to PDF with a 1 inch top margin and 0.5 inch bottom margin"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "marginTop": 1,
-              "marginBottom": 0.5
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "print this to a PDF file, landscape, no margins, with backgrounds"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "landscape": true,
-              "marginTop": 0,
-              "marginBottom": 0,
-              "marginLeft": 0,
-              "marginRight": 0,
-              "printBackground": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "save the current page as a PDF document"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "export to PDF at 110 percent size with document outline"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "scale": 1.1,
-              "generateDocumentOutline": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "generate a PDF of pages 3 to 7 in landscape on letter paper"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Page.printToPDF",
-            "arguments": {
-              "pageRanges": "3-7",
-              "landscape": true,
-              "paperWidth": 8.5,
-              "paperHeight": 11
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "accept the popup"
     },
     {
@@ -17030,2080 +15986,6 @@
   [
     {
       "role": "user",
-      "content": "switch to dark mode"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "dark"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "turn on dark mode for this page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "dark"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "can you make the page use dark theme?"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "dark"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "switch to light mode"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "light"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set the color scheme to light"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "light"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "show me what the page looks like in print preview"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "media": "print"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "render the page with print styles"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "media": "print"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "enable print media mode"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "media": "print"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "show print preview"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "media": "print"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "preview how the page looks when printed"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "media": "print"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "switch back to screen mode"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "media": "screen"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "go back to normal screen rendering"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "media": "screen"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "turn off print preview mode"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "media": "screen"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "enable reduced motion"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-reduced-motion",
-                  "value": "reduce"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "turn on reduced motion preference"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-reduced-motion",
-                  "value": "reduce"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "simulate a user who prefers less animation"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-reduced-motion",
-                  "value": "reduce"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "disable reduced motion"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-reduced-motion",
-                  "value": "no-preference"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "turn off the reduced motion setting"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-reduced-motion",
-                  "value": "no-preference"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "emulate dark color scheme"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "dark"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make the page think the user wants dark colors"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "dark"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "test the dark mode appearance of this site"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "dark"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "check how the page looks in light mode"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "light"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "reset media emulation back to default"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "media": ""
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "clear the media type override"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "media": ""
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "dark mode on"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "dark"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "light mode please"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "light"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "print mode"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "media": "print"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "I want to see how this page renders with print CSS applied"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "media": "print"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "simulate dark mode and reduced motion at the same time"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "dark"
-                },
-                {
-                  "name": "prefers-reduced-motion",
-                  "value": "reduce"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "enable both dark theme and reduce animations"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "dark"
-                },
-                {
-                  "name": "prefers-reduced-motion",
-                  "value": "reduce"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set media to print and dark color scheme"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "media": "print",
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "dark"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "can you switch the color scheme to dark for testing?"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "dark"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "emulate print media type"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "media": "print"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "show what print stylesheets look like"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "media": "print"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "activate reduced motion mode"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-reduced-motion",
-                  "value": "reduce"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "pretend the user prefers light color scheme"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "light"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "force light theme on the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "light"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "force dark theme"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "dark"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set prefers-color-scheme to dark"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "dark"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set prefers-color-scheme to light"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "light"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "override color scheme preference to dark mode for accessibility testing"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "dark"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "I need to see the print layout of this page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "media": "print"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "apply print media query styles"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "media": "print"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "test reduced motion preference"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-reduced-motion",
-                  "value": "reduce"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "stop emulating any media features"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "media": "",
-              "features": []
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "switch color scheme back to light and turn off reduced motion"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "light"
-                },
-                {
-                  "name": "prefers-reduced-motion",
-                  "value": "no-preference"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make animations play normally again"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-reduced-motion",
-                  "value": "no-preference"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "see what this looks like in dark mode"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "dark"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "use screen media type"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "media": "screen"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "emulate light mode for this tab"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setEmulatedMedia",
-            "arguments": {
-              "features": [
-                {
-                  "name": "prefers-color-scheme",
-                  "value": "light"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "reset the viewport"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "clear device emulation"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "go back to default screen size"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "stop pretending to be a phone"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "remove the device override"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "switch back to normal desktop view"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "undo the mobile emulation"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "restore default screen settings"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "can you reset the viewport back to normal?"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "exit mobile mode"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "I want to go back to the regular browser view"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "turn off device simulation"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "clear all the screen size settings"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "stop the phone emulation and go back to desktop"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "reset"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "revert to original viewport"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "get rid of the device emulation"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "I'm done testing mobile, go back to normal"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "disable responsive design mode"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "take off the tablet emulation please"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "clear screen override"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "back to default"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "can you remove the fake device settings?"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "restore the browser to its normal window size"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "reset device metrics"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "stop emulating a mobile device"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "turn off the screen size simulation"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "I need the viewport back to how it was originally"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "remove mobile view"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "please reset everything back to the default display"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "cancel the device emulation I set earlier"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "go back to full desktop size"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "undo the screen size changes"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "clear the fake resolution settings"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "stop simulating that device"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "restore normal view please"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "reset the display back to defaults"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "I want to exit the mobile preview"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "turn off emulation"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "can we go back to the regular screen size now?"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "remove all the custom viewport stuff"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "deactivate device mode"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "stop the tablet simulation"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "reset window to normal"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "I finished testing on mobile, reset the view"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "clear the custom screen dimensions"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "go back to how the browser normally looks"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "wipe out the device settings"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "disable the mobile screen override"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "ok reset the viewport to default now"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.clearDeviceMetricsOverride",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "drag the file from 150, 200 to 450, 200"
     },
     {
@@ -26663,1180 +23545,6 @@
   [
     {
       "role": "user",
-      "content": "set the viewport to 1280x720"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 1280,
-              "height": 720,
-              "deviceScaleFactor": 1,
-              "mobile": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "switch to mobile view"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 375,
-              "height": 667,
-              "deviceScaleFactor": 2,
-              "mobile": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make it look like an iPhone screen"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 390,
-              "height": 844,
-              "deviceScaleFactor": 3,
-              "mobile": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "test at 375x667 mobile size"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 375,
-              "height": 667,
-              "deviceScaleFactor": 2,
-              "mobile": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "emulate a tablet viewport"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 768,
-              "height": 1024,
-              "deviceScaleFactor": 2,
-              "mobile": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set viewport width to 1920 and height to 1080"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 1920,
-              "height": 1080,
-              "deviceScaleFactor": 1,
-              "mobile": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "can you resize the page to 800x600?"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 800,
-              "height": 600,
-              "deviceScaleFactor": 1,
-              "mobile": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "emulate a retina display at 1440x900"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 1440,
-              "height": 900,
-              "deviceScaleFactor": 2,
-              "mobile": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "switch the page to portrait phone view"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 360,
-              "height": 780,
-              "deviceScaleFactor": 3,
-              "mobile": true,
-              "screenOrientation": {
-                "angle": 0,
-                "type": "portraitPrimary"
-              }
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "test how the site looks on a small phone, 320 pixels wide"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 320,
-              "height": 568,
-              "deviceScaleFactor": 2,
-              "mobile": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set viewport to 1024x768"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 1024,
-              "height": 768,
-              "deviceScaleFactor": 1,
-              "mobile": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make the page think it's being viewed on a 4K screen"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 3840,
-              "height": 2160,
-              "deviceScaleFactor": 2,
-              "mobile": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "emulate landscape tablet orientation at 1024x768"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 1024,
-              "height": 768,
-              "deviceScaleFactor": 2,
-              "mobile": true,
-              "screenOrientation": {
-                "angle": 90,
-                "type": "landscapePrimary"
-              }
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "switch to a 360x800 Android phone viewport"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 360,
-              "height": 800,
-              "deviceScaleFactor": 3,
-              "mobile": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "resize the viewport to 1366x768"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 1366,
-              "height": 768,
-              "deviceScaleFactor": 1,
-              "mobile": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "test responsive layout at 480px wide"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 480,
-              "height": 854,
-              "deviceScaleFactor": 2,
-              "mobile": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "can you set the screen to 1600x900 desktop size?"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 1600,
-              "height": 900,
-              "deviceScaleFactor": 1,
-              "mobile": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "emulate an iPad Pro viewport"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 1024,
-              "height": 1366,
-              "deviceScaleFactor": 2,
-              "mobile": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set it to 2x pixel density at 1280x800"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 1280,
-              "height": 800,
-              "deviceScaleFactor": 2,
-              "mobile": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make the viewport 414 pixels wide like a big phone"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 414,
-              "height": 896,
-              "deviceScaleFactor": 3,
-              "mobile": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "test at full HD resolution"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 1920,
-              "height": 1080,
-              "deviceScaleFactor": 1,
-              "mobile": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set the page to mobile mode with 390x844 dimensions"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 390,
-              "height": 844,
-              "deviceScaleFactor": 2,
-              "mobile": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "change viewport to 1280x1024 desktop"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 1280,
-              "height": 1024,
-              "deviceScaleFactor": 1,
-              "mobile": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make it 375 wide for iPhone testing"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 375,
-              "height": 812,
-              "deviceScaleFactor": 3,
-              "mobile": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set viewport to 768x1024 portrait tablet"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 768,
-              "height": 1024,
-              "deviceScaleFactor": 2,
-              "mobile": true,
-              "screenOrientation": {
-                "angle": 0,
-                "type": "portraitPrimary"
-              }
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "try a small 240x320 viewport"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 240,
-              "height": 320,
-              "deviceScaleFactor": 1,
-              "mobile": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set the page width to 1440 pixels for a large desktop"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 1440,
-              "height": 900,
-              "deviceScaleFactor": 1,
-              "mobile": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "emulate a device with 3x pixel ratio at 412x915"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 412,
-              "height": 915,
-              "deviceScaleFactor": 3,
-              "mobile": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "switch to landscape phone mode 667x375"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 667,
-              "height": 375,
-              "deviceScaleFactor": 2,
-              "mobile": true,
-              "screenOrientation": {
-                "angle": 90,
-                "type": "landscapePrimary"
-              }
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "I want to see how it looks at 1280x720"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 1280,
-              "height": 720,
-              "deviceScaleFactor": 1,
-              "mobile": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set the viewport to a widescreen 2560x1440"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 2560,
-              "height": 1440,
-              "deviceScaleFactor": 1,
-              "mobile": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "emulate a small Android phone at 360x640"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 360,
-              "height": 640,
-              "deviceScaleFactor": 2,
-              "mobile": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "test the mobile breakpoint at 600px"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 600,
-              "height": 960,
-              "deviceScaleFactor": 2,
-              "mobile": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make the page render at 1920x1200"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 1920,
-              "height": 1200,
-              "deviceScaleFactor": 1,
-              "mobile": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set viewport to exactly 500x500"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 500,
-              "height": 500,
-              "deviceScaleFactor": 1,
-              "mobile": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "emulate a high DPI laptop screen at 1280x800"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 1280,
-              "height": 800,
-              "deviceScaleFactor": 2,
-              "mobile": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "switch the browser to a 320px wide mobile view"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 320,
-              "height": 480,
-              "deviceScaleFactor": 2,
-              "mobile": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set it to a tablet landscape view at 1280x800"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 1280,
-              "height": 800,
-              "deviceScaleFactor": 2,
-              "mobile": true,
-              "screenOrientation": {
-                "angle": 90,
-                "type": "landscapePrimary"
-              }
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "resize to 1024 wide for testing"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 1024,
-              "height": 768,
-              "deviceScaleFactor": 1,
-              "mobile": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "can you make the viewport 430x932 like an iPhone 14 Plus?"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 430,
-              "height": 932,
-              "deviceScaleFactor": 3,
-              "mobile": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set page to 1200px wide desktop layout"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 1200,
-              "height": 800,
-              "deviceScaleFactor": 1,
-              "mobile": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "emulate a Pixel phone at 393x851"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 393,
-              "height": 851,
-              "deviceScaleFactor": 3,
-              "mobile": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "change the viewport size to 1920x1080 with 2x scaling"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 1920,
-              "height": 1080,
-              "deviceScaleFactor": 2,
-              "mobile": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set it to mobile portrait 375x667"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 375,
-              "height": 667,
-              "deviceScaleFactor": 2,
-              "mobile": true,
-              "screenOrientation": {
-                "angle": 0,
-                "type": "portraitPrimary"
-              }
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "test at a really wide 2048x1152 viewport"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 2048,
-              "height": 1152,
-              "deviceScaleFactor": 1,
-              "mobile": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make the page think it's on a 7 inch tablet"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 600,
-              "height": 1024,
-              "deviceScaleFactor": 2,
-              "mobile": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set viewport to 1680x1050"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 1680,
-              "height": 1050,
-              "deviceScaleFactor": 1,
-              "mobile": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "switch to a narrow 280px mobile viewport"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 280,
-              "height": 653,
-              "deviceScaleFactor": 2,
-              "mobile": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "emulate a surface pro viewport at 912x1368"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 912,
-              "height": 1368,
-              "deviceScaleFactor": 2,
-              "mobile": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set the page to 1280x960 with normal pixel density"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setDeviceMetricsOverride",
-            "arguments": {
-              "width": 1280,
-              "height": 960,
-              "deviceScaleFactor": 1,
-              "mobile": false
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "maximize the browser window"
     },
     {
@@ -30233,6 +25941,4261 @@
               "y": 740,
               "button": "left",
               "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "switch to dark mode"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-color-scheme",
+                  "value": "dark"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "turn on dark mode for this page"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-color-scheme",
+                  "value": "dark"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "can you enable dark mode?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-color-scheme",
+                  "value": "dark"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make the page use light mode"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-color-scheme",
+                  "value": "light"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "switch to light color scheme"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-color-scheme",
+                  "value": "light"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "show me how this looks in print preview"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "media": "print"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "render the page with print CSS"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "media": "print"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "preview print styles"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "media": "print"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "enable reduced motion on this page"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-reduced-motion",
+                  "value": "reduce"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "turn on reduced motion"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-reduced-motion",
+                  "value": "reduce"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "I want to see how the page looks with animations disabled"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-reduced-motion",
+                  "value": "reduce"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "emulate print media type"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "media": "print"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "switch back to screen media"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "media": "screen"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "go back to screen mode from print"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "media": "screen"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "dark mode please"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-color-scheme",
+                  "value": "dark"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "set color scheme to dark"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-color-scheme",
+                  "value": "dark"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "can you show the print version of this page?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "media": "print"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "simulate a user who prefers dark colors"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-color-scheme",
+                  "value": "dark"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "test how the site looks in dark mode"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-color-scheme",
+                  "value": "dark"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "check the page in light mode"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-color-scheme",
+                  "value": "light"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "force light color scheme"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-color-scheme",
+                  "value": "light"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "apply print stylesheet to the page"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "media": "print"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "show print layout"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "media": "print"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "enable prefers-reduced-motion"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-reduced-motion",
+                  "value": "reduce"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "turn off animations using reduced motion"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-reduced-motion",
+                  "value": "reduce"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "set media to print"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "media": "print"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "I want dark mode on"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-color-scheme",
+                  "value": "dark"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "switch the color scheme to light"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-color-scheme",
+                  "value": "light"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "simulate reduced motion preference"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-reduced-motion",
+                  "value": "reduce"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "set the page to use dark color scheme"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-color-scheme",
+                  "value": "dark"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "preview the page as it would appear when printed"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "media": "print"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "emulate dark mode for testing"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-color-scheme",
+                  "value": "dark"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make it look like a print page"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "media": "print"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "switch media type to screen"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "media": "screen"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "enable dark mode and reduce motion at the same time"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-color-scheme",
+                  "value": "dark"
+                },
+                {
+                  "name": "prefers-reduced-motion",
+                  "value": "reduce"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "dark mode with animations turned off"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-color-scheme",
+                  "value": "dark"
+                },
+                {
+                  "name": "prefers-reduced-motion",
+                  "value": "reduce"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "set prefers-color-scheme to light and disable motion"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-color-scheme",
+                  "value": "light"
+                },
+                {
+                  "name": "prefers-reduced-motion",
+                  "value": "reduce"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "can you render this in print mode?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "media": "print"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "show how the page renders with print CSS applied"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "media": "print"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "flip to dark mode"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-color-scheme",
+                  "value": "dark"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "test the print styles on this article"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "media": "print"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "I want to see the page in light theme"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-color-scheme",
+                  "value": "light"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "simulate the user prefers light mode"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-color-scheme",
+                  "value": "light"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "turn reduce motion on for accessibility testing"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-reduced-motion",
+                  "value": "reduce"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "switch from print back to normal screen rendering"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "media": "screen"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "use print media for this tab"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "media": "print"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "let me see the dark theme"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-color-scheme",
+                  "value": "dark"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "activate print preview mode"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "media": "print"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "check if reduced motion styles are applied correctly"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "features": [
+                {
+                  "name": "prefers-reduced-motion",
+                  "value": "reduce"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "set the emulated media to screen"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setEmulatedMedia",
+            "arguments": {
+              "media": "screen"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "set the viewport to 1280x720"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 1280,
+              "height": 720,
+              "deviceScaleFactor": 1,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "switch to mobile view"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 375,
+              "height": 667,
+              "deviceScaleFactor": 2,
+              "mobile": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make the page think it's on a phone"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 390,
+              "height": 844,
+              "deviceScaleFactor": 3,
+              "mobile": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "test at 375x667 with mobile mode on"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 375,
+              "height": 667,
+              "deviceScaleFactor": 2,
+              "mobile": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "resize the viewport to 1920x1080"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 1920,
+              "height": 1080,
+              "deviceScaleFactor": 1,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "emulate a tablet screen size"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 768,
+              "height": 1024,
+              "deviceScaleFactor": 2,
+              "mobile": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "set viewport width to 360 and height to 800"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 360,
+              "height": 800,
+              "deviceScaleFactor": 2,
+              "mobile": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "can you make the page render at 1440x900?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 1440,
+              "height": 900,
+              "deviceScaleFactor": 1,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "test the layout at 320x568 small phone size"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 320,
+              "height": 568,
+              "deviceScaleFactor": 2,
+              "mobile": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "emulate retina display at 1280x800"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 1280,
+              "height": 800,
+              "deviceScaleFactor": 2,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "switch the page to portrait phone viewport"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 414,
+              "height": 896,
+              "deviceScaleFactor": 2,
+              "mobile": true,
+              "screenOrientation": {
+                "angle": 0,
+                "type": "portraitPrimary"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make it landscape orientation on a tablet"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 1024,
+              "height": 768,
+              "deviceScaleFactor": 2,
+              "mobile": true,
+              "screenOrientation": {
+                "angle": 90,
+                "type": "landscapePrimary"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "set the screen to 800x600"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 800,
+              "height": 600,
+              "deviceScaleFactor": 1,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "I want to see how this looks on a small screen, use 480x854"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 480,
+              "height": 854,
+              "deviceScaleFactor": 2,
+              "mobile": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "change viewport to 1366x768"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 1366,
+              "height": 768,
+              "deviceScaleFactor": 1,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make the page 390 pixels wide for mobile testing"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 390,
+              "height": 844,
+              "deviceScaleFactor": 3,
+              "mobile": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "test responsive design at 768px width"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 768,
+              "height": 1024,
+              "deviceScaleFactor": 1,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "go back to full desktop size 1920x1080"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 1920,
+              "height": 1080,
+              "deviceScaleFactor": 1,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "simulate a 4K display at 3840x2160"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 3840,
+              "height": 2160,
+              "deviceScaleFactor": 2,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make the viewport 1024 by 768"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 1024,
+              "height": 768,
+              "deviceScaleFactor": 1,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "shrink the viewport to a narrow phone, like 360 wide"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 360,
+              "height": 640,
+              "deviceScaleFactor": 2,
+              "mobile": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "set device pixel ratio to 3 and use 412x915 mobile size"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 412,
+              "height": 915,
+              "deviceScaleFactor": 3,
+              "mobile": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "emulate an iPad viewport in portrait"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 810,
+              "height": 1080,
+              "deviceScaleFactor": 2,
+              "mobile": true,
+              "screenOrientation": {
+                "angle": 0,
+                "type": "portraitPrimary"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "test the page at a tiny 240x320 resolution"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 240,
+              "height": 320,
+              "deviceScaleFactor": 1,
+              "mobile": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "set viewport to 1600x900 for widescreen testing"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 1600,
+              "height": 900,
+              "deviceScaleFactor": 1,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "can you switch to a 428x926 viewport with high DPI?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 428,
+              "height": 926,
+              "deviceScaleFactor": 3,
+              "mobile": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "I need the page to be 1280 pixels wide"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 1280,
+              "height": 800,
+              "deviceScaleFactor": 1,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "use a 2560x1440 viewport with scale factor 2"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 2560,
+              "height": 1440,
+              "deviceScaleFactor": 2,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "set it to mobile viewport 375 wide 812 tall"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 375,
+              "height": 812,
+              "deviceScaleFactor": 3,
+              "mobile": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "change to landscape phone view"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 667,
+              "height": 375,
+              "deviceScaleFactor": 2,
+              "mobile": true,
+              "screenOrientation": {
+                "angle": 90,
+                "type": "landscapePrimary"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "test at exactly 1024 pixels wide, desktop mode"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 1024,
+              "height": 768,
+              "deviceScaleFactor": 1,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make the viewport super wide, 2560 by 1080"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 2560,
+              "height": 1080,
+              "deviceScaleFactor": 1,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "emulate a small Android phone at 360x640"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 360,
+              "height": 640,
+              "deviceScaleFactor": 3,
+              "mobile": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "set the page width to 1200 for layout testing"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 1200,
+              "height": 800,
+              "deviceScaleFactor": 1,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "viewport 414x736 mobile please"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 414,
+              "height": 736,
+              "deviceScaleFactor": 3,
+              "mobile": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "I want to preview the site at 576x1024 with device scale 2"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 576,
+              "height": 1024,
+              "deviceScaleFactor": 2,
+              "mobile": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make the screen 1280 by 1024"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 1280,
+              "height": 1024,
+              "deviceScaleFactor": 1,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "render as a large tablet in landscape 1366x1024"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 1366,
+              "height": 1024,
+              "deviceScaleFactor": 2,
+              "mobile": true,
+              "screenOrientation": {
+                "angle": 90,
+                "type": "landscapePrimary"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "set viewport to 500x900 for testing narrow screens"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 500,
+              "height": 900,
+              "deviceScaleFactor": 1,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "use 1920x1200 viewport with pixel ratio 1"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 1920,
+              "height": 1200,
+              "deviceScaleFactor": 1,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "switch to a phone-sized view, about 390 wide"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 390,
+              "height": 844,
+              "deviceScaleFactor": 2,
+              "mobile": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "set viewport dimensions to 1920 wide and 1080 tall, desktop"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 1920,
+              "height": 1080,
+              "deviceScaleFactor": 1,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "test breakpoint at 768 pixels wide"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 768,
+              "height": 1024,
+              "deviceScaleFactor": 1,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "emulate a high-res laptop at 1440 by 900 with scale 2"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 1440,
+              "height": 900,
+              "deviceScaleFactor": 2,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "set the viewport to 600x400 for a tiny browser window test"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 600,
+              "height": 400,
+              "deviceScaleFactor": 1,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "mobile viewport 393x852 please, high pixel density"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 393,
+              "height": 852,
+              "deviceScaleFactor": 3,
+              "mobile": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "switch the rendering width to 1100 pixels"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 1100,
+              "height": 768,
+              "deviceScaleFactor": 1,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "use a foldable phone viewport at 280x653"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 280,
+              "height": 653,
+              "deviceScaleFactor": 2,
+              "mobile": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "set the page to render at 1680x1050 desktop resolution"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 1680,
+              "height": 1050,
+              "deviceScaleFactor": 1,
+              "mobile": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "test how the site looks on a 7 inch tablet, about 600x960"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setDeviceMetricsOverride",
+            "arguments": {
+              "width": 600,
+              "height": 960,
+              "deviceScaleFactor": 2,
+              "mobile": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "reset the viewport back to normal"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "clear the device emulation please"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "go back to default screen size"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "undo the viewport changes I made"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "restore the original screen resolution"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "revert device metrics to defaults"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "remove the mobile screen emulation"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "stop pretending to be a phone screen"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "turn off the viewport override"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "I want to go back to the normal viewport"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "clear whatever screen size I set earlier"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "reset screen emulation"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "undo the mobile device screen size"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "restore default viewport dimensions"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "can you reset the viewport to its default?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "revert back to the original resolution please"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "clear the custom viewport I set"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "remove the device screen override"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "get rid of the fake screen size"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "stop the viewport emulation"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "I'm done testing mobile, reset the screen size"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "undo my viewport settings"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "clear device metrics override"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "go back to normal resolution"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "restore the viewport to what it was before"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "reset the emulated screen dimensions"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "remove any custom screen size settings"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "revert the viewport override"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "I want the default viewport back"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "undo the screen size changes"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "clear the emulated resolution"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "reset to the browser's default screen size"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "disable the viewport emulation I set up"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "can you restore the normal viewport dimensions?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "remove the tablet screen emulation"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "revert to default device metrics"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "clear the screen size override"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "undo the fake device screen I applied"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "reset the viewport, I'm done with mobile testing"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "go back to the real screen resolution"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "restore original device metrics"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "clear the viewport override now"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "remove the custom resolution I applied earlier"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "reset device screen emulation to defaults"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "undo all the viewport stuff"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "revert the screen size back to normal please"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "stop emulating that device screen size"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "clear the fake viewport dimensions"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "reset everything related to the viewport emulation"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "restore the default screen size settings"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.clearDeviceMetricsOverride",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "save this page as a PDF"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "export to PDF in landscape mode"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "landscape": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "print the page to a PDF file with background colors"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "printBackground": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "download this page as a PDF"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "generate a PDF of this page"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "save as PDF on A4 paper"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "paperWidth": 8.27,
+              "paperHeight": 11.69
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "export the current page to a PDF file in landscape with background images"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "landscape": true,
+              "printBackground": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "can you save this as a PDF file?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make a PDF of just pages 1 to 3"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "pageRanges": "1-3"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "export to PDF with header and footer"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "displayHeaderFooter": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "save the page as a PDF at 150% scale"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "scale": 1.5
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "download a PDF of this with no margins"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "marginTop": 0,
+              "marginBottom": 0,
+              "marginLeft": 0,
+              "marginRight": 0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "generate a PDF file with letter size paper"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "paperWidth": 8.5,
+              "paperHeight": 11
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "export this page to PDF with 1 inch margins on all sides"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "marginTop": 1,
+              "marginBottom": 1,
+              "marginLeft": 1,
+              "marginRight": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "save as PDF landscape with background graphics"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "landscape": true,
+              "printBackground": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "create a PDF file of this webpage"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "export to PDF using the CSS page size settings"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "preferCSSPageSize": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "download this as a PDF, only page 5"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "pageRanges": "5"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "save to PDF with a custom footer"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "displayHeaderFooter": true,
+              "footerTemplate": "<div style='font-size:10px;text-align:center;width:100%;'><span class='pageNumber'></span></div>"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "generate a tagged PDF of this page"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "generateTaggedPDF": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "export this page as a PDF file at 75% scale"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "scale": 0.75
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "save the page as PDF with document outline"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "generateDocumentOutline": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "print to PDF file, pages 2 through 4"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "pageRanges": "2-4"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "export as PDF with half inch top and bottom margins"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "marginTop": 0.5,
+              "marginBottom": 0.5
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "download the page as a PDF in landscape on legal paper"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "landscape": true,
+              "paperWidth": 8.5,
+              "paperHeight": 14
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "save this as a PDF file with background colors and images"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "printBackground": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "can you export this to a PDF with headers showing?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "displayHeaderFooter": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "generate a PDF, return it as a stream"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "transferMode": "ReturnAsStream"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "save page to PDF file, return as base64"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "transferMode": "ReturnAsBase64"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "export to PDF with 0.25 inch left and right margins"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "marginLeft": 0.25,
+              "marginRight": 0.25
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make a PDF of this in portrait with background printing on"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "landscape": false,
+              "printBackground": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "save as PDF, scale it down to 50%"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "scale": 0.5
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "export the page as a PDF file on A3 paper"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "paperWidth": 11.69,
+              "paperHeight": 16.54
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "download PDF with header footer and background graphics"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "displayHeaderFooter": true,
+              "printBackground": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "save this webpage as a PDF file please"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "export to PDF landscape with 0.5 inch margins everywhere"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "landscape": true,
+              "marginTop": 0.5,
+              "marginBottom": 0.5,
+              "marginLeft": 0.5,
+              "marginRight": 0.5
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "generate a PDF with the page's own CSS size"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "preferCSSPageSize": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "can you download this as a PDF file with all pages?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "save as a PDF, tagged and with document outline"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "generateTaggedPDF": true,
+              "generateDocumentOutline": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "export this to PDF, just the first page"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "pageRanges": "1"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "create a PDF file in landscape at 120% size"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "landscape": true,
+              "scale": 1.2
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "save this page as a PDF with a 2 inch top margin"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "marginTop": 2
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "export the page to PDF on letter paper landscape with backgrounds"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "paperWidth": 8.5,
+              "paperHeight": 11,
+              "landscape": true,
+              "printBackground": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "download as PDF with no header or footer"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "displayHeaderFooter": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "save to PDF file, pages 1, 3, and 5"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "pageRanges": "1,3,5"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "export this as a PDF using CSS page sizing and background colors"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "preferCSSPageSize": true,
+              "printBackground": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "generate a PDF file at full scale with document outline"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "scale": 1,
+              "generateDocumentOutline": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "save as PDF with tiny margins, like 0.1 inches"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "marginTop": 0.1,
+              "marginBottom": 0.1,
+              "marginLeft": 0.1,
+              "marginRight": 0.1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "download a PDF of this page returned as base64 with backgrounds"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "transferMode": "ReturnAsBase64",
+              "printBackground": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "export to PDF file landscape on A4 with header footer and backgrounds"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Page.printToPDF",
+            "arguments": {
+              "landscape": true,
+              "paperWidth": 8.27,
+              "paperHeight": 11.69,
+              "displayHeaderFooter": true,
+              "printBackground": true
             }
           }
         }

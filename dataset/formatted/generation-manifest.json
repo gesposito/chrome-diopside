@@ -2,8 +2,8 @@
   "model": "claude-sonnet-4-6",
   "temperature": 0.7,
   "per_tool_requested": 50,
-  "started_at": "2026-04-18T20:03:36.116Z",
-  "finished_at": "2026-04-18T20:04:04.098Z",
+  "started_at": "2026-04-19T20:44:46.640Z",
+  "finished_at": "2026-04-19T20:45:20.482Z",
   "tools": {
     "Page.navigate": {
       "response_id": "msg_01LnwjiLuE3p5EgaFw45fubH",
@@ -17,11 +17,6 @@
     },
     "Page.navigateToHistoryEntry": {
       "response_id": "msg_01FGqVH8YXi7rhPChdbPnL7E",
-      "kept": 50,
-      "dropped": 0
-    },
-    "Page.printToPDF": {
-      "response_id": "msg_011YgsHijt3zxSRyVrKvQdBa",
       "kept": 50,
       "dropped": 0
     },
@@ -85,16 +80,6 @@
       "kept": 50,
       "dropped": 0
     },
-    "Emulation.setEmulatedMedia": {
-      "response_id": "msg_01NhE7WJyatUXTsWZoPU3MNq",
-      "kept": 50,
-      "dropped": 0
-    },
-    "Emulation.clearDeviceMetricsOverride": {
-      "response_id": "msg_01WMbdrp2oTqPytA8HQ2v3XA",
-      "kept": 50,
-      "dropped": 0
-    },
     "Input.dispatchDragEvent": {
       "response_id": "msg_01Gu411KSNCU7HW6nFkHPCng",
       "kept": 50,
@@ -130,11 +115,6 @@
       "kept": 51,
       "dropped": 0
     },
-    "Emulation.setDeviceMetricsOverride": {
-      "response_id": "msg_01McxgFk4HZmfMVg7kAggVfq",
-      "kept": 50,
-      "dropped": 0
-    },
     "Browser.setWindowBounds": {
       "response_id": "msg_01NvZdfpkcJKFUB2Gw9V5rrm",
       "kept": 51,
@@ -142,6 +122,26 @@
     },
     "Input.dispatchMouseEvent": {
       "response_id": "msg_01QvkmnEQGogoCg1UwcQ2h5Q",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Emulation.setEmulatedMedia": {
+      "response_id": "msg_012Q6SfezzZvzCeTRDMYnQuV",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Emulation.setDeviceMetricsOverride": {
+      "response_id": "msg_017BST28H1rMxa4kGubFjXwE",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Emulation.clearDeviceMetricsOverride": {
+      "response_id": "msg_011729ujdkGqPu8BeGQMR4jr",
+      "kept": 50,
+      "dropped": 0
+    },
+    "Page.printToPDF": {
+      "response_id": "msg_01F3taZfcqgHvfXEEdj9nrhe",
       "kept": 50,
       "dropped": 0
     }

@@ -75,7 +75,9 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
     constraint:
       "Only for EXPORTING/SAVING the page as a PDF FILE (produces a file on disk). " +
       "Not for changing how the page is rendered on screen — that's Emulation.setEmulatedMedia with media='print'. " +
-      "Messages like 'show print preview', 'switch to print media' are Emulation.setEmulatedMedia, NOT this tool.",
+      "Messages like 'show print preview', 'switch to print media' are Emulation.setEmulatedMedia, NOT this tool. " +
+      "Do NOT use this tool when the user says 'print' as a TYPING/OUTPUT verb (e.g., 'print my name', 'print hello to the form') — those are Input.insertText. " +
+      "Every message MUST reference: PDF / file / save / export / download — 'print' alone without file/PDF framing is ambiguous and belongs elsewhere.",
   },
   "Page.handleJavaScriptDialog": {
     description: "Accept or dismiss a browser dialog (alert, confirm, prompt)",
@@ -211,7 +213,9 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "The OS window stays the same size — this changes what the PAGE thinks its viewport is. " +
       "Does NOT resize the real browser window (that's Browser.setWindowBounds). " +
       "Does NOT change the User-Agent string identity (that's Emulation.setUserAgentOverride) — so 'make it look like X device' where the user cares about server-side identity is NOT this tool. " +
-      "Use for messages framed around PIXEL DIMENSIONS, viewport width/height, mobile view for responsive testing, or explicit 'viewport' vocabulary.",
+      "Use for messages framed around PIXEL DIMENSIONS, viewport width/height, mobile view for responsive testing, or explicit 'viewport' vocabulary. " +
+      "Does NOT change display/media type — 'dark mode', 'light mode', 'color scheme', 'reduced motion', 'print CSS' are all Emulation.setEmulatedMedia, NOT this tool. " +
+      "Does NOT produce a PDF file — that's Page.printToPDF.",
   },
   "Emulation.setUserAgentOverride": {
     description: "Change the browser's user agent string (what servers see as browser identity)",
@@ -419,12 +423,22 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
     constraint:
       "Only for emulating the DISPLAY/MEDIA TYPE the page renders in on screen (dark/light mode, print CSS, reduced motion). " +
       "Does NOT produce a file. 'Show print preview' means render the page with print CSS — this tool. " +
-      "'Save/export/print as PDF' produces a PDF file — that's Page.printToPDF, not this tool.",
+      "'Save/export/print as PDF' produces a PDF file — that's Page.printToPDF, not this tool. " +
+      "Does NOT change viewport dimensions, pixel sizes, or mobile flags — that's Emulation.setDeviceMetricsOverride. " +
+      "'Reset', 'revert', 'clear', 'restore defaults' are NOT this tool — those are Emulation.clearDeviceMetricsOverride when the user is undoing a prior viewport change. " +
+      "Use ONLY for messages explicitly framed around: dark/light mode, color scheme, reduced motion, print media CSS, or explicit media-type vocabulary. " +
+      "Messages about pixel dimensions, viewport, mobile view, responsive testing → setDeviceMetricsOverride, NOT this tool.",
   },
   "Emulation.clearDeviceMetricsOverride": {
     description: "Reset viewport / device emulation to defaults",
     examples: ["reset the viewport", "clear device emulation", "go back to default screen size"],
     paramHints: "No parameters.",
+    constraint:
+      "Only for REVERTING a previously-applied viewport emulation (setDeviceMetricsOverride). " +
+      "Every message MUST reference: reset / clear / revert / restore / undo / remove AND viewport / emulation / device metrics / screen size / resolution. " +
+      "Do NOT use this tool for 'reset dark mode' or 'clear media emulation' — those are Emulation.setEmulatedMedia with empty media / features to revert. " +
+      "Do NOT use for 'reset the browser window' — that's Browser.setWindowBounds. " +
+      "If the user just says 'reset' or 'clear' with no viewport/screen/device context, this is NOT the tool.",
   },
   "Input.dispatchDragEvent": {
     description: "Drag an element from one position to another",
