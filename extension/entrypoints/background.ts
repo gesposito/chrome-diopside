@@ -13,8 +13,18 @@
  *          {type: "cdp-response", id, result|error}
  *        - everything else (ready / prediction / grounding / execution /
  *          error): forward verbatim to the side panel over the port
- *   5. On "user-text" from side panel: forward to server over WS.
- *   6. On port disconnect: detach debugger, close WS. All state is per-port.
+ *   5. On "user-text" from side panel: resolve the currently active tab
+ *      (attach if we haven't already), pin it as the turn's target tab,
+ *      then forward the user-text to the server. Every CDP call that
+ *      follows until the next user-text goes to that pinned tab. This lets
+ *      the user switch tabs between prompts without the side panel
+ *      operating on a stale tab, while keeping a single turn consistent
+ *      (AX tree fetch + click dispatch both land on the same tab).
+ *   6. On port disconnect: detach from every tab we attached to, close WS.
+ *   7. On external `chrome.debugger.onDetach` (tab closed, user dismissed
+ *      the debugger banner, or Chrome timed out): drop the tab from our
+ *      attached set and surface an error to the side panel when the
+ *      detached tab was the current turn target.
  *
  * The side panel doesn't auto-connect on mount — it waits for an explicit
  * button click. That keeps the `chrome.debugger` "started debugging this
@@ -75,70 +85,38 @@ interface ServerMessage {
 
 class Session {
   private ws: WebSocket | null = null;
-  private debuggerTabId: number | null = null;
-  private attached = false;
+  private readonly attachedTabs = new Set<number>();
+  /**
+   * Pinned target for the current turn. Set at the start of each
+   * `user-text` turn so every subsequent CDP call (AX tree, getBoxModel,
+   * dispatchMouseEvent) operates on the same tab even if the user switches
+   * mid-turn. Cleared on dispose.
+   */
+  private currentTabId: number | null = null;
   private disposed = false;
+  private readonly onDetachListener: (source: { tabId?: number }, reason: string) => void;
 
-  constructor(private readonly port: Browser.runtime.Port) {}
+  constructor(private readonly port: Browser.runtime.Port) {
+    this.onDetachListener = (source, reason) => this.onExternalDetach(source, reason);
+    browser.debugger.onDetach.addListener(this.onDetachListener);
+  }
 
   handlePanelMessage(msg: PanelMessage): void {
     if (msg.kind === "connect") {
       void this.connect();
     } else if (msg.kind === "user-text" && msg.text) {
-      this.ws?.send(JSON.stringify({ type: "user-text", text: msg.text, msgId: msg.msgId }));
+      void this.handleUserText(msg.text, msg.msgId);
     }
   }
+
+  // ── Lifecycle ────────────────────────────────────────────────────────────
 
   private async connect(): Promise<void> {
     if (this.ws || this.disposed) return;
 
-    const [active] = await browser.tabs.query({
-      active: true,
-      currentWindow: true,
-    });
-    if (this.disposed) return;
-    if (!active?.id) {
-      this.postToPanel({ type: "error", message: "no active tab" });
-      return;
-    }
-
-    let tabId = active.id;
-    if (isRestrictedUrl(active.url)) {
-      try {
-        const fallback = await browser.tabs.create({
-          url: browser.runtime.getURL("/start.html"),
-          active: true,
-        });
-        if (this.disposed) return;
-        if (!fallback.id) throw new Error("new tab has no id");
-        tabId = fallback.id;
-      } catch (err) {
-        this.postToPanel({
-          type: "error",
-          message: `current tab (${active.url ?? "unknown"}) is not debuggable, and opening a fallback tab failed: ${errMsg(err)}`,
-        });
-        return;
-      }
-    }
-
-    this.debuggerTabId = tabId;
-
-    try {
-      await browser.debugger.attach({ tabId }, CDP_VERSION);
-      this.attached = true;
-    } catch (err) {
-      this.postToPanel({
-        type: "error",
-        message: `debugger attach failed: ${errMsg(err)}`,
-      });
-      return;
-    }
-
-    if (this.disposed) {
-      // dispose() fired while attach was in flight — tear down now.
-      this.detachIfAttached();
-      return;
-    }
+    const tabId = await this.resolveAndAttachActiveTab();
+    if (tabId === null || this.disposed) return;
+    this.currentTabId = tabId;
 
     try {
       this.ws = new WebSocket(SERVER_URL);
@@ -147,7 +125,6 @@ class Session {
         type: "error",
         message: `WebSocket init failed: ${errMsg(err)}`,
       });
-      this.detachIfAttached();
       return;
     }
 
@@ -168,6 +145,99 @@ class Session {
       });
     });
   }
+
+  /**
+   * Start-of-turn handler. Re-resolves the current active tab (so the user
+   * can switch tabs between prompts), attaches debugger if needed, pins the
+   * tab for the turn, then forwards user-text to the server.
+   */
+  private async handleUserText(text: string, msgId: string | undefined): Promise<void> {
+    if (!this.ws) {
+      this.postToPanel({
+        type: "error",
+        message: "not connected — click connect first",
+      });
+      return;
+    }
+
+    const tabId = await this.resolveAndAttachActiveTab();
+    if (tabId === null || this.disposed) return;
+    this.currentTabId = tabId;
+
+    this.ws.send(JSON.stringify({ type: "user-text", text, msgId }));
+  }
+
+  /**
+   * Find the active tab, fall back to `start.html` if it's a restricted
+   * scheme (unless we already have some debuggable tab from a prior turn —
+   * in that case we prefer to keep operating on the last-known tab over
+   * silently opening a new one). Attaches if not already in `attachedTabs`.
+   *
+   * Returns the tabId to use for this turn, or `null` after posting an
+   * error if nothing is reachable.
+   */
+  private async resolveAndAttachActiveTab(): Promise<number | null> {
+    const [active] = await browser.tabs.query({
+      active: true,
+      currentWindow: true,
+    });
+    if (this.disposed) return null;
+    if (!active?.id) {
+      this.postToPanel({ type: "error", message: "no active tab" });
+      return null;
+    }
+
+    let tabId = active.id;
+    if (isRestrictedUrl(active.url)) {
+      if (this.currentTabId !== null && this.attachedTabs.has(this.currentTabId)) {
+        // The user switched to a chrome:// tab but we still have the
+        // previously-attached tab to operate on. Stay on it and warn
+        // rather than silently opening start.html.
+        this.postToPanel({
+          type: "error",
+          message: `active tab (${active.url ?? "unknown"}) isn't debuggable — continuing on the previously attached tab`,
+        });
+        return this.currentTabId;
+      }
+      try {
+        const fallback = await browser.tabs.create({
+          url: browser.runtime.getURL("/start.html"),
+          active: true,
+        });
+        if (this.disposed) return null;
+        if (!fallback.id) throw new Error("new tab has no id");
+        tabId = fallback.id;
+      } catch (err) {
+        this.postToPanel({
+          type: "error",
+          message: `active tab (${active.url ?? "unknown"}) is not debuggable, and opening a fallback tab failed: ${errMsg(err)}`,
+        });
+        return null;
+      }
+    }
+
+    if (!this.attachedTabs.has(tabId)) {
+      try {
+        await browser.debugger.attach({ tabId }, CDP_VERSION);
+        if (this.disposed) {
+          // Dispose raced attach — immediately detach so we don't leave a
+          // dangling attachment.
+          browser.debugger.detach({ tabId }).catch(() => {});
+          return null;
+        }
+        this.attachedTabs.add(tabId);
+      } catch (err) {
+        this.postToPanel({
+          type: "error",
+          message: `debugger attach failed on tab ${tabId}: ${errMsg(err)}`,
+        });
+        return null;
+      }
+    }
+    return tabId;
+  }
+
+  // ── Server round-trip ────────────────────────────────────────────────────
 
   private async handleServerMessage(ev: MessageEvent): Promise<void> {
     let msg: ServerMessage;
@@ -198,10 +268,31 @@ class Session {
   }
 
   private async runCdp(method: string, params: Record<string, unknown>): Promise<unknown> {
-    const tabId = this.debuggerTabId;
-    if (tabId === null) throw new Error("debugger not attached");
+    const tabId = this.currentTabId;
+    if (tabId === null) throw new Error("no current tab — send user-text first");
+    if (!this.attachedTabs.has(tabId)) {
+      throw new Error(`tab ${tabId} was detached (closed or banner dismissed)`);
+    }
     return browser.debugger.sendCommand({ tabId }, method, params);
   }
+
+  // ── External detach (tab close, banner dismissed, Chrome timeout) ────────
+
+  private onExternalDetach(source: { tabId?: number }, reason: string): void {
+    const tabId = source.tabId;
+    if (tabId === undefined) return;
+    if (!this.attachedTabs.has(tabId)) return;
+    this.attachedTabs.delete(tabId);
+    if (tabId === this.currentTabId) {
+      this.currentTabId = null;
+      this.postToPanel({
+        type: "error",
+        message: `debugger detached from current tab (${reason})`,
+      });
+    }
+  }
+
+  // ── Panel plumbing + teardown ────────────────────────────────────────────
 
   private postToPanel(msg: Record<string, unknown>): void {
     try {
@@ -214,19 +305,16 @@ class Session {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    browser.debugger.onDetach.removeListener(this.onDetachListener);
     if (this.ws) {
       this.ws.close();
       this.ws = null;
     }
-    this.detachIfAttached();
-  }
-
-  private detachIfAttached(): void {
-    const tabId = this.debuggerTabId;
-    this.debuggerTabId = null;
-    if (!this.attached || tabId === null) return;
-    this.attached = false;
-    browser.debugger.detach({ tabId }).catch(() => {});
+    for (const tabId of this.attachedTabs) {
+      browser.debugger.detach({ tabId }).catch(() => {});
+    }
+    this.attachedTabs.clear();
+    this.currentTabId = null;
   }
 }
 
