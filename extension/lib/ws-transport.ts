@@ -35,6 +35,7 @@ type ServerMessage =
   | {
       type: "prediction";
       msgId: string;
+      step?: number;
       tool: string | null;
       arguments: unknown;
       raw: string;
@@ -43,6 +44,7 @@ type ServerMessage =
   | {
       type: "grounding";
       msgId: string;
+      step?: number;
       grounded: boolean;
       reason: string | null;
       tool: string;
@@ -51,12 +53,13 @@ type ServerMessage =
   | {
       type: "execution";
       msgId: string;
+      step?: number;
       ok: boolean;
       result?: unknown;
       error?: string;
       latencyMs: number;
     }
-  | { type: "error"; msgId?: string; where?: string; message: string }
+  | { type: "error"; msgId?: string; step?: number; where?: string; message: string }
   | { type: "done"; msgId: string };
 
 type Chunk = InferUIMessageChunk<ChromeDiopsideUIMessage>;
@@ -84,8 +87,16 @@ export class WsChatTransport implements ChatTransport<ChromeDiopsideUIMessage> {
     return new ReadableStream<Chunk>({
       start: (controller) => {
         let closed = false;
+        let started = false;
         let offMessage: (() => void) | null = null;
         let offDisconnect: (() => void) | null = null;
+
+        const ensureStarted = () => {
+          if (started) return;
+          started = true;
+          controller.enqueue({ type: "start", messageId: msgId });
+          controller.enqueue({ type: "start-step" });
+        };
 
         const close = () => {
           if (closed) return;
@@ -112,13 +123,20 @@ export class WsChatTransport implements ChatTransport<ChromeDiopsideUIMessage> {
           // in-flight turns: not ours.
           if (!("msgId" in m) || m.msgId !== msgId) return;
 
+          // Data-part ids are qualified by step so compound prompts (one
+          // user-text with multiple sub-steps, see server's `splitIntoSteps`)
+          // produce distinct, non-colliding ids. Step defaults to 0 for
+          // single-step turns.
+          const step =
+            typeof (m as { step?: number }).step === "number" ? (m as { step: number }).step : 0;
+          const idFor = (kind: string) => `${msgId}-s${step}-${kind}`;
+
           switch (m.type) {
             case "prediction":
-              controller.enqueue({ type: "start", messageId: msgId });
-              controller.enqueue({ type: "start-step" });
+              ensureStarted();
               controller.enqueue({
                 type: "data-prediction",
-                id: `${msgId}-prediction`,
+                id: idFor("prediction"),
                 data: {
                   tool: m.tool,
                   arguments: m.arguments,
@@ -130,7 +148,7 @@ export class WsChatTransport implements ChatTransport<ChromeDiopsideUIMessage> {
             case "grounding":
               controller.enqueue({
                 type: "data-grounding",
-                id: `${msgId}-grounding`,
+                id: idFor("grounding"),
                 data: {
                   grounded: m.grounded,
                   reason: m.reason,
@@ -142,7 +160,7 @@ export class WsChatTransport implements ChatTransport<ChromeDiopsideUIMessage> {
             case "execution":
               controller.enqueue({
                 type: "data-execution",
-                id: `${msgId}-execution`,
+                id: idFor("execution"),
                 data: {
                   ok: m.ok,
                   result: m.result,
@@ -152,14 +170,17 @@ export class WsChatTransport implements ChatTransport<ChromeDiopsideUIMessage> {
               });
               return;
             case "error":
+              ensureStarted();
               controller.enqueue({
                 type: "error",
                 errorText: m.message,
               });
               return;
             case "done":
-              controller.enqueue({ type: "finish-step" });
-              controller.enqueue({ type: "finish" });
+              if (started) {
+                controller.enqueue({ type: "finish-step" });
+                controller.enqueue({ type: "finish" });
+              }
               close();
               return;
           }

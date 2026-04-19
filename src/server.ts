@@ -30,6 +30,7 @@ import {
 } from "./inference.ts";
 import { loadRelease } from "./releases.ts";
 import { groundToolCall } from "./grounding.ts";
+import { splitIntoSteps } from "./split-prompt.ts";
 import type { CdpAdapter } from "./cdp/adapter.ts";
 import { webviewAdapter } from "./cdp/webview.ts";
 import { remoteAdapter } from "./cdp/remote.ts";
@@ -281,6 +282,16 @@ async function handleUserText(
   // useChat) correlate chunks to the originating message. Client-supplied
   // ids are trusted; if absent we mint one so the terminator still round-
   // trips something identifiable.
+  //
+  // Compound prompts ("open a new tab then go to github") are split into
+  // sub-prompts on explicit connectives (see `splitIntoSteps`) and each
+  // sub-prompt runs its own prediction → grounding → execution pipeline
+  // sequentially, sharing the session + msgId. Per-step chunks carry a
+  // `step` index so the client can namespace their data-part ids. The
+  // turn ends with one `done` after all steps complete. This is a shallow,
+  // model-free decomposition intended to tide us over until the fine-tune
+  // supports true multi-step output (at which point this can be removed —
+  // see `splitIntoSteps`'s doc).
   const msgId = msg.msgId ?? crypto.randomUUID();
   try {
     if (!session.adapter) {
@@ -302,68 +313,12 @@ async function handleUserText(
       return;
     }
 
-    // ── Inference ──
-    const tools = await selectTools(msg.text, s.tools, msg.numTools ?? 8, s.handle, s.toolsPath);
-    const messages = [
-      { role: "developer", content: SYSTEM_MSG },
-      { role: "user", content: msg.text },
-    ];
-    const result = await generate(messages, tools, s.handle, msg.maxTokens ?? 256);
-    const prediction: ParsedToolCall | undefined = result.toolCalls[0];
-
-    send(ws, {
-      type: "prediction",
-      msgId,
-      tool: prediction?.name ?? null,
-      arguments: prediction?.arguments ?? null,
-      raw: result.raw,
-      latencyMs: Math.round(result.latencyMs),
-    });
-
-    if (!prediction) {
-      send(ws, {
-        type: "error",
-        where: "user-text",
-        msgId,
-        message: "no tool call parsed from model output",
-      });
-      return;
-    }
-
-    // ── Grounding ──
-    const grounded = await groundToolCall(msg.text, prediction, session.adapter);
-    send(ws, {
-      type: "grounding",
-      msgId,
-      grounded: grounded.grounded,
-      reason: grounded.reason ?? null,
-      tool: grounded.call.name,
-      arguments: grounded.call.arguments,
-    });
-
-    // ── Execution ──
-    const start = performance.now();
-    try {
-      const execResult = await executeCall(
-        session.adapter,
-        grounded.call.name,
-        grounded.call.arguments as Record<string, unknown>,
-      );
-      send(ws, {
-        type: "execution",
-        msgId,
-        ok: true,
-        result: execResult,
-        latencyMs: Math.round(performance.now() - start),
-      });
-    } catch (err) {
-      send(ws, {
-        type: "execution",
-        msgId,
-        ok: false,
-        error: err instanceof Error ? err.message : String(err),
-        latencyMs: Math.round(performance.now() - start),
-      });
+    const steps = splitIntoSteps(msg.text);
+    for (let step = 0; step < steps.length; step++) {
+      const subText = steps[step]!;
+      const ok = await runSubStep(ws, session, s, msg, msgId, step, subText);
+      if (!ok) break; // stop on error / empty prediction so later steps don't
+      // run against a broken intermediate state
     }
   } catch (err) {
     // Pipeline-level throw (e.g. inference / grounding failure). The per-
@@ -379,6 +334,99 @@ async function handleUserText(
   } finally {
     send(ws, { type: "done", msgId });
   }
+}
+
+/**
+ * Run one sub-step of a (possibly compound) user turn: inference → grounding
+ * → execution. Emits `prediction` / `grounding` / `execution` chunks tagged
+ * with `step` so the client can namespace data-part ids per step.
+ *
+ * Returns `true` when the step finished normally (including a failed
+ * execution — the model's tool pick was legitimate, the CDP call just
+ * couldn't run) and `false` when the turn should abort before later steps
+ * (no tool parsed — continuing would run with stale intent).
+ */
+async function runSubStep(
+  ws: { send(data: string): unknown },
+  session: WsSession,
+  s: ServerState,
+  msg: { numTools?: number; maxTokens?: number },
+  msgId: string,
+  step: number,
+  text: string,
+): Promise<boolean> {
+  const adapter = session.adapter;
+  if (!adapter) return false;
+
+  // ── Inference ──
+  const tools = await selectTools(text, s.tools, msg.numTools ?? 8, s.handle, s.toolsPath);
+  const messages = [
+    { role: "developer", content: SYSTEM_MSG },
+    { role: "user", content: text },
+  ];
+  const result = await generate(messages, tools, s.handle, msg.maxTokens ?? 256);
+  const prediction: ParsedToolCall | undefined = result.toolCalls[0];
+
+  send(ws, {
+    type: "prediction",
+    msgId,
+    step,
+    tool: prediction?.name ?? null,
+    arguments: prediction?.arguments ?? null,
+    raw: result.raw,
+    latencyMs: Math.round(result.latencyMs),
+  });
+
+  if (!prediction) {
+    send(ws, {
+      type: "error",
+      where: "user-text",
+      msgId,
+      step,
+      message: "no tool call parsed from model output",
+    });
+    return false;
+  }
+
+  // ── Grounding ──
+  const grounded = await groundToolCall(text, prediction, adapter);
+  send(ws, {
+    type: "grounding",
+    msgId,
+    step,
+    grounded: grounded.grounded,
+    reason: grounded.reason ?? null,
+    tool: grounded.call.name,
+    arguments: grounded.call.arguments,
+  });
+
+  // ── Execution ──
+  const start = performance.now();
+  try {
+    const execResult = await executeCall(
+      adapter,
+      grounded.call.name,
+      grounded.call.arguments as Record<string, unknown>,
+    );
+    send(ws, {
+      type: "execution",
+      msgId,
+      step,
+      ok: true,
+      result: execResult,
+      latencyMs: Math.round(performance.now() - start),
+    });
+  } catch (err) {
+    send(ws, {
+      type: "execution",
+      msgId,
+      step,
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+      latencyMs: Math.round(performance.now() - start),
+    });
+  }
+  return true;
 }
 
 /**
