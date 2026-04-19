@@ -128,6 +128,18 @@ class Session {
       return;
     }
 
+    // Both `error` and `close` fire on server-down. We want a single
+    // user-visible error per failure — whichever arrives first wins.
+    // `error` usually carries the more actionable message ("is serve
+    // running?") for the common connection-refused case, while `close`
+    // is the fallback when the server dropped mid-session.
+    let wsFailureReported = false;
+    const reportWsFailure = (message: string) => {
+      if (wsFailureReported) return;
+      wsFailureReported = true;
+      this.postToPanel({ type: "error", message });
+    };
+
     this.ws.addEventListener("open", () => {
       this.ws?.send(JSON.stringify({ type: "init", target: "proxy" }));
     });
@@ -135,14 +147,11 @@ class Session {
       void this.handleServerMessage(ev);
     });
     this.ws.addEventListener("close", () => {
-      this.postToPanel({ type: "error", message: "server connection closed" });
+      reportWsFailure("server connection closed");
       this.ws = null;
     });
     this.ws.addEventListener("error", () => {
-      this.postToPanel({
-        type: "error",
-        message: `cannot connect to ${SERVER_URL} — is \`bun run serve\` running?`,
-      });
+      reportWsFailure(`cannot connect to ${SERVER_URL} — is \`bun run serve\` running?`);
     });
   }
 
