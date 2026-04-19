@@ -3,20 +3,28 @@
  * CDP commands.
  *
  * FunctionGemma emits coordinates, nodeIds, and param values by guessing —
- * it has no vision or DOM access. This module intercepts predicted tool
- * calls before execution, queries the live page's Accessibility tree,
- * matches the user's intent text to a real element via fuzzy search, and:
- *   - rewrites the call's coordinates to the element's real centre
- *     (coord tools: Input.dispatchMouseEvent, Input.dispatchDragEvent), OR
+ * it has no vision, DOM access, or per-tab session state. This module
+ * intercepts predicted tool calls before execution, queries the live page,
+ * matches the user's intent text to real page or session state, and:
+ *   - rewrites the call's coordinates to the matched element's real centre,
+ *     scrolling the element into the layout viewport first so the dispatched
+ *     viewport-relative coords can't land off-screen, and hit-testing the
+ *     point to catch overlay occlusion (coord tools:
+ *     Input.dispatchMouseEvent, Input.dispatchDragEvent,
+ *     Input.dispatchTouchEvent), OR
  *   - calls DOM.focus on the matched element as a side effect so the
  *     subsequent call runs against the correct focused target
  *     (focus tools: Input.insertText, Input.dispatchKeyEvent), OR
  *   - injects a real frontend nodeId into the call's args
- *     (nodeId tools: DOM.scrollIntoViewIfNeeded, DOM.setFileInputFiles).
+ *     (nodeId tools: DOM.scrollIntoViewIfNeeded, DOM.setFileInputFiles), OR
+ *   - replaces a fabricated session-state value with a live one, e.g. the
+ *     real entryId from `Page.getNavigationHistory`
+ *     (session-state tools: Page.navigateToHistoryEntry).
  *
- * Phase 1+3+4 covers six tools: Input.dispatchMouseEvent,
- * Input.dispatchDragEvent, Input.insertText, Input.dispatchKeyEvent,
- * DOM.scrollIntoViewIfNeeded, DOM.setFileInputFiles.
+ * Covers eight tools: Input.dispatchMouseEvent, Input.dispatchDragEvent,
+ * Input.dispatchTouchEvent, Input.insertText, Input.dispatchKeyEvent,
+ * DOM.scrollIntoViewIfNeeded, DOM.setFileInputFiles,
+ * Page.navigateToHistoryEntry.
  *
  * All other tools pass through unchanged with `grounded: false, reason: "not
  * applicable"` — the caller executes them as-is.
@@ -45,6 +53,49 @@
  * shortcut would be to have this module expand certain patterns (insertText
  * in a search-box context → type + Enter) — tempting but adds implicit
  * behaviour the caller can't see.
+ *
+ * ── FUTURE: iframe / shadow-DOM grounding ─────────────────────────────────
+ *
+ * Today we only query the top frame's AX tree, so elements inside iframes
+ * (cookie consent banners, embedded widgets, Stripe checkouts) are invisible
+ * to matching. When grounding picks a top-frame element at coords that
+ * happen to sit under an iframe, the click lands on the iframe's chrome,
+ * not the intended button.
+ *
+ * Plan (phased, in order of value-per-effort):
+ *
+ * Phase 1 — same-process iframes:
+ *   1. Call `Page.getFrameTree` and walk it to collect every frameId.
+ *   2. For each frameId, call
+ *      `Accessibility.getFullAXTree({ frameId })` in the same session.
+ *      Merge returned nodes into the candidate pool, annotating each with
+ *      its source frameId so coord resolution knows where it lives.
+ *   3. Resolve coords with `DOM.getContentQuads` — on recent Chrome it
+ *      returns quads in the outermost viewport's CSS-pixel space, so iframe
+ *      offsets are already baked in. Use the first quad's centre.
+ *      Fallback if getContentQuads returns frame-local on some Chrome: add
+ *      the iframe owner's `DOM.getBoxModel` offset in the parent frame,
+ *      recursively for nested iframes.
+ *
+ * Phase 2 — OOPIF (out-of-process iframes):
+ *   1. `Target.setAutoAttach({ autoAttach: true, flatten: true,
+ *      waitForDebuggerOnStart: false })` on the top target at session start.
+ *   2. Track per-subframe `sessionId`s from `Target.attachedToTarget`.
+ *   3. CdpAdapter needs an optional `sessionId` param on `cdp()` (or a
+ *      per-frame adapter view) so AX-tree / DOM / Input calls route to the
+ *      right target. Most EU cookie banners (Google CMP, OneTrust) are
+ *      OOPIF — this phase is where we actually unlock them.
+ *
+ * Phase 3 — shadow DOM:
+ *   `Accessibility.getFullAXTree` already walks open shadow roots in modern
+ *   Chrome; closed shadow roots stay opaque and will continue to be
+ *   unmatchable without a content script. Not worth a workaround — tell
+ *   users their button isn't reachable and defer.
+ *
+ * Coordinate model reminder: `Input.dispatchMouseEvent` takes coords in the
+ * outermost viewport's CSS-pixel space. The compositor handles hit-testing
+ * through iframes as long as the coord is right, so we don't need to
+ * dispatch into subframes explicitly — just compute correctly.
  */
 
 import Fuse from "fuse.js";
@@ -270,6 +321,7 @@ export async function groundToolCall(
   switch (toolCall.name) {
     case "Input.dispatchMouseEvent":
     case "Input.dispatchDragEvent":
+    case "Input.dispatchTouchEvent":
       return groundCoordEvent(userText, toolCall, view);
     case "Input.insertText":
     case "Input.dispatchKeyEvent":
@@ -278,6 +330,8 @@ export async function groundToolCall(
       return groundNodeIdTarget(userText, toolCall, view, SCROLLABLE_ROLES);
     case "DOM.setFileInputFiles":
       return groundNodeIdTarget(userText, toolCall, view, INTERACTIVE_ROLES);
+    case "Page.navigateToHistoryEntry":
+      return groundHistoryEntry(userText, toolCall, view);
     default:
       return { call: toolCall, grounded: false, reason: "not applicable" };
   }
@@ -309,8 +363,16 @@ export async function observe(
 // ── Coord-event grounding (mouse, drag) ────────────────────────────────────
 
 /**
- * Resolve the described element and rewrite the call's x/y to its centre.
- * Covers tools that carry explicit coordinates in their args.
+ * Resolve the described element and rewrite the call's coordinates to its
+ * centre. Covers tools that carry explicit coordinates in their args:
+ * `Input.dispatchMouseEvent`, `Input.dispatchDragEvent` (flat `x`/`y`), and
+ * `Input.dispatchTouchEvent` (an array of `touchPoints` where the first
+ * point carries the click location).
+ *
+ * Before returning the rewritten call, we hit-test the coords to make sure
+ * the target isn't covered by an overlay (cookie banner, modal, sticky
+ * header). If it is, we pass the call through unchanged with an explanatory
+ * reason — dispatching anyway would silently click the overlay.
  */
 async function groundCoordEvent(
   userText: string,
@@ -331,13 +393,45 @@ async function groundCoordEvent(
     };
   }
 
+  const occlusion = await checkOcclusion(resolved.backendNodeId, coords.x, coords.y, view);
+  if (!occlusion.clear) {
+    return {
+      call: toolCall,
+      grounded: false,
+      reason: `matched "${resolved.name}" but covered by <${occlusion.coveredBy}>`,
+    };
+  }
+
   return {
     call: {
       name: toolCall.name,
-      arguments: { ...toolCall.arguments, x: coords.x, y: coords.y },
+      arguments: rewriteCoordArgs(toolCall, coords),
     },
     grounded: true,
   };
+}
+
+/**
+ * Inject resolved coords into the model's tool args, preserving every other
+ * field. Mouse / drag events carry `x`/`y` at the top level; touch events
+ * carry an array of `touchPoints` — update the first (our single target),
+ * keep the rest intact.
+ */
+function rewriteCoordArgs(
+  toolCall: ParsedToolCall,
+  coords: { x: number; y: number },
+): Record<string, unknown> {
+  const args = { ...toolCall.arguments } as Record<string, unknown>;
+  if (toolCall.name === "Input.dispatchTouchEvent") {
+    const raw = args.touchPoints;
+    const existing = Array.isArray(raw) ? (raw as Array<Record<string, unknown>>) : [];
+    const first = existing[0] ?? {};
+    args.touchPoints = [{ ...first, x: coords.x, y: coords.y }, ...existing.slice(1)];
+    return args;
+  }
+  args.x = coords.x;
+  args.y = coords.y;
+  return args;
 }
 
 // ── Focus-target grounding (insertText, dispatchKeyEvent) ──────────────────
@@ -428,6 +522,80 @@ async function groundNodeIdTarget(
     },
     grounded: true,
   };
+}
+
+// ── Session-state grounding (navigation history) ──────────────────────────
+
+/**
+ * Resolve `Page.navigateToHistoryEntry { entryId }` against the live tab's
+ * real navigation history.
+ *
+ * Why: the model has no access to the per-tab history, so any `entryId` it
+ * emits is a guess. Chrome rejects unknown ids with "No entry with passed
+ * id". We parse the user's direction from the utterance ("back" / "forward",
+ * default `-1` when ambiguous — real usage skews heavily toward back),
+ * fetch the real entries, and rewrite `entryId` before execution.
+ *
+ * This is a session-state pull — same category as the nodeId injection used
+ * for `DOM.scrollIntoViewIfNeeded` — not a coordinate or focus rewrite.
+ */
+async function groundHistoryEntry(
+  userText: string,
+  toolCall: ParsedToolCall,
+  view: CdpAdapter,
+): Promise<GroundingResult> {
+  const direction = directionFromText(userText);
+
+  let history: { currentIndex?: number; entries?: Array<{ id: number }> };
+  try {
+    history = (await view.cdp("Page.getNavigationHistory")) as {
+      currentIndex?: number;
+      entries?: Array<{ id: number }>;
+    };
+  } catch (err) {
+    return {
+      call: toolCall,
+      grounded: false,
+      reason: `Page.getNavigationHistory failed: ${err instanceof Error ? err.message : String(err)}`,
+    };
+  }
+
+  const entries = history.entries ?? [];
+  const currentIndex = history.currentIndex ?? -1;
+  const targetIndex = currentIndex + direction;
+
+  if (targetIndex < 0 || targetIndex >= entries.length) {
+    return {
+      call: toolCall,
+      grounded: false,
+      reason: `no history entry ${direction < 0 ? "before" : "after"} the current page`,
+    };
+  }
+
+  const entry = entries[targetIndex];
+  if (!entry) {
+    return { call: toolCall, grounded: false, reason: "history entry missing" };
+  }
+
+  return {
+    call: {
+      name: toolCall.name,
+      arguments: { ...toolCall.arguments, entryId: entry.id },
+    },
+    grounded: true,
+  };
+}
+
+/**
+ * Classify navigation intent as -1 (back), +1 (forward), defaulting to -1.
+ * Keep word-boundary matches strict enough that "forwarded" doesn't read as
+ * "forward" and "background" doesn't read as "back".
+ */
+function directionFromText(userText: string): -1 | 1 {
+  const text = ` ${userText.toLowerCase()} `;
+  if (/\b(forward|next)\b/.test(text)) return 1;
+  if (/\b(back|previous|prev)\b/.test(text)) return -1;
+  return -1;
 }
 
 // ── Shared target resolution ───────────────────────────────────────────────
@@ -766,6 +934,21 @@ async function coordsFor(
   const nodeId = await resolveNodeId(backendNodeId, view);
   if (!nodeId) return null;
 
+  // Ensure the element is inside the layout viewport before measuring.
+  // `DOM.getBoxModel` and `Input.dispatchMouseEvent` both use viewport-
+  // relative coords, so an element above or below the fold would yield
+  // negative / outside-viewport y values and the dispatched click would hit
+  // empty space. `scrollIntoViewIfNeeded` is a no-op when the element is
+  // already visible, so the cost is one CDP round-trip plus (sometimes) a
+  // scroll that brings the target into view — which is what the user
+  // implicitly wanted when asking the model to click it.
+  try {
+    await view.cdp("DOM.scrollIntoViewIfNeeded", { backendNodeId });
+  } catch {
+    // Detached/no-layout nodes reject; fall through and let the downstream
+    // getBoxModel return null via the usual path.
+  }
+
   const box = (await view.cdp("DOM.getBoxModel", { nodeId })) as {
     model?: { content?: number[] };
   };
@@ -778,4 +961,59 @@ async function coordsFor(
   const x = Math.round((Math.min(...xs) + Math.max(...xs)) / 2);
   const y = Math.round((Math.min(...ys) + Math.max(...ys)) / 2);
   return { x, y };
+}
+
+/**
+ * Hit-test the resolved coords to detect occlusion: fixed-position overlays,
+ * consent banners, or sticky headers that sit between our target and the
+ * compositor. Uses `this.contains(atPoint)` so descendants of the target
+ * (e.g. a <span> inside a <button>) correctly count as the same element
+ * (click event bubbles up to the button's handler).
+ *
+ * Returns `{ clear: true }` when the target (or one of its descendants) is
+ * what `document.elementFromPoint` reports. Otherwise returns a short
+ * description of the covering node so the caller can surface it instead of
+ * dispatching a silent click into the overlay.
+ *
+ * Best-effort: if the Runtime bridge fails (CSP, detached frame, OOPIF with
+ * no execution context), we return `{ clear: true }` so we don't block
+ * legitimate clicks on diagnostic failures.
+ */
+async function checkOcclusion(
+  backendNodeId: number,
+  x: number,
+  y: number,
+  view: CdpAdapter,
+): Promise<{ clear: true } | { clear: false; coveredBy: string }> {
+  try {
+    const resolved = (await view.cdp("DOM.resolveNode", { backendNodeId })) as {
+      object?: { objectId?: string };
+    };
+    const objectId = resolved.object?.objectId;
+    if (!objectId) return { clear: true };
+
+    const call = (await view.cdp("Runtime.callFunctionOn", {
+      objectId,
+      functionDeclaration: `function(x, y) {
+        const at = document.elementFromPoint(x, y);
+        if (!at) return { clear: false, coveredBy: "(nothing at point)" };
+        if (at === this || this.contains(at)) return { clear: true };
+        const tag = (at.tagName || "?").toLowerCase();
+        const cls = typeof at.className === "string"
+          ? "." + at.className.split(/\\s+/).filter(Boolean).slice(0, 2).join(".")
+          : "";
+        return { clear: false, coveredBy: cls ? tag + cls : tag };
+      }`,
+      arguments: [{ value: x }, { value: y }],
+      returnByValue: true,
+    })) as {
+      result?: { value?: { clear: boolean; coveredBy?: string } };
+    };
+
+    const value = call.result?.value;
+    if (value?.clear) return { clear: true };
+    return { clear: false, coveredBy: value?.coveredBy ?? "unknown overlay" };
+  } catch {
+    return { clear: true };
+  }
 }
