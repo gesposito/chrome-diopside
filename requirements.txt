@@ -265,6 +265,7 @@ requests==2.33.1
     #   wandb
 rich==15.0.0
     # via typer
+ruff==0.15.11
 safetensors==0.7.0
     # via
     #   accelerate
