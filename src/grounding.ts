@@ -938,15 +938,34 @@ async function coordsFor(
   // `DOM.getBoxModel` and `Input.dispatchMouseEvent` both use viewport-
   // relative coords, so an element above or below the fold would yield
   // negative / outside-viewport y values and the dispatched click would hit
-  // empty space. `scrollIntoViewIfNeeded` is a no-op when the element is
-  // already visible, so the cost is one CDP round-trip plus (sometimes) a
-  // scroll that brings the target into view — which is what the user
-  // implicitly wanted when asking the model to click it.
+  // empty space.
+  //
+  // We use `Element.scrollIntoView({ behavior: "instant" })` via
+  // `Runtime.callFunctionOn` rather than CDP's `DOM.scrollIntoViewIfNeeded`
+  // because the latter inherits the page's `scroll-behavior` CSS — when a
+  // page sets `scroll-behavior: smooth`, or Chrome decides to animate a
+  // long-distance scroll, the CDP method returns before the scroll settles
+  // and the subsequent `getBoxModel` + click race the animation (coords
+  // read during mid-scroll; click lands where the page was a moment later,
+  // not where it is now). Forcing `behavior: "instant"` + `block: "center"`
+  // resolves synchronously so there is no race. A no-op when the element
+  // is already visible.
   try {
-    await view.cdp("DOM.scrollIntoViewIfNeeded", { backendNodeId });
+    const resolved = (await view.cdp("DOM.resolveNode", { backendNodeId })) as {
+      object?: { objectId?: string };
+    };
+    const objectId = resolved.object?.objectId;
+    if (objectId) {
+      await view.cdp("Runtime.callFunctionOn", {
+        objectId,
+        functionDeclaration:
+          "function() { this.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' }); }",
+        returnByValue: true,
+      });
+    }
   } catch {
-    // Detached/no-layout nodes reject; fall through and let the downstream
-    // getBoxModel return null via the usual path.
+    // Detached/no-layout nodes or CSP-blocked Runtime — fall through and
+    // let the downstream getBoxModel return null via the usual path.
   }
 
   const box = (await view.cdp("DOM.getBoxModel", { nodeId })) as {
