@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Basic grounding fixture</title>
+    <style>
+      body { font-family: system-ui; padding: 20px; max-width: 600px; }
+      label { display: block; margin: 12px 0; }
+      button { margin: 4px; padding: 8px 16px; }
+    </style>
+  </head>
+  <body>
+    <h1>Login</h1>
+
+    <label>Email<input data-expected-id="email-input" type="email" /></label>
+    <label>Password<input data-expected-id="password-input" type="password" /></label>
+    <label>Search<input data-expected-id="search-input" type="search" /></label>
+
+    <label><input data-expected-id="remember-check" type="checkbox" /> Remember me</label>
+    <label><input data-expected-id="newsletter-check" type="checkbox" /> Newsletter</label>
+
+    <button data-expected-id="login-btn">Login</button>
+    <button data-expected-id="signup-btn">Sign up</button>
+    <button data-expected-id="cancel-btn">Cancel</button>
+
+    <p>
+      <a href="#about" data-expected-id="about-link">About</a> |
+      <a href="#help" data-expected-id="help-link">Help</a>
+    </p>
+  </body>
+</html>

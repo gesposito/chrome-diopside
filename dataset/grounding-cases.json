@@ -1,0 +1,92 @@
+[
+  {
+    "fixture": "basic.html",
+    "prompt": "click the login button",
+    "expected": "login-btn",
+    "mode": "coord"
+  },
+  {
+    "fixture": "basic.html",
+    "prompt": "click the sign up button",
+    "expected": "signup-btn",
+    "mode": "coord"
+  },
+  {
+    "fixture": "basic.html",
+    "prompt": "click the cancel button",
+    "expected": "cancel-btn",
+    "mode": "coord"
+  },
+  {
+    "fixture": "basic.html",
+    "prompt": "click the about link",
+    "expected": "about-link",
+    "mode": "coord"
+  },
+  {
+    "fixture": "basic.html",
+    "prompt": "check the remember me checkbox",
+    "expected": "remember-check",
+    "mode": "coord"
+  },
+  {
+    "fixture": "basic.html",
+    "prompt": "type in the search box",
+    "expected": "search-input",
+    "mode": "focus"
+  },
+  {
+    "fixture": "basic.html",
+    "prompt": "type 'github' in the search box",
+    "expected": "search-input",
+    "mode": "focus"
+  },
+  {
+    "fixture": "basic.html",
+    "prompt": "type in the email field",
+    "expected": "email-input",
+    "mode": "focus"
+  },
+  {
+    "fixture": "repeats.html",
+    "prompt": "click the first comments link",
+    "expected": "comment-1",
+    "mode": "coord"
+  },
+  {
+    "fixture": "repeats.html",
+    "prompt": "click the last comments link",
+    "expected": "comment-10",
+    "mode": "coord"
+  },
+  {
+    "fixture": "repeats.html",
+    "prompt": "click the 3rd comments link",
+    "expected": "comment-3",
+    "mode": "coord"
+  },
+  {
+    "fixture": "repeats.html",
+    "prompt": "click the 7th comments link",
+    "expected": "comment-7",
+    "mode": "coord"
+  },
+  {
+    "fixture": "landmarks.html",
+    "prompt": "click the login in the header",
+    "expected": "header-login",
+    "mode": "coord"
+  },
+  {
+    "fixture": "landmarks.html",
+    "prompt": "click the login in the footer",
+    "expected": "footer-login",
+    "mode": "coord"
+  },
+  {
+    "fixture": "landmarks.html",
+    "prompt": "click the login in the nav",
+    "expected": "nav-login",
+    "mode": "coord"
+  }
+]

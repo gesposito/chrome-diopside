@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Landmarks (context) fixture</title>
+    <style>
+      body { font-family: system-ui; padding: 0; margin: 0; }
+      header, footer { background: #eee; padding: 16px; }
+      main { padding: 16px; min-height: 200px; }
+      nav { padding: 8px 16px; background: #ddd; }
+      a { margin: 0 8px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="#h-login" data-expected-id="header-login">Login</a>
+      <a href="#h-signup" data-expected-id="header-signup">Sign up</a>
+    </header>
+
+    <nav>
+      <a href="#n-login" data-expected-id="nav-login">Login</a>
+      <a href="#n-about" data-expected-id="nav-about">About</a>
+    </nav>
+
+    <main>
+      <h1>Welcome</h1>
+      <a href="#m-login" data-expected-id="main-login">Login</a>
+      <a href="#m-signup" data-expected-id="main-signup">Sign up</a>
+    </main>
+
+    <footer>
+      <a href="#f-login" data-expected-id="footer-login">Login</a>
+      <a href="#f-contact" data-expected-id="footer-contact">Contact</a>
+    </footer>
+  </body>
+</html>

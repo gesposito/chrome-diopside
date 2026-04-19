@@ -23,6 +23,8 @@
     "infer": "bun scripts/infer.ts",
     "try": "bun scripts/try.ts",
     "observe": "bun scripts/observe.ts",
+    "bench:ground": "bun scripts/grounding-bench.ts",
+    "bench:ground:baseline": "bun scripts/grounding-bench.ts --snapshot",
     "serve": "bun src/server.ts",
     "ext": "cd extension && bun run dev",
     "dev": "bun run --parallel serve ext",
