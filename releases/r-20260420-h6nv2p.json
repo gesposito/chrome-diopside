@@ -1,0 +1,33 @@
+{
+  "name": "r-20260420-h6nv2p",
+  "created_at": "2026-04-20T19:19:36.038Z",
+  "notes": null,
+  "git_sha": "bfc0617e8896db9f58262d9de4053aec50b019a3",
+  "wandb": {
+    "run_id": "h6nv2pfn",
+    "url": "https://wandb.ai/chrome-diopside/runs/h6nv2pfn"
+  },
+  "dataset": {
+    "repo": "gesposito/chrome-diopside-dataset",
+    "sha": "02b8be58e210c31d33679cabf5d0297ff479871f"
+  },
+  "base_model": {
+    "repo": "unsloth/functiongemma-270m-it",
+    "sha": "79eaaa84125b897f5a0ad6638362b864fec813ad"
+  },
+  "lora": {
+    "repo": "gesposito/chrome-diopside",
+    "sha": "8b22312a2127f422cb5157eeddd592ba5ecabc5c"
+  },
+  "onnx": {
+    "repo": "gesposito/chrome-diopside-onnx",
+    "sha": "29291252f8d8e04b9f6c6a5efa57bb1b0e14f7ff"
+  },
+  "eval_metrics": {
+    "total_samples": 280,
+    "tool_match": 0.9464285714285714,
+    "params_match": 0.9357142857142857,
+    "combined": 0.9142857142857143,
+    "false_positives": 0.03214285714285714
+  }
+}
