@@ -31,6 +31,20 @@ export interface InferenceHandle {
   toolEmbeddings: number[][] | null;
   toolsHash: string | null;
   cacheDir: string;
+  /**
+   * KV-cache for the stable system+tools prefix. Built lazily on first
+   * `generate()` call and invalidated when the tool set changes. Reusing
+   * it across turns skips ~1.7s of prefill per call on our ~1050-token
+   * prompt. See `~/.claude/plans/inference-perf.md` §"KV-cache reuse".
+   */
+  prefixCache: PrefixCache | null;
+}
+
+export interface PrefixCache {
+  prefixIds: BigInt64Array;
+  prefixKV: any;
+  prefixLen: number;
+  toolsHash: string;
 }
 
 export interface GenerateResult {
@@ -114,6 +128,112 @@ export async function loadModels(
     toolEmbeddings: null,
     toolsHash: null,
     cacheDir,
+    prefixCache: null,
+  };
+}
+
+/**
+ * Stable hash of the compressed tools list. Used to invalidate the KV
+ * prefix cache when the tool catalog changes (rare — tools are baked in
+ * at deploy time, but defence-in-depth). Order-insensitive on the names
+ * because tool ordering doesn't affect the rendered chat template when
+ * we use the same shuffled-once list per session.
+ */
+function hashTools(tools: any[]): string {
+  const names = tools
+    .map((t: any) => t.function?.name ?? String(t))
+    .slice()
+    .sort()
+    .join("|");
+  return `${names}:${tools.length}`;
+}
+
+/**
+ * Build the KV cache for the stable system+tools prefix.
+ *
+ * Approach: tokenize two "probe" messages that differ only in their user
+ * content, find the longest shared token prefix, run the model forward on
+ * just that prefix to obtain `past_key_values`, and return both the token
+ * ids and the cache. On subsequent `generate()` calls we tokenize the real
+ * message, verify its first `prefixLen` tokens match `prefixIds` exactly,
+ * and pass `past_key_values` so the model only prefills the delta.
+ *
+ * The raw forward on the ONNX model returns `present.N.{key,value}` named
+ * tensors; we rename them to `past_key_values.N.{key,value}` and wrap in
+ * `DynamicCache` — mirroring what transformers.js's `getPastKeyValues`
+ * does internally during `generate()`.
+ */
+async function buildPrefixCache(handle: InferenceHandle, tools: any[]): Promise<PrefixCache> {
+  const { Tensor, DynamicCache } = await import("@huggingface/transformers");
+
+  // Mirror the message shape used by production callers (scripts/infer.ts,
+  // src/server.ts, scripts/eval-exec.ts): `developer` for the system
+  // prompt, then `user` for the actual request. Probe contents must share
+  // NO leading characters — otherwise the tokenizer gives both probes a
+  // shared token at the start of the user-content, and the cached prefix
+  // bleeds into territory that varies at call time, causing a spurious
+  // mismatch against real user messages.
+  const probeA = [
+    { role: "developer", content: SYSTEM_MSG },
+    { role: "user", content: "X" },
+  ];
+  const probeB = [
+    { role: "developer", content: SYSTEM_MSG },
+    { role: "user", content: "Y" },
+  ];
+  const encA = handle.tokenizer.apply_chat_template(probeA, {
+    tools,
+    add_generation_prompt: true,
+    return_dict: true,
+    return_tensors: "pt",
+  });
+  const encB = handle.tokenizer.apply_chat_template(probeB, {
+    tools,
+    add_generation_prompt: true,
+    return_dict: true,
+    return_tensors: "pt",
+  });
+
+  const idsA = encA.input_ids.data as BigInt64Array;
+  const idsB = encB.input_ids.data as BigInt64Array;
+  let prefixLen = 0;
+  while (
+    prefixLen < idsA.length &&
+    prefixLen < idsB.length &&
+    idsA[prefixLen] === idsB[prefixLen]
+  ) {
+    prefixLen++;
+  }
+  if (prefixLen < 100) {
+    throw new Error(
+      `Prefix probe unexpectedly short (${prefixLen} tokens) — system message or tools list may be empty`,
+    );
+  }
+
+  const prefixIds = idsA.slice(0, prefixLen);
+  const prefixIdsTensor = new Tensor("int64", prefixIds, [1, prefixLen]);
+  const prefixMask = new Tensor("int64", new BigInt64Array(prefixLen).fill(1n), [1, prefixLen]);
+
+  const prefixOut = (await (handle.model as any)({
+    input_ids: prefixIdsTensor,
+    attention_mask: prefixMask,
+    use_cache: true,
+  })) as any;
+
+  const pkvs: Record<string, any> = Object.create(null);
+  for (const name in prefixOut) {
+    if (name.startsWith("present.")) {
+      const newName = name.replace("present", "past_key_values");
+      pkvs[newName] = prefixOut[name];
+    }
+  }
+  const prefixKV = new DynamicCache(pkvs);
+
+  return {
+    prefixIds,
+    prefixKV,
+    prefixLen,
+    toolsHash: hashTools(tools),
   };
 }
 
@@ -157,6 +277,12 @@ export async function selectTools(
 
 /**
  * Run generation: apply chat template, generate tokens, decode output.
+ *
+ * Uses KV cache reuse across calls — the stable system+tools prefix is
+ * prefilled once and reused on every call, skipping ~1.7s on our
+ * ~1050-token prompts. If the current prompt's tokens don't match the
+ * cached prefix exactly (e.g. tools changed, or some unexpected input
+ * variation), falls back to full prefill and logs a warning.
  */
 export async function generate(
   messages: Array<{ role: string; content: string }>,
@@ -165,10 +291,18 @@ export async function generate(
   maxNewTokens = 256,
 ): Promise<GenerateResult> {
   // Per-phase timing is only computed when PROFILE=1 is set in the env
-  // (the zero-cost default path just measures model.generate). Single
-  // warm turn with PROFILE=1 is enough to see where the latency lives.
+  // (the zero-cost default path just measures model.generate).
   const profile = process.env.PROFILE === "1";
   const t0 = profile ? performance.now() : 0;
+
+  const currentHash = hashTools(tools);
+  if (!handle.prefixCache || handle.prefixCache.toolsHash !== currentHash) {
+    const buildStart = performance.now();
+    handle.prefixCache = await buildPrefixCache(handle, tools);
+    console.error(
+      `[kv-cache] built prefix: ${handle.prefixCache.prefixLen} tokens in ${(performance.now() - buildStart).toFixed(0)}ms`,
+    );
+  }
 
   const inputs = handle.tokenizer.apply_chat_template(messages, {
     tools,
@@ -178,17 +312,57 @@ export async function generate(
   });
 
   const t1 = profile ? performance.now() : 0;
+
+  const fullIds = inputs.input_ids.data as BigInt64Array;
+  const { prefixIds, prefixKV, prefixLen } = handle.prefixCache;
+
+  // Byte-for-byte verification that the real prompt begins with our
+  // cached prefix. Tokenizer-boundary merging or unexpected system-
+  // message variation could theoretically shift tokens; we reject those
+  // cases rather than silently produce wrong output.
+  let matchesPrefix = fullIds.length > prefixLen;
+  if (matchesPrefix) {
+    for (let i = 0; i < prefixLen; i++) {
+      if (fullIds[i] !== prefixIds[i]) {
+        matchesPrefix = false;
+        break;
+      }
+    }
+  }
+
   const start = performance.now();
-  const outputTokens = await handle.model.generate({
-    ...inputs,
-    max_new_tokens: maxNewTokens,
-    do_sample: false,
-  });
+  let outputTokens: any;
+  let effectivePromptLen: number;
+
+  if (matchesPrefix) {
+    const { Tensor } = await import("@huggingface/transformers");
+    const deltaLen = fullIds.length - prefixLen;
+    const deltaIds = new Tensor("int64", fullIds.slice(prefixLen), [1, deltaLen]);
+    outputTokens = await handle.model.generate({
+      input_ids: deltaIds,
+      past_key_values: prefixKV,
+      max_new_tokens: maxNewTokens,
+      do_sample: false,
+    });
+    effectivePromptLen = deltaLen;
+  } else {
+    console.error(
+      "[kv-cache] prompt does not match cached prefix — full-prefill fallback",
+    );
+    outputTokens = await handle.model.generate({
+      ...inputs,
+      max_new_tokens: maxNewTokens,
+      do_sample: false,
+    });
+    effectivePromptLen = inputs.input_ids.dims[1];
+  }
+
   const latencyMs = performance.now() - start;
   const t2 = profile ? performance.now() : 0;
 
-  const promptLength = inputs.input_ids.dims[1];
-  const generated = outputTokens.slice(null, [promptLength, null]);
+  // `outputTokens` length = effectivePromptLen + generated tokens. Slice
+  // off the prompt portion regardless of which path we took.
+  const generated = outputTokens.slice(null, [effectivePromptLen, null]);
   const output = handle.tokenizer.decode(generated[0], {
     skip_special_tokens: false,
   });
@@ -199,11 +373,12 @@ export async function generate(
   const t4 = profile ? performance.now() : 0;
 
   if (profile) {
-    const promptTokens = inputs.input_ids.dims[1];
+    const promptTokens = fullIds.length;
     const generatedTokens = generated.dims[1];
     const fmt = (ms: number) => ms.toFixed(0).padStart(6) + "ms";
+    const cacheState = matchesPrefix ? "reused" : "fallback";
     console.error(
-      `[profile] tokenize=${fmt(t1 - t0)} generate=${fmt(t2 - t1)} decode=${fmt(t3 - t2)} parse=${fmt(t4 - t3)} total=${fmt(t4 - t0)} | prompt=${promptTokens} gen=${generatedTokens} tok/s=${((generatedTokens / (t2 - t1)) * 1000).toFixed(1)}`,
+      `[profile] tokenize=${fmt(t1 - t0)} generate=${fmt(t2 - t1)} decode=${fmt(t3 - t2)} parse=${fmt(t4 - t3)} total=${fmt(t4 - t0)} | prompt=${promptTokens} gen=${generatedTokens} tok/s=${((generatedTokens / (t2 - t1)) * 1000).toFixed(1)} | kv=${cacheState}`,
     );
   }
 
