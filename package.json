@@ -18,6 +18,7 @@
     "release": "bun scripts/release.ts",
     "sweep": "bun scripts/sweep.ts",
     "train": "bun scripts/train.ts",
+    "watch": "bun scripts/watch.ts",
     "push": "bun scripts/push-lora.ts",
     "convert": "bun scripts/convert.ts",
     "infer": "bun scripts/infer.ts",

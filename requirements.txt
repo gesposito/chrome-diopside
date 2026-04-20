@@ -67,6 +67,7 @@ filelock==3.25.2
     #   diffusers
     #   huggingface-hub
     #   torch
+    #   transformers
     #   unsloth-zoo
 frozenlist==1.8.0
     # via
@@ -87,7 +88,7 @@ hf-transfer==0.1.9
     # via
     #   unsloth
     #   unsloth-zoo
-hf-xet==1.4.3 ; platform_machine == 'AMD64' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64'
+hf-xet==1.4.3 ; platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64'
     # via huggingface-hub
 httpcore==1.0.9
     # via httpx
@@ -95,8 +96,7 @@ httpx==0.28.1
     # via
     #   datasets
     #   diffusers
-    #   huggingface-hub
-huggingface-hub==1.10.1
+huggingface-hub==0.36.2
     # via
     #   accelerate
     #   datasets
@@ -262,6 +262,8 @@ requests==2.33.1
     #   chrome-diopside
     #   datasets
     #   diffusers
+    #   huggingface-hub
+    #   transformers
     #   wandb
 rich==15.0.0
     # via typer
@@ -314,7 +316,7 @@ tqdm==4.67.3
     #   transformers
     #   unsloth
     #   unsloth-zoo
-transformers==5.5.0
+transformers==4.57.6
     # via
     #   chrome-diopside
     #   peft
@@ -329,7 +331,7 @@ triton==3.6.0 ; 'linux' in sys_platform or sys_platform == 'linux'
     #   unsloth-zoo
 triton-windows==3.6.0.post26 ; (platform_machine == 'AMD64' and sys_platform == 'win32') or (platform_machine == 'x86_64' and sys_platform == 'win32')
     # via unsloth
-trl==0.24.0
+trl==0.22.2
     # via
     #   chrome-diopside
     #   unsloth
@@ -337,10 +339,7 @@ trl==0.24.0
 typeguard==4.5.1
     # via tyro
 typer==0.24.1
-    # via
-    #   huggingface-hub
-    #   transformers
-    #   unsloth
+    # via unsloth
 typing-extensions==4.15.0
     # via
     #   aiosignal

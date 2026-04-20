@@ -33,15 +33,23 @@ os.environ.setdefault("OMP_NUM_THREADS", "4")
 os.environ.setdefault("MKL_NUM_THREADS", "4")
 os.environ.setdefault("HF_DATASETS_NUM_PROC", "4")
 
+# Import unsloth BEFORE trl/transformers/peft so it can patch trl's
+# `SFTTrainer.__init__` (injects a `tokenizer=None` kwarg that forwards to
+# `processing_class`, among other patches). If trl is imported first, our
+# local `SFTTrainer` reference is the unpatched one and
+# `tokenizer=tokenizer` fails with `TypeError: unexpected keyword argument
+# 'tokenizer'`. See unsloth/models/rl.py:~777 for the patching logic.
+# Unsloth itself emits a warning at import time if this order is wrong.
+import unsloth  # noqa: F401 — load-bearing import-order dependency
+from unsloth import FastLanguageModel
+from unsloth.chat_templates import train_on_responses_only
+
 import torch
+import wandb
 from datasets import Dataset
 from huggingface_hub import HfApi, login
 from transformers import EarlyStoppingCallback, TrainerCallback
 from trl import SFTConfig, SFTTrainer
-from unsloth import FastLanguageModel
-from unsloth.chat_templates import train_on_responses_only
-
-import wandb
 
 
 class MemoryLoggingCallback(TrainerCallback):
@@ -961,7 +969,6 @@ def train_model(params: dict):
         lr_scheduler_type=resolved["lr_scheduler_type"],
         seed=resolved["seed"],
         report_to="wandb",
-        dataset_num_proc=2,
         max_length=max_seq_length,
     )
 
