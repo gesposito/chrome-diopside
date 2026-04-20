@@ -18725,1084 +18725,6 @@
   [
     {
       "role": "user",
-      "content": "open a new tab"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "about:blank"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open google in a new tab"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://www.google.com"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "launch a new window with youtube"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://www.youtube.com",
-              "newWindow": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open https://github.com in the background"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://github.com",
-              "background": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "create a blank tab"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "about:blank"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open amazon in a new window"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://www.amazon.com",
-              "newWindow": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a 1280 by 720 tab with reddit"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://www.reddit.com",
-              "width": 1280,
-              "height": 720
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "can you open twitter in a new tab without focusing it"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://www.twitter.com",
-              "background": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a maximized window with netflix"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://www.netflix.com",
-              "newWindow": true,
-              "windowState": "maximized"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a new tab at position 100 200 with size 800 600"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "about:blank",
-              "left": 100,
-              "top": 200,
-              "width": 800,
-              "height": 600
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open wikipedia in fullscreen"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://www.wikipedia.org",
-              "windowState": "fullscreen"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a hidden tab with https://example.com"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://example.com",
-              "hidden": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open stackoverflow in background tab"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://www.stackoverflow.com",
-              "background": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a new minimized window"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "about:blank",
-              "newWindow": true,
-              "windowState": "minimized"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a tab with 1920 by 1080 resolution"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "about:blank",
-              "width": 1920,
-              "height": 1080
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "go to https://news.ycombinator.com in a new tab"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://news.ycombinator.com"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open facebook and focus on it"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://www.facebook.com",
-              "focus": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a new tab with linkedin in the top left corner"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://www.linkedin.com",
-              "left": 0,
-              "top": 0
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a 400 by 600 window with instagram"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://www.instagram.com",
-              "width": 400,
-              "height": 600,
-              "newWindow": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a tab for me"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "about:blank"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open https://docs.google.com in a background window"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://docs.google.com",
-              "newWindow": true,
-              "background": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a new tab positioned at 500 300"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "about:blank",
-              "left": 500,
-              "top": 300
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open spotify in a new window and maximize it"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://www.spotify.com",
-              "newWindow": true,
-              "windowState": "maximized"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a tab with size 1024 by 768"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "about:blank",
-              "width": 1024,
-              "height": 768
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open https://mail.google.com without switching to it"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://mail.google.com",
-              "background": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a new page for testing"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "about:blank"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open twitch in a fullscreen window"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://www.twitch.tv",
-              "newWindow": true,
-              "windowState": "fullscreen"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a tab at x 200 y 150 sized 1366 768"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "about:blank",
-              "left": 200,
-              "top": 150,
-              "width": 1366,
-              "height": 768
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a new hidden background tab"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "about:blank",
-              "background": true,
-              "hidden": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open https://www.nytimes.com and bring it to focus"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://www.nytimes.com",
-              "focus": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a small 320 by 480 tab for mobile testing"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "about:blank",
-              "width": 320,
-              "height": 480
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "new tab please"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "about:blank"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open discord in a new window in the background"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://www.discord.com",
-              "newWindow": true,
-              "background": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a tab positioned at 0 0 with 1440 900 dimensions"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "about:blank",
-              "left": 0,
-              "top": 0,
-              "width": 1440,
-              "height": 900
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open https://www.github.com/explore and focus the tab"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://www.github.com/explore",
-              "focus": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a minimized blank window"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "about:blank",
-              "newWindow": true,
-              "windowState": "minimized"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a new tab with https://www.bbc.com/news"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://www.bbc.com/news"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a tab for me in the background with no focus"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "about:blank",
-              "background": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a 2560 by 1440 window with figma"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://www.figma.com",
-              "width": 2560,
-              "height": 1440,
-              "newWindow": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open https://localhost:3000 in a new tab"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://localhost:3000"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a tab at position 50 50 with width 900 and height 700"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "about:blank",
-              "left": 50,
-              "top": 50,
-              "width": 900,
-              "height": 700
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a hidden tab and don't show it"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "about:blank",
-              "hidden": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open https://www.dropbox.com in a normal window"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://www.dropbox.com",
-              "newWindow": true,
-              "windowState": "normal"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a new focused tab with google maps"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://maps.google.com",
-              "focus": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a tab that is 1280 wide and 800 tall at position 300 100"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "about:blank",
-              "left": 300,
-              "top": 100,
-              "width": 1280,
-              "height": 800
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open slack in a new window without focusing it"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://www.slack.com",
-              "newWindow": true,
-              "background": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a tab"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "about:blank"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a new window with zoom at 600 by 400"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://www.zoom.us",
-              "newWindow": true,
-              "width": 600,
-              "height": 400
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open https://www.apple.com and make it fullscreen"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "https://www.apple.com",
-              "windowState": "fullscreen"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "open a blank page in a new window and focus it"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Target.createTarget",
-            "arguments": {
-              "url": "about:blank",
-              "newWindow": true,
-              "focus": true
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "switch to this tab"
     },
     {
@@ -30196,6 +29118,1114 @@
               "paperHeight": 11.69,
               "displayHeaderFooter": true,
               "printBackground": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open a new tab"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "about:blank"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open https://github.com in a new tab"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://github.com"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "create a new page"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "about:blank"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open google.com in the background"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://google.com",
+              "background": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open a new window with youtube"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://youtube.com",
+              "newWindow": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "launch reddit in a new window fullscreen"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://reddit.com",
+              "newWindow": true,
+              "windowState": "fullscreen"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open twitter fullscreen"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://twitter.com",
+              "newWindow": true,
+              "windowState": "fullscreen"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open a blank tab in the background"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "about:blank",
+              "background": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open https://news.ycombinator.com in a maximized window"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://news.ycombinator.com",
+              "newWindow": true,
+              "windowState": "maximized"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open a new tab at position 100, 200 with size 1280 by 720"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "about:blank",
+              "newWindow": true,
+              "left": 100,
+              "top": 200,
+              "width": 1280,
+              "height": 720
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open wikipedia in a 1920x1080 window"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://wikipedia.org",
+              "newWindow": true,
+              "width": 1920,
+              "height": 1080
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "can you open a new tab with amazon?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://amazon.com"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open stackoverflow.com in the background please"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://stackoverflow.com",
+              "background": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open a minimized window with about:blank"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "about:blank",
+              "newWindow": true,
+              "windowState": "minimized"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open facebook in a new window positioned at 0 0 sized 800x600"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://facebook.com",
+              "newWindow": true,
+              "left": 0,
+              "top": 0,
+              "width": 800,
+              "height": 600
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "new tab"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "about:blank"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open https://docs.python.org in the background"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://docs.python.org",
+              "background": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open a new window for https://slack.com maximized"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://slack.com",
+              "newWindow": true,
+              "windowState": "maximized"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "can you open a tab for me with spotify web player?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://open.spotify.com"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open https://figma.com in a 1440x900 window at position 50, 50"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://figma.com",
+              "newWindow": true,
+              "width": 1440,
+              "height": 900,
+              "left": 50,
+              "top": 50
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "launch a new tab with gmail"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://mail.google.com"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open https://notion.so in a new background tab"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://notion.so",
+              "background": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open linkedin in a normal window"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://linkedin.com",
+              "newWindow": true,
+              "windowState": "normal"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open a new tab with https://vercel.com and focus it"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://vercel.com",
+              "focus": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open https://trello.com in a window that's 1024 pixels wide and 768 tall"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://trello.com",
+              "newWindow": true,
+              "width": 1024,
+              "height": 768
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open a new hidden tab with about:blank"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "about:blank",
+              "hidden": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open https://codepen.io in a new window at 200, 100"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://codepen.io",
+              "newWindow": true,
+              "left": 200,
+              "top": 100
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open dropbox.com in the background without focusing"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://dropbox.com",
+              "background": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open a fullscreen new window with netflix"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://netflix.com",
+              "newWindow": true,
+              "windowState": "fullscreen"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "create a blank page in a new window"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "about:blank",
+              "newWindow": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open https://github.com/explore in a 1366x768 window"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://github.com/explore",
+              "newWindow": true,
+              "width": 1366,
+              "height": 768
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "please open a new tab with maps.google.com"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://maps.google.com"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open twitch in a maximized new window"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://twitch.tv",
+              "newWindow": true,
+              "windowState": "maximized"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open a tab for https://calendar.google.com and keep it in background"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://calendar.google.com",
+              "background": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open https://jira.atlassian.com in a window at top left corner sized 1280 by 800"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://jira.atlassian.com",
+              "newWindow": true,
+              "left": 0,
+              "top": 0,
+              "width": 1280,
+              "height": 800
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open a new tab"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "about:blank"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open https://medium.com in a new window"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://medium.com",
+              "newWindow": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "navigate to https://dev.to in the background"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://dev.to",
+              "background": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open zoom.us fullscreen in a new window"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://zoom.us",
+              "newWindow": true,
+              "windowState": "fullscreen"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open a new tab with https://airtable.com and bring it to focus"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://airtable.com",
+              "focus": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open https://shopify.com in a 1920 by 1080 window placed at 300, 150"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://shopify.com",
+              "newWindow": true,
+              "width": 1920,
+              "height": 1080,
+              "left": 300,
+              "top": 150
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open a hidden new tab"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "about:blank",
+              "hidden": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open discord.com in a new minimized window"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://discord.com",
+              "newWindow": true,
+              "windowState": "minimized"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open a new tab with https://stripe.com without switching to it"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://stripe.com",
+              "background": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open https://canva.com in a 1600x900 window"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://canva.com",
+              "newWindow": true,
+              "width": 1600,
+              "height": 900
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open a new window with https://linear.app positioned at 500 200"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://linear.app",
+              "newWindow": true,
+              "left": 500,
+              "top": 200
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "create a new tab for https://cloudflare.com"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://cloudflare.com"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open https://tailwindcss.com in a maximized window please"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://tailwindcss.com",
+              "newWindow": true,
+              "windowState": "maximized"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open a new background tab with https://npmjs.com"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://npmjs.com",
+              "background": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open https://excalidraw.com in a new window sized 1280x720 at position 100 by 80"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "https://excalidraw.com",
+              "newWindow": true,
+              "width": 1280,
+              "height": 720,
+              "left": 100,
+              "top": 80
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "open a blank new tab and focus on it"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Target.createTarget",
+            "arguments": {
+              "url": "about:blank",
+              "focus": true
             }
           }
         }

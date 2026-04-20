@@ -478,7 +478,18 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
     paramHints:
       "url: the URL to open (use 'about:blank' for empty tab). " +
       "background: true to open in background, false to focus. " +
-      "newWindow: true for new window, false for new tab.",
+      "newWindow: true for new window, false for new tab. " +
+      "left / top: window position (requires newWindow:true). " +
+      "width / height: window size (requires newWindow:true). " +
+      "windowState: 'fullscreen' | 'maximized' | 'minimized' | 'normal' (requires newWindow:true).",
+    constraint:
+      "CDP HARD RULE: whenever `windowState`, `left`, `top`, `width`, or `height` is set, " +
+      "`newWindow: true` MUST also be set — CDP rejects the call otherwise with " +
+      "'Target position/window-state can only be set for new windows'. " +
+      "If the user is positioning, sizing, or fullscreening the tab (e.g. 'open X fullscreen', " +
+      "'open a tab at X,Y with W×H', 'open X in a maximized window'), they are implicitly asking " +
+      "for a NEW WINDOW, not a new tab — emit `newWindow: true` in arguments. " +
+      "A bare 'open a new tab' or 'open X in the background' does NOT need newWindow.",
   },
 };
 
