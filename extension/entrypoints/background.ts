@@ -70,9 +70,13 @@ export default defineBackground(() => {
 });
 
 interface PanelMessage {
-  kind: "connect" | "user-text";
+  kind: "connect" | "user-text" | "transcribe";
   text?: string;
   msgId?: string;
+  /** For `transcribe`: request correlation id — server echoes it in the response. */
+  id?: string;
+  /** For `transcribe`: base64 of a Float32 mono 16 kHz PCM buffer. */
+  audioBase64?: string;
 }
 
 interface ServerMessage {
@@ -106,7 +110,28 @@ class Session {
       void this.connect();
     } else if (msg.kind === "user-text" && msg.text) {
       void this.handleUserText(msg.text, msg.msgId);
+    } else if (msg.kind === "transcribe" && msg.id && msg.audioBase64) {
+      this.forwardTranscribe(msg.id, msg.audioBase64);
     }
+  }
+
+  /**
+   * Relay a transcribe request from the panel to the server. The
+   * server's `transcription` / `transcription-error` reply is carried
+   * back to the panel by the default forwarding path in
+   * `handleServerMessage` (anything that isn't a `cdp-call` is
+   * forwarded verbatim).
+   */
+  private forwardTranscribe(id: string, audioBase64: string): void {
+    if (!this.ws) {
+      this.postToPanel({
+        type: "transcription-error",
+        id,
+        message: "not connected — click connect first",
+      });
+      return;
+    }
+    this.ws.send(JSON.stringify({ type: "transcribe", id, audioBase64 }));
   }
 
   // ── Lifecycle ────────────────────────────────────────────────────────────

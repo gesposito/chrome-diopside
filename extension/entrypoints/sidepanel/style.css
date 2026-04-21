@@ -233,3 +233,25 @@ header h1 {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.mic.mic-recording {
+  background: #fee;
+  border-color: #dc2626;
+  color: #dc2626;
+  animation: mic-pulse 1.2s ease-in-out infinite;
+}
+
+.mic.mic-transcribing {
+  background: #f0f0f0;
+  color: #666;
+}
+
+.mic.mic-error {
+  background: #fef3c7;
+  border-color: #d97706;
+}
+
+@keyframes mic-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
+  50% { box-shadow: 0 0 0 4px rgba(220, 38, 38, 0); }
+}

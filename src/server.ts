@@ -31,6 +31,7 @@ import {
 import { loadRelease } from "./releases.ts";
 import { groundToolCall } from "./grounding.ts";
 import { splitIntoSteps } from "./split-prompt.ts";
+import { transcribe as whisperTranscribe } from "./whisper.ts";
 import type { CdpAdapter } from "./cdp/adapter.ts";
 import { webviewAdapter } from "./cdp/webview.ts";
 import { remoteAdapter } from "./cdp/remote.ts";
@@ -211,6 +212,15 @@ type ClientMessage =
       id: number;
       result?: unknown;
       error?: string;
+    }
+  | {
+      // Mono 16 kHz Float32 PCM, base64-encoded as raw little-endian f32
+      // bytes (4 bytes/sample). The extension decodes the MediaRecorder
+      // blob to Float32Array itself, base64's the backing buffer, and
+      // ships it here — server responds with `transcription` / `transcription-error`.
+      type: "transcribe";
+      id: string;
+      audioBase64: string;
     };
 
 function send(ws: { send(data: string): unknown }, payload: Record<string, unknown>): void {
@@ -457,6 +467,29 @@ async function executeCall(
   return result;
 }
 
+async function handleTranscribe(
+  ws: { send(data: string): unknown },
+  msg: { type: "transcribe"; id: string; audioBase64: string },
+): Promise<void> {
+  try {
+    // base64 → Uint8Array → Float32Array (reinterpret the bytes as f32 LE).
+    // The extension sends the raw `Float32Array.buffer` as base64 so the
+    // bytes line up directly; no resampling or format coercion here.
+    const bytes = Buffer.from(msg.audioBase64, "base64");
+    const audio = new Float32Array(
+      bytes.buffer,
+      bytes.byteOffset,
+      bytes.byteLength / 4,
+    );
+    const text = await whisperTranscribe(audio);
+    send(ws, { type: "transcription", id: msg.id, text });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error(`[whisper] transcribe error (id=${msg.id}):`, err);
+    send(ws, { type: "transcription-error", id: msg.id, message });
+  }
+}
+
 async function handleWsMessage(
   ws: { send(data: string): unknown; data: WsSession },
   raw: string,
@@ -484,6 +517,9 @@ async function handleWsMessage(
       // Proxy adapter is waiting on this id. Route to it; no-op if there's
       // no proxy responder (e.g. the session uses webview/remote adapters).
       ws.data.proxyResponder?.(msg);
+      return;
+    case "transcribe":
+      await handleTranscribe(ws, msg);
       return;
     default:
       send(ws, {

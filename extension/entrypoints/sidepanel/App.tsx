@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 
 import { PanelConnection } from "../../lib/panel-connection.ts";
 import { WsChatTransport } from "../../lib/ws-transport.ts";
+import { startRecording, type Recorder } from "../../lib/mic-recorder.ts";
+import { VoiceTranscriber, blobToFloat32Mono16k } from "../../lib/voice.ts";
 import type {
   ChromeDiopsideUIMessage,
   ExecutionData,
@@ -43,6 +45,7 @@ function App() {
   // and existing subscribers stay wired.
   const [conn] = useState(() => new PanelConnection("cdp-diopside"));
   const [transport] = useState(() => new WsChatTransport(conn));
+  const [voice] = useState(() => new VoiceTranscriber(conn));
 
   const {
     messages,
@@ -50,6 +53,78 @@ function App() {
     status: chatStatus,
     error,
   } = useChat<ChromeDiopsideUIMessage>({ transport });
+
+  // ── Voice input ──────────────────────────────────────────────────────
+  // Click-to-toggle: first click opens mic → records; second click stops
+  // → decodes locally to 16 kHz Float32 mono → ships to server-side
+  // Whisper over the existing WS → populates the text input. Mic
+  // permission is gated by `permission.html` (opened as a full tab) on
+  // first use because side-panel contexts can't surface the native
+  // permission UI themselves.
+  type MicState = "idle" | "recording" | "transcribing" | "error";
+  const [micState, setMicState] = useState<MicState>("idle");
+  const [micError, setMicError] = useState<string | null>(null);
+  const recorderRef = useRef<Recorder | null>(null);
+  const MAX_RECORD_MS = 30_000;
+
+  const openPermissionTab = () => {
+    void browser.tabs.create({
+      url: browser.runtime.getURL("/permission.html"),
+    });
+  };
+
+  const startMic = async () => {
+    setMicError(null);
+    try {
+      const rec = await startRecording();
+      recorderRef.current = rec;
+      setMicState("recording");
+      // Safety cap — auto-stop at 30s to avoid runaway recordings.
+      setTimeout(() => {
+        if (recorderRef.current === rec && micState !== "transcribing") {
+          void stopMic();
+        }
+      }, MAX_RECORD_MS);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      // The NotAllowedError here means the extension origin doesn't yet
+      // have mic permission — send the user through the full-tab flow.
+      if (err instanceof DOMException && err.name === "NotAllowedError") {
+        setMicState("error");
+        setMicError("Microphone permission needed. Opening permission page…");
+        openPermissionTab();
+      } else {
+        setMicState("error");
+        setMicError(`Could not start microphone: ${msg}`);
+      }
+    }
+  };
+
+  const stopMic = async () => {
+    const rec = recorderRef.current;
+    if (!rec) return;
+    recorderRef.current = null;
+    setMicState("transcribing");
+    try {
+      const blob = await rec.stop();
+      const audio = await blobToFloat32Mono16k(blob);
+      const transcribed = await voice.transcribe(audio);
+      if (transcribed) {
+        setText((prev) => (prev ? `${prev} ${transcribed}` : transcribed));
+      }
+      setMicState("idle");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setMicState("error");
+      setMicError(`Transcription failed: ${msg}`);
+    }
+  };
+
+  const toggleMic = () => {
+    if (micState === "recording") void stopMic();
+    else if (micState === "idle" || micState === "error") void startMic();
+    // transcribing state: ignore clicks until done.
+  };
 
   useEffect(() => {
     const offMsg = conn.onMessage((raw: unknown) => {
@@ -78,9 +153,10 @@ function App() {
     return () => {
       offMsg();
       offDisc();
+      voice.dispose();
       conn.dispose();
     };
-  }, [conn]);
+  }, [conn, voice]);
 
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
@@ -170,7 +246,36 @@ function App() {
         )}
       </div>
 
+      {micError && (
+        <div className="entry entry-error" style={{ margin: "0 12px 8px" }}>
+          <div className="entry-label">mic</div>
+          <div className="entry-body">{micError}</div>
+        </div>
+      )}
+
       <form onSubmit={onSubmit} className="input">
+        <button
+          type="button"
+          className={`mic mic-${micState}`}
+          onClick={toggleMic}
+          disabled={status !== "ready" || micState === "transcribing"}
+          aria-label={
+            micState === "recording"
+              ? "Stop recording"
+              : micState === "transcribing"
+                ? "Transcribing…"
+                : "Start voice input"
+          }
+          title={
+            micState === "recording"
+              ? "Stop"
+              : micState === "transcribing"
+                ? "Transcribing…"
+                : "Voice input"
+          }
+        >
+          {micState === "recording" ? "■" : micState === "transcribing" ? "…" : "🎤"}
+        </button>
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}

@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@ai-sdk/react": "^3.0.170",
+    "@huggingface/transformers": "^4.1.0",
     "ai": "^6.0.168",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"
