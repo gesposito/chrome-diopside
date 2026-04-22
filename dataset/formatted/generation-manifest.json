@@ -2,8 +2,8 @@
   "model": "claude-sonnet-4-6",
   "temperature": 0.7,
   "per_tool_requested": 50,
-  "started_at": "2026-04-20T19:49:16.163Z",
-  "finished_at": "2026-04-20T19:49:49.046Z",
+  "started_at": "2026-04-22T20:09:33.870Z",
+  "finished_at": "2026-04-22T20:10:02.792Z",
   "tools": {
     "Page.navigate": {
       "response_id": "msg_01LnwjiLuE3p5EgaFw45fubH",
@@ -22,11 +22,6 @@
     },
     "Page.handleJavaScriptDialog": {
       "response_id": "msg_015qKpR3u9yFRHoz4rrcCCQS",
-      "kept": 50,
-      "dropped": 0
-    },
-    "Input.dispatchKeyEvent": {
-      "response_id": "msg_011viF531S13iJq99rQWAero",
       "kept": 50,
       "dropped": 0
     },
@@ -115,11 +110,6 @@
       "kept": 51,
       "dropped": 0
     },
-    "Input.dispatchMouseEvent": {
-      "response_id": "msg_01QvkmnEQGogoCg1UwcQ2h5Q",
-      "kept": 50,
-      "dropped": 0
-    },
     "Emulation.setEmulatedMedia": {
       "response_id": "msg_012Q6SfezzZvzCeTRDMYnQuV",
       "kept": 50,
@@ -143,6 +133,16 @@
     "Target.createTarget": {
       "response_id": "msg_01Bf43CvdGb9ZNwMgRbphp76",
       "kept": 51,
+      "dropped": 0
+    },
+    "Input.dispatchMouseEvent": {
+      "response_id": "msg_01Afqgq5YdnqLyXVVs4M2zPc",
+      "kept": 51,
+      "dropped": 0
+    },
+    "Input.dispatchKeyEvent": {
+      "response_id": "msg_01KXeS6akW2867UjmPCoecV5",
+      "kept": 50,
       "dropped": 0
     }
   }

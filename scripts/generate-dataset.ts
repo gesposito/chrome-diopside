@@ -119,6 +119,14 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "hover over the help icon",
       "click the next page arrow",
       "click the 'Add to cart' button",
+      // "press"/"hit" on a page element is still a mouse click — distinct
+      // from pressing a keyboard key. Seeding these phrasings keeps the
+      // model from overfitting "press" → Input.dispatchKeyEvent.
+      "press the login button",
+      "press the Submit button",
+      "press the 'AI Mode' button",
+      "hit the play button",
+      "hit the Save link",
       // Coordinate-explicit fallbacks (keep for dev/testing workflows).
       "click at position 350, 200",
       "right-click at 100, 500",
@@ -140,9 +148,11 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "Vary the coordinates across examples.",
     constraint:
       "Use this tool WHENEVER the user asks to click, tap, hover, right-click, " +
-      "or double-click ANYTHING on the page — whether they specify exact " +
-      "coordinates or describe the target by name ('the login button', " +
-      "'the comments link', 'the X icon'). " +
+      "double-click, OR press/hit a NAMED PAGE ELEMENT on the page — whether they " +
+      "specify exact coordinates or describe the target by name ('the login button', " +
+      "'the comments link', 'the X icon', 'the AI Mode button'). " +
+      "'press/hit the <X> button|link|icon|tab' is ALWAYS this tool, never " +
+      "Input.dispatchKeyEvent — page elements are not keyboard keys. " +
       "Do NOT route element-targeted clicks to Page.handleJavaScriptDialog " +
       "(that's only for accept/dismiss on dialogs) or Page.navigateToHistoryEntry " +
       "(that's only for back/forward history). " +
@@ -165,11 +175,17 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "type: 'keyDown' or 'keyUp'. " +
       "key: the key name ('Enter', 'Tab', 'Escape', 'ArrowDown', 'Backspace', etc). " +
       "code: the physical key code ('Enter', 'Tab', 'Escape', 'ArrowDown', etc). " +
+      "key and code MUST be valid KeyboardEvent values — never a page element's " +
+      "label (e.g. 'AI Mode', 'Submit', 'Login'). " +
       "Only include key, code, and type. Don't add windowsVirtualKeyCode or other low-level fields.",
     constraint:
-      "ANY message naming a specific key (Enter, Escape, Tab, spacebar, Insert, Page Up/Down, arrow keys, function keys, etc.) is this tool, " +
+      "ANY message naming a specific KEYBOARD KEY (Enter, Escape, Tab, spacebar, Insert, Page Up/Down, arrow keys, function keys, letter/digit keys, etc.) is this tool, " +
       "INCLUDING when a dialog is mentioned — 'press Escape to close the dialog' is this tool, not Page.handleJavaScriptDialog. " +
       "Only accept/dismiss-style dialog responses WITHOUT a named key (e.g. 'dismiss the alert') are Page.handleJavaScriptDialog. " +
+      "CRITICAL: 'press/hit the <X> button|link|icon|tab' is NEVER this tool — " +
+      "those name PAGE ELEMENTS, not keyboard keys. Route them to " +
+      "Input.dispatchMouseEvent. Only route here when the named token is a " +
+      "standard KeyboardEvent value (Enter, Tab, Escape, ArrowDown, F5, etc.). " +
       "Do NOT generate messages that only specify text content (e.g. 'type hello') — those are Input.insertText.",
   },
   "Input.insertText": {
