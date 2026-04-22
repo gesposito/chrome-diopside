@@ -31,10 +31,25 @@ import type {
 
 type Status = "idle" | "connecting" | "ready" | "error";
 
+/**
+ * Where the CDP session runs.
+ *   - "local":  chrome.debugger attached to the user's active tab.
+ *   - "kernel": remote browser spun up on kernel.sh by the server; no local
+ *               debugger attachment. See ~/.claude/plans/kernel-integration.md.
+ */
+type Backend = "local" | "kernel";
+
+/** Persisted preference key in browser.storage.local. */
+const BACKEND_STORAGE_KEY = "chromeDiopside.backend";
+
 type ControlMessage = {
   type: string;
   msgId?: string;
   message?: string;
+  target?: string;
+  /** Populated on kernel `ready` replies. */
+  liveViewUrl?: string | null;
+  sessionId?: string | null;
   [key: string]: unknown;
 };
 
@@ -42,7 +57,48 @@ function App() {
   const [text, setText] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [attachError, setAttachError] = useState<string | null>(null);
+  const [backend, setBackend] = useState<Backend>("local");
+  const [liveViewUrl, setLiveViewUrl] = useState<string | null>(null);
+  // Tab we previously opened for the *current* `liveViewUrl`. Cleared on URL
+  // change so a fresh kernel session always opens a new tab (the old URL's
+  // JWT is dead anyway — reusing the tab would just show an error page).
+  const [liveViewTabId, setLiveViewTabId] = useState<number | null>(null);
   const logRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setLiveViewTabId(null);
+  }, [liveViewUrl]);
+
+  const openLiveView = async () => {
+    if (!liveViewUrl) return;
+    // Reuse the previously-opened tab if the user hasn't closed it;
+    // falling back to a new tab when `tabs.update` throws (tab gone).
+    if (liveViewTabId !== null) {
+      try {
+        await browser.tabs.update(liveViewTabId, { active: true });
+        return;
+      } catch {
+        // Tab was closed — open a fresh one below.
+      }
+    }
+    const tab = await browser.tabs.create({ url: liveViewUrl, active: true });
+    if (tab.id !== undefined) setLiveViewTabId(tab.id);
+  };
+
+  // Load the last-used backend so the selector remembers across panel reloads.
+  // MV3 panels can unmount at any time; persisting to storage keeps the
+  // toggle coherent with the server's actual session state on reopen.
+  useEffect(() => {
+    void browser.storage.local.get(BACKEND_STORAGE_KEY).then((result) => {
+      const v = (result as Record<string, unknown>)[BACKEND_STORAGE_KEY];
+      if (v === "kernel" || v === "local") setBackend(v);
+    });
+  }, []);
+
+  const chooseBackend = (b: Backend) => {
+    setBackend(b);
+    void browser.storage.local.set({ [BACKEND_STORAGE_KEY]: b });
+  };
 
   // Connection + transport are stable across renders. The connection
   // survives MV3 worker recycles — `reconnect()` swaps the underlying Port
@@ -157,9 +213,7 @@ function App() {
     setVmError(null);
     setVmState("idle");
     try {
-      const { VoiceMode: VoiceModeCtor } = await import(
-        "../../lib/voice-mode.ts"
-      );
+      const { VoiceMode: VoiceModeCtor } = await import("../../lib/voice-mode.ts");
       if (vmRef.current) return; // concurrent toggle
       const vm = new VoiceModeCtor(voice, {
         onListeningChange: setVmListening,
@@ -225,11 +279,14 @@ function App() {
       if (m.type === "ready") {
         setStatus("ready");
         setAttachError(null);
+        // Kernel-mode ready replies carry the live-view URL (null when the
+        // browser is headless) and the kernel session id (surfaced in the
+        // status line). Local-mode replies don't include these.
+        setLiveViewUrl(typeof m.liveViewUrl === "string" ? m.liveViewUrl : null);
       } else if (m.type === "error") {
         setStatus("error");
-        setAttachError(
-          typeof m.message === "string" ? m.message : "unknown error",
-        );
+        setAttachError(typeof m.message === "string" ? m.message : "unknown error");
+        setLiveViewUrl(null);
       }
     });
     const offDisc = conn.onDisconnect(() => {
@@ -294,8 +351,15 @@ function App() {
     if (conn.isDisconnected) conn.reconnect();
     setStatus("connecting");
     setAttachError(null);
+    setLiveViewUrl(null);
     try {
-      conn.postMessage({ kind: "connect" });
+      conn.postMessage({
+        kind: "connect",
+        backend,
+        // Kernel idle timeout bumped to 10 min; the default 60s kills
+        // sessions between prompts when the user is thinking.
+        kernelOptions: backend === "kernel" ? { timeoutSeconds: 600, stealth: true } : undefined,
+      });
     } catch (err) {
       setStatus("error");
       setAttachError(
@@ -304,21 +368,31 @@ function App() {
     }
   };
 
+  /**
+   * Tear down the current session. We drop the panel Port which triggers
+   * `session.dispose()` in background.ts — that detaches any debugger,
+   * closes the server WS, and the server's `cleanupSession` DELETEs the
+   * kernel browser (if any). A fresh Port is opened immediately so the
+   * next connect doesn't have to wait.
+   */
+  const disconnect = () => {
+    conn.reconnect();
+    setStatus("idle");
+    setAttachError(null);
+    setLiveViewUrl(null);
+  };
+
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const t = text.trim();
-    if (
-      !t ||
-      status !== "ready" ||
-      chatStatus === "streaming" ||
-      chatStatus === "submitted"
-    )
+    if (!t || status !== "ready" || chatStatus === "streaming" || chatStatus === "submitted")
       return;
     void sendMessage({ text: t });
     setText("");
   };
 
   const canConnect = status === "idle" || status === "error";
+  const canDisconnect = status === "ready" || status === "connecting";
   const inFlight = chatStatus === "submitted" || chatStatus === "streaming";
   const sendDisabled = status !== "ready" || !text.trim() || inFlight;
 
@@ -327,6 +401,16 @@ function App() {
       <header>
         <h1>Chrome Diopside</h1>
         <div className="header-right">
+          <select
+            className="backend"
+            value={backend}
+            onChange={(e) => chooseBackend(e.target.value as Backend)}
+            disabled={!canConnect}
+            title={canConnect ? "Where to run CDP commands" : "Disconnect to change target"}
+          >
+            <option value="local">local tab</option>
+            <option value="kernel">kernel.sh</option>
+          </select>
           <button
             type="button"
             className={`voice-mode voice-mode-${vmState}`}
@@ -337,25 +421,43 @@ function App() {
           >
             {vmToggleIcon(vmState)}
           </button>
-          <span className={`status status-${status}`}>
-            {statusLabel(status, chatStatus)}
-          </span>
+          <span className={`status status-${status}`}>{statusLabel(status, chatStatus)}</span>
           {canConnect && (
             <button type="button" className="connect" onClick={connect}>
               {status === "error" ? "reconnect" : "connect"}
             </button>
           )}
+          {canDisconnect && (
+            <button type="button" className="connect" onClick={disconnect}>
+              disconnect
+            </button>
+          )}
         </div>
       </header>
+
+      {liveViewUrl && (
+        <div className="live-view-bar">
+          <span>kernel.sh live view ready</span>
+          <button type="button" className="connect" onClick={() => void openLiveView()}>
+            open in new tab →
+          </button>
+        </div>
+      )}
 
       <div ref={logRef} className="log">
         {messages.length === 0 && !attachError && (
           <div className="empty">
             {status === "idle"
-              ? "Click connect to attach the debugger to the active tab."
+              ? backend === "kernel"
+                ? "Click connect to spin up a remote kernel.sh browser."
+                : "Click connect to attach the debugger to the active tab."
               : status === "connecting"
-                ? "Connecting…"
-                : "Type an instruction below to try it on the current tab."}
+                ? backend === "kernel"
+                  ? "Creating kernel.sh session…"
+                  : "Connecting…"
+                : backend === "kernel"
+                  ? "Type an instruction below to try it on the remote browser."
+                  : "Type an instruction below to try it on the current tab."}
           </div>
         )}
         {messages.map((m) => (
@@ -398,11 +500,7 @@ function App() {
           type="button"
           className={`mic mic-${micState}`}
           onClick={toggleMic}
-          disabled={
-            status !== "ready" ||
-            micState === "transcribing" ||
-            vmState !== "off"
-          }
+          disabled={status !== "ready" || micState === "transcribing" || vmState !== "off"}
           aria-label={
             vmState !== "off"
               ? "Disabled — voice mode is active"
@@ -457,17 +555,11 @@ function MessageBlock({ message }: { message: ChromeDiopsideUIMessage }) {
       {message.parts.map((part, i) => {
         switch (part.type) {
           case "data-prediction":
-            return (
-              <PredictionEntry key={`${message.id}-${i}`} data={part.data} />
-            );
+            return <PredictionEntry key={`${message.id}-${i}`} data={part.data} />;
           case "data-grounding":
-            return (
-              <GroundingEntry key={`${message.id}-${i}`} data={part.data} />
-            );
+            return <GroundingEntry key={`${message.id}-${i}`} data={part.data} />;
           case "data-execution":
-            return (
-              <ExecutionEntry key={`${message.id}-${i}`} data={part.data} />
-            );
+            return <ExecutionEntry key={`${message.id}-${i}`} data={part.data} />;
           default:
             return null;
         }
@@ -497,9 +589,7 @@ function GroundingEntry({ data }: { data: GroundingData }) {
       <div className="entry entry-grounding entry-passthrough">
         <div className="entry-label">
           grounding
-          <span className="entry-meta">
-            passthrough — {data.reason ?? "n/a"}
-          </span>
+          <span className="entry-meta">passthrough — {data.reason ?? "n/a"}</span>
         </div>
       </div>
     );
@@ -521,9 +611,7 @@ function ExecutionEntry({ data }: { data: ExecutionData }) {
     <div className={`entry entry-execution${data.ok ? "" : " entry-error"}`}>
       <CollapsibleEntry
         label="execution"
-        summary={
-          data.ok ? summarizeResult(data.result) : (data.error ?? "failed")
-        }
+        summary={data.ok ? summarizeResult(data.result) : (data.error ?? "failed")}
         meta={`${data.ok ? "ok" : "failed"} · ${data.latencyMs}ms`}
         payload={data.ok ? { result: data.result } : { error: data.error }}
       />
@@ -545,11 +633,7 @@ function CollapsibleEntry({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button
-        type="button"
-        className="entry-head"
-        onClick={() => setOpen((o) => !o)}
-      >
+      <button type="button" className="entry-head" onClick={() => setOpen((o) => !o)}>
         <span className="entry-label">
           {label}
           {meta && <span className="entry-meta">{meta}</span>}
@@ -557,9 +641,7 @@ function CollapsibleEntry({
         <span className="entry-summary">{summary}</span>
         <span className="entry-caret">{open ? "▾" : "▸"}</span>
       </button>
-      {open && (
-        <pre className="entry-body">{JSON.stringify(payload, null, 2)}</pre>
-      )}
+      {open && <pre className="entry-body">{JSON.stringify(payload, null, 2)}</pre>}
     </>
   );
 }
@@ -602,13 +684,7 @@ function asStr(v: unknown): string | undefined {
   return typeof v === "string" ? v : undefined;
 }
 
-type VoiceModeUIState =
-  | "off"
-  | "idle"
-  | "hearing"
-  | "transcribing"
-  | "pending"
-  | "paused";
+type VoiceModeUIState = "off" | "idle" | "hearing" | "transcribing" | "pending" | "paused";
 
 function vmToggleLabel(s: VoiceModeUIState): string {
   switch (s) {
@@ -645,8 +721,7 @@ function vmToggleIcon(s: VoiceModeUIState): string {
 }
 
 function statusLabel(s: Status, chat: string): string {
-  if (s === "ready" && (chat === "submitted" || chat === "streaming"))
-    return "working…";
+  if (s === "ready" && (chat === "submitted" || chat === "streaming")) return "working…";
   switch (s) {
     case "connecting":
       return "connecting…";

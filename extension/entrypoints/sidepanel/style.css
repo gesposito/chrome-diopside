@@ -9,7 +9,10 @@
   --execution: #00aa44;
   --error: #cc3333;
   --ready: #00aa44;
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
 }
 
 * {
@@ -188,8 +191,13 @@ header h1 {
 }
 
 @keyframes pulse {
-  0%, 100% { opacity: 0.2; }
-  50%      { opacity: 1; }
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 .entry-body {
@@ -252,8 +260,13 @@ header h1 {
 }
 
 @keyframes mic-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
-  50% { box-shadow: 0 0 0 4px rgba(220, 38, 38, 0); }
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0);
+  }
 }
 
 /* ── Voice-mode (always-on) header toggle ───────────────────────────── */
@@ -306,4 +319,34 @@ header h1 {
 .voice-mode.voice-mode-paused {
   background: #f3f4f6;
   color: #9ca3af;
+}
+
+/* ── Backend selector + kernel.sh live-view pill ──────────────────── */
+.backend {
+  font: inherit;
+  font-size: 11px;
+  padding: 3px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: white;
+  cursor: pointer;
+}
+
+.backend:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.live-view-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }

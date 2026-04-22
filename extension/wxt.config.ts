@@ -27,7 +27,7 @@ export default defineConfig({
     name: "Chrome Diopside",
     description:
       "Natural-language browser automation via the Chrome Diopside CDP fine-tune + grounding layer.",
-    permissions: ["debugger", "tabs"],
+    permissions: ["debugger", "tabs", "storage"],
     action: {
       default_title: "Open Chrome Diopside side panel",
     },

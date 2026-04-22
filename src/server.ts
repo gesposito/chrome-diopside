@@ -37,6 +37,11 @@ import { webviewAdapter } from "./cdp/webview.ts";
 import { remoteAdapter } from "./cdp/remote.ts";
 import { proxyAdapter, type ProxyAdapter } from "./cdp/proxy.ts";
 import { createBrowser, closeBrowser } from "./browser.ts";
+import {
+  createKernelBrowser,
+  deleteKernelBrowser,
+  type CreateBrowserOptions as KernelOptions,
+} from "./kernel.ts";
 
 const ROOT = join(import.meta.dirname, "..");
 const DEFAULT_MODEL = "gesposito/chrome-diopside-onnx";
@@ -196,10 +201,21 @@ interface WsSession {
    * Non-null iff the adapter is a proxy.
    */
   proxyResponder: null | ((msg: { id: number; result?: unknown; error?: string }) => void);
+  /**
+   * Kernel.sh session_id when this WS's adapter was minted by calling the
+   * Kernel REST API (target: "kernel"). Used to DELETE the remote session
+   * on WS close so we don't leak sessions past the idle timeout.
+   */
+  kernelSessionId: string | null;
 }
 
 type ClientMessage =
-  | { type: "init"; target?: string; initialUrl?: string }
+  | {
+      type: "init";
+      target?: string;
+      initialUrl?: string;
+      kernelOptions?: KernelOptions;
+    }
   | {
       type: "user-text";
       text: string;
@@ -236,14 +252,24 @@ async function cleanupSession(session: WsSession): Promise<void> {
       closeBrowser(session.ownedView);
     } catch {}
   }
+  if (session.kernelSessionId) {
+    // Fire-and-forget DELETE: by the time we're cleaning up, the user is
+    // gone and we don't want to block close. Failures (404, network) are
+    // logged for visibility but can't be surfaced to a disconnected client.
+    const id = session.kernelSessionId;
+    deleteKernelBrowser(id).catch((err: unknown) => {
+      console.error(`[kernel] delete ${id} failed:`, err);
+    });
+  }
   session.adapter = null;
   session.ownedView = null;
   session.proxyResponder = null;
+  session.kernelSessionId = null;
 }
 
 async function handleInit(
   ws: { send(data: string): unknown },
-  msg: { target?: string; initialUrl?: string },
+  msg: { target?: string; initialUrl?: string; kernelOptions?: KernelOptions },
   session: WsSession,
 ): Promise<void> {
   // A re-init on the same connection replaces the previous adapter.
@@ -258,8 +284,22 @@ async function handleInit(
       session.adapter = proxy;
       session.proxyResponder = proxy.handleResponse;
       send(ws, { type: "ready", target: "proxy" });
+    } else if (msg.target === "kernel") {
+      // Server mints a fresh kernel.sh browser (using KERNEL_API_KEY that
+      // stays on the server) and pipes its `cdp_ws_url` into remoteAdapter.
+      // The session_id is tracked so cleanupSession can DELETE it — otherwise
+      // sessions hang until the idle timeout fires.
+      const browser = await createKernelBrowser(msg.kernelOptions);
+      session.kernelSessionId = browser.session_id;
+      session.adapter = await remoteAdapter(browser.cdp_ws_url, { attachToPage: true });
+      send(ws, {
+        type: "ready",
+        target: "kernel",
+        sessionId: browser.session_id,
+        liveViewUrl: browser.browser_live_view_url ?? null,
+      });
     } else if (msg.target && typeof msg.target === "string") {
-      // Remote Chrome reachable via WebSocket CDP endpoint.
+      // Bring-your-own remote CDP URL (headless Chrome in Docker, CI farm, …).
       session.adapter = await remoteAdapter(msg.target);
       send(ws, { type: "ready", target: msg.target });
     } else {
@@ -451,6 +491,12 @@ async function runSubStep(
  * click the press is what mattered anyway, and surfacing the release failure
  * would mask the user-visible success of the press.
  *
+ * Key release: same shape for `Input.dispatchKeyEvent` — the model emits a
+ * bare `keyDown` (or `rawKeyDown`), but SPA key handlers that pair keydown
+ * with keyup (and the browser's own stuck-key tracking) expect a release.
+ * Form submits on Enter fire on keydown so this rarely changes user-visible
+ * behavior, but leaving the key logically held causes flakiness on reuse.
+ *
  * Not applied in `scripts/eval-exec.ts` by default: it'd shift the baseline
  * (both expected and predicted press calls would now have side effects) and
  * require re-running `bun run eval:baseline`. See the note there.
@@ -464,6 +510,12 @@ async function executeCall(
   if (name === "Input.dispatchMouseEvent" && args.type === "mousePressed") {
     await adapter.cdp(name, { ...args, type: "mouseReleased" }).catch(() => {});
   }
+  if (
+    name === "Input.dispatchKeyEvent" &&
+    (args.type === "keyDown" || args.type === "rawKeyDown")
+  ) {
+    await adapter.cdp(name, { ...args, type: "keyUp" }).catch(() => {});
+  }
   return result;
 }
 
@@ -476,11 +528,7 @@ async function handleTranscribe(
     // The extension sends the raw `Float32Array.buffer` as base64 so the
     // bytes line up directly; no resampling or format coercion here.
     const bytes = Buffer.from(msg.audioBase64, "base64");
-    const audio = new Float32Array(
-      bytes.buffer,
-      bytes.byteOffset,
-      bytes.byteLength / 4,
-    );
+    const audio = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
     const text = await whisperTranscribe(audio);
     send(ws, { type: "transcription", id: msg.id, text });
   } catch (err) {
@@ -551,6 +599,7 @@ async function main() {
           adapter: null,
           ownedView: null,
           proxyResponder: null,
+          kernelSessionId: null,
         };
         if (server.upgrade(req, { data: session })) return undefined;
         return new Response("WebSocket upgrade failed", { status: 400 });

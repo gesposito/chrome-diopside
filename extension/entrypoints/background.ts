@@ -69,8 +69,27 @@ export default defineBackground(() => {
   });
 });
 
+/**
+ * Which backend drives the CDP session for this connect. Defaults to "local"
+ * for back-compat.
+ *   - "local": attach chrome.debugger to the user's active tab (proxy flow).
+ *   - "kernel": server mints a remote browser via kernel.sh and drives it
+ *     directly over CDP; no local debugger attachment happens.
+ */
+type Backend = "local" | "kernel";
+
+interface KernelConnectOptions {
+  timeoutSeconds?: number;
+  stealth?: boolean;
+  headless?: boolean;
+}
+
 interface PanelMessage {
   kind: "connect" | "user-text" | "transcribe";
+  /** `connect` only. Defaults to "local". */
+  backend?: Backend;
+  /** `connect` only, kernel backend only. */
+  kernelOptions?: KernelConnectOptions;
   text?: string;
   msgId?: string;
   /** For `transcribe`: request correlation id — server echoes it in the response. */
@@ -94,9 +113,12 @@ class Session {
    * Pinned target for the current turn. Set at the start of each
    * `user-text` turn so every subsequent CDP call (AX tree, getBoxModel,
    * dispatchMouseEvent) operates on the same tab even if the user switches
-   * mid-turn. Cleared on dispose.
+   * mid-turn. Cleared on dispose. Always null in kernel backend — the
+   * remote browser doesn't map to any local tab.
    */
   private currentTabId: number | null = null;
+  /** Which server-side flow the current WS is using. */
+  private backend: Backend = "local";
   private disposed = false;
   private readonly onDetachListener: (source: { tabId?: number }, reason: string) => void;
 
@@ -107,7 +129,7 @@ class Session {
 
   handlePanelMessage(msg: PanelMessage): void {
     if (msg.kind === "connect") {
-      void this.connect();
+      void this.connect(msg.backend ?? "local", msg.kernelOptions);
     } else if (msg.kind === "user-text" && msg.text) {
       void this.handleUserText(msg.text, msg.msgId);
     } else if (msg.kind === "transcribe" && msg.id && msg.audioBase64) {
@@ -136,12 +158,22 @@ class Session {
 
   // ── Lifecycle ────────────────────────────────────────────────────────────
 
-  private async connect(): Promise<void> {
+  private async connect(
+    backend: Backend,
+    kernelOptions: KernelConnectOptions | undefined,
+  ): Promise<void> {
     if (this.ws || this.disposed) return;
+    this.backend = backend;
 
-    const tabId = await this.resolveAndAttachActiveTab();
-    if (tabId === null || this.disposed) return;
-    this.currentTabId = tabId;
+    // In local mode, attach the debugger to the active tab up-front so the
+    // user sees a single "Chrome is being debugged" banner at connect time
+    // instead of on the first user-text. Kernel mode doesn't touch local
+    // tabs — the remote browser is owned by the server.
+    if (backend === "local") {
+      const tabId = await this.resolveAndAttachActiveTab();
+      if (tabId === null || this.disposed) return;
+      this.currentTabId = tabId;
+    }
 
     try {
       this.ws = new WebSocket(SERVER_URL);
@@ -166,7 +198,11 @@ class Session {
     };
 
     this.ws.addEventListener("open", () => {
-      this.ws?.send(JSON.stringify({ type: "init", target: "proxy" }));
+      const initMsg =
+        backend === "kernel"
+          ? { type: "init", target: "kernel", kernelOptions: toServerKernelOptions(kernelOptions) }
+          : { type: "init", target: "proxy" };
+      this.ws?.send(JSON.stringify(initMsg));
     });
     this.ws.addEventListener("message", (ev) => {
       void this.handleServerMessage(ev);
@@ -181,9 +217,10 @@ class Session {
   }
 
   /**
-   * Start-of-turn handler. Re-resolves the current active tab (so the user
-   * can switch tabs between prompts), attaches debugger if needed, pins the
-   * tab for the turn, then forwards user-text to the server.
+   * Start-of-turn handler. In local mode, re-resolves the current active tab
+   * (so the user can switch tabs between prompts) and attaches debugger if
+   * needed before forwarding. In kernel mode, the remote browser has no
+   * relationship with local tabs; we just pass the text through.
    */
   private async handleUserText(text: string, msgId: string | undefined): Promise<void> {
     if (!this.ws) {
@@ -194,9 +231,11 @@ class Session {
       return;
     }
 
-    const tabId = await this.resolveAndAttachActiveTab();
-    if (tabId === null || this.disposed) return;
-    this.currentTabId = tabId;
+    if (this.backend === "local") {
+      const tabId = await this.resolveAndAttachActiveTab();
+      if (tabId === null || this.disposed) return;
+      this.currentTabId = tabId;
+    }
 
     this.ws.send(JSON.stringify({ type: "user-text", text, msgId }));
   }
@@ -416,4 +455,20 @@ class Session {
 
 function errMsg(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
+}
+
+/**
+ * Forward the panel's kernel settings to the server in the shape
+ * `src/kernel.ts#CreateBrowserOptions` expects. Undefined fields stay
+ * undefined so the server falls back to its own defaults.
+ */
+function toServerKernelOptions(
+  opts: KernelConnectOptions | undefined,
+): Record<string, unknown> | undefined {
+  if (!opts) return undefined;
+  const out: Record<string, unknown> = {};
+  if (opts.timeoutSeconds !== undefined) out.timeoutSeconds = opts.timeoutSeconds;
+  if (opts.stealth !== undefined) out.stealth = opts.stealth;
+  if (opts.headless !== undefined) out.headless = opts.headless;
+  return Object.keys(out).length > 0 ? out : undefined;
 }
