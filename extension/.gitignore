@@ -14,6 +14,12 @@ stats-*.json
 .wxt
 web-ext.config.ts
 
+# VAD runtime assets — copied into `public/vad/` from `node_modules`
+# by the `vite-plugin-static-copy` plugin (see `wxt.config.ts`) on
+# every build. Not source of truth; regenerated deterministically from
+# the pinned package versions in `bun.lock`.
+public/vad/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

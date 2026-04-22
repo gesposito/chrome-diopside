@@ -1,4 +1,5 @@
 import { defineConfig } from "wxt";
+import { viteStaticCopy } from "vite-plugin-static-copy";
 
 /**
  * Chrome extension that bridges the user's active tab (via `chrome.debugger`)
@@ -31,4 +32,51 @@ export default defineConfig({
       default_title: "Open Chrome Diopside side panel",
     },
   },
+  // Ship @ricky0123/vad-web's runtime assets (Silero ONNX + audio
+  // worklet + ORT wasm) alongside the extension build. MicVAD.new
+  // expects fixed filenames under `baseAssetPath` / `onnxWASMBasePath`,
+  // which Vite's `?url` import hashing can't provide — so we copy the
+  // raw files into the build output at build time. Official recipe
+  // per https://docs.vad.ricky0123.com/user-guide/browser (adapted
+  // to a `/vad/` subdirectory for clearer packaging).
+  vite: () => ({
+    plugins: [
+      viteStaticCopy({
+        // `rename` flattens the output — without it, v4 of the plugin
+        // preserves the `node_modules/...` source prefix in the
+        // destination path (i.e. `vad/node_modules/@ricky0123/...`
+        // rather than `vad/silero_vad_v5.onnx`). MicVAD constructs
+        // URLs as `${baseAssetPath}<filename>`, so the flat layout is
+        // what it expects.
+        targets: [
+          {
+            src: "node_modules/@ricky0123/vad-web/dist/vad.worklet.bundle.min.js",
+            dest: "vad",
+            rename: { stripBase: true },
+          },
+          {
+            src: "node_modules/@ricky0123/vad-web/dist/silero_vad_v5.onnx",
+            dest: "vad",
+            rename: { stripBase: true },
+          },
+          // Baseline SIMD+threaded wasm — what `@ricky0123/vad-web`'s
+          // Silero inference expects by default (matches its internal
+          // `ort-wasm-simd-threaded.mjs` import). The `.asyncify.*`
+          // variants are for JSPI-style async wasm calls (needed by
+          // transformers.js on some paths) but we don't use those
+          // client-side anymore; skipping keeps the bundle smaller.
+          {
+            src: "node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs",
+            dest: "vad",
+            rename: { stripBase: true },
+          },
+          {
+            src: "node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm",
+            dest: "vad",
+            rename: { stripBase: true },
+          },
+        ],
+      }),
+    ],
+  }),
 });

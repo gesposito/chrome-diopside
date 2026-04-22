@@ -5,6 +5,10 @@ import { PanelConnection } from "../../lib/panel-connection.ts";
 import { WsChatTransport } from "../../lib/ws-transport.ts";
 import { startRecording, type Recorder } from "../../lib/mic-recorder.ts";
 import { VoiceTranscriber, blobToFloat32Mono16k } from "../../lib/voice.ts";
+// Type-only import — the runtime module (and its ~26 MB of VAD + ORT
+// assets) is code-split via dynamic `import()` on first toggle-on, so
+// users who never enable voice mode pay zero bundle cost.
+import type { VoiceMode } from "../../lib/voice-mode.ts";
 import type {
   ChromeDiopsideUIMessage,
   ExecutionData,
@@ -126,6 +130,92 @@ function App() {
     // transcribing state: ignore clicks until done.
   };
 
+  // ── Voice mode (always-on, VAD-gated) ────────────────────────────────
+  // Separate workflow from click-to-record above. User toggles on,
+  // Silero VAD (`@ricky0123/vad-web`, lazy-loaded) gates each utterance,
+  // server-side Whisper transcribes, a 1 s grace window lets the user
+  // cancel a misfire by tapping the toggle again. See
+  // `~/.claude/plans/voice-always-on.md` and `voice-commands.md`.
+  type VMState =
+    | "off"
+    | "idle" // armed, waiting for speech
+    | "hearing" // speech in progress
+    | "transcribing" // audio submitted to server
+    | "pending" // transcription back, 1 s grace before send
+    | "paused"; // armed but muted (chat streaming or user typing)
+  const [vmState, setVmState] = useState<VMState>("off");
+  const [vmError, setVmError] = useState<string | null>(null);
+  const vmRef = useRef<VoiceMode | null>(null);
+  // Raw sub-states (what the VoiceMode itself emits) — combined with the
+  // pause-derived state below to produce the user-visible `vmState`.
+  const [vmListening, setVmListening] = useState(false);
+  const [vmTranscribing, setVmTranscribing] = useState(false);
+  const [vmPending, setVmPending] = useState(false);
+
+  const startVoiceMode = async () => {
+    if (vmRef.current) return;
+    setVmError(null);
+    setVmState("idle");
+    try {
+      const { VoiceMode: VoiceModeCtor } = await import(
+        "../../lib/voice-mode.ts"
+      );
+      if (vmRef.current) return; // concurrent toggle
+      const vm = new VoiceModeCtor(voice, {
+        onListeningChange: setVmListening,
+        onTranscribingChange: setVmTranscribing,
+        onPendingSubmit: () => setVmPending(true),
+        onSubmit: (txt) => {
+          setVmPending(false);
+          void sendMessage({ text: txt });
+        },
+        onError: (msg) => {
+          setVmError(msg);
+          void stopVoiceMode();
+        },
+      });
+      vmRef.current = vm;
+      const assetBase = browser.runtime.getURL(
+        "/vad/" as unknown as Parameters<typeof browser.runtime.getURL>[0],
+      );
+      await vm.start(assetBase);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (err instanceof DOMException && err.name === "NotAllowedError") {
+        setVmError("Microphone permission needed. Opening permission page…");
+        openPermissionTab();
+      } else {
+        setVmError(`Voice mode failed: ${msg}`);
+      }
+      const existing = vmRef.current;
+      vmRef.current = null;
+      void existing?.destroy();
+      setVmState("off");
+    }
+  };
+
+  const stopVoiceMode = async () => {
+    const vm = vmRef.current;
+    if (!vm) return;
+    vmRef.current = null;
+    await vm.destroy();
+    setVmListening(false);
+    setVmTranscribing(false);
+    setVmPending(false);
+    setVmState("off");
+  };
+
+  const toggleVoiceMode = () => {
+    // Tap during the 1 s grace → cancel pending submit but stay on.
+    if (vmPending && vmRef.current) {
+      vmRef.current.cancelPendingSubmit();
+      setVmPending(false);
+      return;
+    }
+    if (vmState === "off") void startVoiceMode();
+    else void stopVoiceMode();
+  };
+
   useEffect(() => {
     const offMsg = conn.onMessage((raw: unknown) => {
       const m = raw as ControlMessage;
@@ -161,6 +251,40 @@ function App() {
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
   }, [messages, chatStatus]);
+
+  // Pause voice mode while the assistant is streaming or the user is
+  // typing. Matches the `voice-always-on.md` §"UX questions" defaults:
+  // one input method at a time, no interruption semantics.
+  const vmInFlight = chatStatus === "submitted" || chatStatus === "streaming";
+  const vmShouldPause = vmInFlight || text.length > 0;
+  useEffect(() => {
+    const vm = vmRef.current;
+    if (!vm) return;
+    if (vmShouldPause) vm.pause();
+    else vm.resume();
+  }, [vmShouldPause]);
+
+  // Derive the user-visible state from the VoiceMode sub-signals.
+  useEffect(() => {
+    if (!vmRef.current) {
+      setVmState("off");
+      return;
+    }
+    if (vmShouldPause) setVmState("paused");
+    else if (vmPending) setVmState("pending");
+    else if (vmTranscribing) setVmState("transcribing");
+    else if (vmListening) setVmState("hearing");
+    else setVmState("idle");
+  }, [vmShouldPause, vmPending, vmTranscribing, vmListening]);
+
+  // Cleanup on unmount.
+  useEffect(() => {
+    return () => {
+      const vm = vmRef.current;
+      vmRef.current = null;
+      void vm?.destroy();
+    };
+  }, []);
 
   const connect = () => {
     if (status === "connecting" || status === "ready") return;
@@ -203,6 +327,16 @@ function App() {
       <header>
         <h1>Chrome Diopside</h1>
         <div className="header-right">
+          <button
+            type="button"
+            className={`voice-mode voice-mode-${vmState}`}
+            onClick={toggleVoiceMode}
+            disabled={status !== "ready"}
+            aria-label={vmToggleLabel(vmState)}
+            title={vmToggleLabel(vmState)}
+          >
+            {vmToggleIcon(vmState)}
+          </button>
           <span className={`status status-${status}`}>
             {statusLabel(status, chatStatus)}
           </span>
@@ -252,26 +386,40 @@ function App() {
           <div className="entry-body">{micError}</div>
         </div>
       )}
+      {vmError && (
+        <div className="entry entry-error" style={{ margin: "0 12px 8px" }}>
+          <div className="entry-label">voice mode</div>
+          <div className="entry-body">{vmError}</div>
+        </div>
+      )}
 
       <form onSubmit={onSubmit} className="input">
         <button
           type="button"
           className={`mic mic-${micState}`}
           onClick={toggleMic}
-          disabled={status !== "ready" || micState === "transcribing"}
+          disabled={
+            status !== "ready" ||
+            micState === "transcribing" ||
+            vmState !== "off"
+          }
           aria-label={
-            micState === "recording"
-              ? "Stop recording"
-              : micState === "transcribing"
-                ? "Transcribing…"
-                : "Start voice input"
+            vmState !== "off"
+              ? "Disabled — voice mode is active"
+              : micState === "recording"
+                ? "Stop recording"
+                : micState === "transcribing"
+                  ? "Transcribing…"
+                  : "Start voice input"
           }
           title={
-            micState === "recording"
-              ? "Stop"
-              : micState === "transcribing"
-                ? "Transcribing…"
-                : "Voice input"
+            vmState !== "off"
+              ? "Click-to-record disabled while voice mode is active"
+              : micState === "recording"
+                ? "Stop"
+                : micState === "transcribing"
+                  ? "Transcribing…"
+                  : "Voice input"
           }
         >
           {micState === "recording" ? "■" : micState === "transcribing" ? "…" : "🎤"}
@@ -452,6 +600,48 @@ function summarizeResult(result: unknown): string {
 
 function asStr(v: unknown): string | undefined {
   return typeof v === "string" ? v : undefined;
+}
+
+type VoiceModeUIState =
+  | "off"
+  | "idle"
+  | "hearing"
+  | "transcribing"
+  | "pending"
+  | "paused";
+
+function vmToggleLabel(s: VoiceModeUIState): string {
+  switch (s) {
+    case "off":
+      return "Enable always-on voice mode";
+    case "idle":
+      return "Voice mode on — listening";
+    case "hearing":
+      return "Voice mode on — speech detected";
+    case "transcribing":
+      return "Voice mode on — transcribing";
+    case "pending":
+      return "Tap to cancel auto-send";
+    case "paused":
+      return "Voice mode paused (finish typing / wait for reply)";
+  }
+}
+
+function vmToggleIcon(s: VoiceModeUIState): string {
+  switch (s) {
+    case "off":
+      return "voice";
+    case "idle":
+      return "● voice";
+    case "hearing":
+      return "◉ listening";
+    case "transcribing":
+      return "… decoding";
+    case "pending":
+      return "↩ cancel 1s";
+    case "paused":
+      return "◯ paused";
+  }
 }
 
 function statusLabel(s: Status, chat: string): string {

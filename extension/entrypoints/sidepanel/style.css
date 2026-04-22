@@ -255,3 +255,55 @@ header h1 {
   0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
   50% { box-shadow: 0 0 0 4px rgba(220, 38, 38, 0); }
 }
+
+/* ── Voice-mode (always-on) header toggle ───────────────────────────── */
+.voice-mode {
+  font: inherit;
+  font-size: 11px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: white;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.voice-mode:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.voice-mode.voice-mode-off {
+  color: #666;
+}
+
+.voice-mode.voice-mode-idle {
+  background: #ecfdf5;
+  border-color: #059669;
+  color: #059669;
+  animation: mic-pulse 2s ease-in-out infinite;
+}
+
+.voice-mode.voice-mode-hearing {
+  background: #fee;
+  border-color: #dc2626;
+  color: #dc2626;
+  animation: mic-pulse 0.9s ease-in-out infinite;
+}
+
+.voice-mode.voice-mode-transcribing {
+  background: #f0f0f0;
+  color: #666;
+}
+
+.voice-mode.voice-mode-pending {
+  background: #fef3c7;
+  border-color: #d97706;
+  color: #d97706;
+  animation: mic-pulse 0.4s ease-in-out infinite;
+}
+
+.voice-mode.voice-mode-paused {
+  background: #f3f4f6;
+  color: #9ca3af;
+}
