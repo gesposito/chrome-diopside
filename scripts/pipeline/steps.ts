@@ -73,6 +73,14 @@ export const PIPELINE: PipelineStage[] = [
         arg: { label: "Run name", flag: "--name", required: true },
       },
       {
+        id: "watch",
+        name: "Watch training run",
+        description:
+          "Poll W&B until the selected run reaches a terminal state (finished/crashed/timeout)",
+        command: "bun run watch",
+        arg: { label: "W&B run ID", flag: "--id", from: "runId", required: true },
+      },
+      {
         id: "sweep",
         name: "Hyperparameter sweep",
         description: "Bayesian sweep via W\u0026B (5 runs default)",
@@ -81,7 +89,7 @@ export const PIPELINE: PipelineStage[] = [
       {
         id: "select-run",
         name: "Select W\u0026B run",
-        description: "Pick a finished run \u2192 sets active run ID for next steps",
+        description: "Pick a running or finished run \u2192 sets active run ID for next steps",
         view: "runs",
       },
     ],
@@ -138,8 +146,9 @@ export const PIPELINE: PipelineStage[] = [
       {
         id: "eval:exec",
         name: "Execution-based eval",
-        description: "Run predictions against a real browser using the local ONNX model",
-        command: "bun run eval:exec",
+        description:
+          "Run predictions against a real browser using the local ONNX model (runtime-aligned: mouse/key press auto-release)",
+        command: "bun run eval:exec --expand-inputs",
       },
       {
         id: "eval:analyze",

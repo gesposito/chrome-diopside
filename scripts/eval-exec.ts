@@ -134,6 +134,7 @@ interface CliArgs {
   maxTokens: number;
   maxFailures: number;
   grounding: boolean;
+  expandInputs: boolean;
 }
 
 function parseArgs(): CliArgs {
@@ -143,6 +144,7 @@ function parseArgs(): CliArgs {
     maxTokens: 256,
     maxFailures: 10,
     grounding: false,
+    expandInputs: false,
   };
 
   const argv = process.argv.slice(2);
@@ -172,6 +174,9 @@ function parseArgs(): CliArgs {
       case "--grounding":
         args.grounding = true;
         break;
+      case "--expand-inputs":
+        args.expandInputs = true;
+        break;
       case "-h":
       case "--help":
         console.log(
@@ -184,7 +189,10 @@ function parseArgs(): CliArgs {
             "  --num-tools <n>        Max tools per inference (default: 8)\n" +
             "  --max-tokens <n>       Max tokens to generate (default: 256)\n" +
             "  --max-failures <n>     Failure samples in report (default: 10)\n" +
-            "  --grounding            Apply AX-tree grounding to predicted calls before exec\n",
+            "  --grounding            Apply AX-tree grounding to predicted calls before exec\n" +
+            "  --expand-inputs        Match runtime: auto-release mousePressed + keyDown\n" +
+            "                         (applied to both expected and predicted dispatches;\n" +
+            "                         re-run `bun run eval:baseline` to resnapshot)\n",
         );
         process.exit(0);
     }
@@ -302,15 +310,6 @@ function getSetupCommands(
     case "Input.dispatchMouseEvent":
     case "Input.dispatchTouchEvent":
     case "Input.dispatchDragEvent":
-      // TODO(#click-expansion): `src/server.ts` expands each `mousePressed`
-      // into press+release at runtime so real page clicks fire, but this
-      // eval path executes the single call as-authored. To align metrics
-      // with runtime behavior, gate expansion behind a `--expand-clicks`
-      // flag here, apply it to both expected and predicted dispatches, and
-      // re-run `bun run eval:baseline` to absorb the one-shot metric shift
-      // from side-effecting clicks. Until then this harness reports "did
-      // CDP accept the command?" rather than "did the page register the
-      // click?".
       return [{ method: "Page.navigate", params: { url: SETUP_PAGES.input } }];
 
     case "DOM.scrollIntoViewIfNeeded":
@@ -657,6 +656,40 @@ function buildReport(
   return lines.join("\n");
 }
 
+/**
+ * Mirror `src/server.ts#executeCall` by auto-dispatching the release half of
+ * a press/keyDown so DOM click / keyup handlers actually fire. Gated on
+ * `--expand-inputs`: turning it on shifts metrics (release can land on
+ * overlays, trigger nav away, etc.) and needs a fresh `bun run eval:baseline`.
+ * Applied to both expected and predicted executions so the comparison stays
+ * fair. Release-half errors are swallowed — the primary call is the
+ * user-visible success and surfacing the release failure would mask it.
+ *
+ * FUTURE: when the fine-tune learns to emit {mousePressed, mouseReleased}
+ * and {keyDown, keyUp} pairs natively (training-data coverage issue, same
+ * mechanism as the "press the X button" fix), both this helper *and* the
+ * corresponding branches in `src/server.ts#executeCall` become redundant —
+ * delete both and the `--expand-inputs` flag.
+ */
+async function dispatchWithExpansion(
+  queue: CommandQueue,
+  method: string,
+  params: Record<string, unknown>,
+  expand: boolean,
+): Promise<CdpResult> {
+  const result = await queue.execute(method, params);
+  if (!expand) return result;
+  if (method === "Input.dispatchMouseEvent" && params.type === "mousePressed") {
+    await queue.execute(method, { ...params, type: "mouseReleased" }).catch(() => {});
+  } else if (
+    method === "Input.dispatchKeyEvent" &&
+    (params.type === "keyDown" || params.type === "rawKeyDown")
+  ) {
+    await queue.execute(method, { ...params, type: "keyUp" }).catch(() => {});
+  }
+  return result;
+}
+
 // ── Main ───────────────────────────────────────────────────────────────────
 
 async function main() {
@@ -901,7 +934,12 @@ async function main() {
             exp.arguments as Record<string, unknown>,
             browser.view,
           );
-          expectedExec = await browser.queue.execute(exp.name, patchedArgs);
+          expectedExec = await dispatchWithExpansion(
+            browser.queue,
+            exp.name,
+            patchedArgs,
+            args.expandInputs,
+          );
         }
       }
 
@@ -943,7 +981,12 @@ async function main() {
             }
           }
           const patchedArgs = await resolveRuntimeArgs(groundedName, groundedArgs, browser.view);
-          predictedExec = await browser.queue.execute(groundedName, patchedArgs);
+          predictedExec = await dispatchWithExpansion(
+            browser.queue,
+            groundedName,
+            patchedArgs,
+            args.expandInputs,
+          );
         }
       }
 

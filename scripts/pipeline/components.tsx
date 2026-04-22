@@ -40,7 +40,10 @@ export function RunTable({
     if (key.downArrow) setCursor((c) => Math.min(runs.length - 1, c + 1));
     if (key.return) {
       const run = runs[cursor];
-      if (run?.state === "finished") onSelect(run);
+      // Accept running too — the `watch` step operates on live runs.
+      // Steps that need a finished artifact (push/convert/release) will
+      // fail naturally at their own pre-flight when the LoRA isn't up yet.
+      if (run?.state === "finished" || run?.state === "running") onSelect(run);
     }
     if (key.escape && onCancel) onCancel();
   });
@@ -66,7 +69,9 @@ export function RunTable({
       </Box>
       {runs.map((run, i) => {
         const m = parseMetrics(run);
-        const label = run.displayName ? `${run.displayName} (${run.name})` : run.name;
+        const label = run.displayName
+          ? `${run.displayName} (${run.name})`
+          : run.name;
         const pointer = i === cursor ? "> " : "  ";
         const isCurrent = i === cursor;
         return (
@@ -77,7 +82,9 @@ export function RunTable({
             <StateTag state={run.state} />
             <Text>{fmt(m["eval/loss"]).padEnd(10)}</Text>
             <Text>{fmt(m["train/loss"]).padEnd(10)}</Text>
-            <Text dimColor>{run.state === "finished" ? loraPath(run.name) : "\u2014"}</Text>
+            <Text dimColor>
+              {run.state === "finished" ? loraPath(run.name) : "\u2014"}
+            </Text>
           </Box>
         );
       })}
@@ -85,14 +92,20 @@ export function RunTable({
         <Text dimColor>
           {onCancel
             ? "Arrow keys to move, Enter to select, Escape to go back"
-            : "Arrow keys to move, Enter to select a finished run, Ctrl+C to quit"}
+            : "Arrow keys to move, Enter to select a running or finished run, Ctrl+C to quit"}
         </Text>
       </Box>
     </Box>
   );
 }
 
-export function SweepTable({ runs, sweepId }: { runs: WandbRun[]; sweepId: string }) {
+export function SweepTable({
+  runs,
+  sweepId,
+}: {
+  runs: WandbRun[];
+  sweepId: string;
+}) {
   const sorted = [...runs]
     .filter((r) => r.state === "finished")
     .sort((a, b) => {
@@ -244,7 +257,9 @@ export function CommandRunner({
         ) : exitCode === 0 ? (
           <Text color="green">Done. Press any key to continue.</Text>
         ) : (
-          <Text color="red">Failed (exit {exitCode}). Press any key to continue.</Text>
+          <Text color="red">
+            Failed (exit {exitCode}). Press any key to continue.
+          </Text>
         )}
       </Box>
     </Box>
