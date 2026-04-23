@@ -3987,1006 +3987,6 @@
   [
     {
       "role": "user",
-      "content": "type 'hello world'"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "hello world"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "enter my email address john.doe@example.com"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "john.doe@example.com"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "fill in the search box with 'weather today'"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "weather today"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "write 'Lorem ipsum dolor sit amet' in the text field"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "Lorem ipsum dolor sit amet"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "insert the word 'password123' into the field"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "password123"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "type my name: Alice Johnson"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "Alice Johnson"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "put 'New York' in the city field"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "New York"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "enter the phone number 555-867-5309"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "555-867-5309"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "type a comment: 'This product is amazing!'"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "This product is amazing!"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "fill the username box with 'cooluser42'"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "cooluser42"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "write the address 123 Main Street, Springfield"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "123 Main Street, Springfield"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "input 'https://www.google.com' into the URL bar"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "https://www.google.com"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "type the zip code 90210"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "90210"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "enter 'Hello, how are you?' in the message box"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "Hello, how are you?"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "just type the letter A"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "A"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "fill in the bio with 'Software developer who loves coffee and coding'"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "Software developer who loves coffee and coding"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "type the date 2024-03-15"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "2024-03-15"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "insert some placeholder text like 'Enter your name here'"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "Enter your name here"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "write 'To Do: Buy groceries, call mom, finish report' in the notes"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "To Do: Buy groceries, call mom, finish report"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "type the coupon code SAVE20OFF"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "SAVE20OFF"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "enter the search query 'best pizza near me'"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "best pizza near me"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "fill the form with my company name: Acme Corporation"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "Acme Corporation"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "type a hashtag #throwbackthursday"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "#throwbackthursday"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "write the number 42 in the quantity box"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "42"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "input the tweet 'Just launched my new website! Check it out 🚀'"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "Just launched my new website! Check it out 🚀"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "type 'qwerty' as the password"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "qwerty"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "enter the title 'My First Blog Post'"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "My First Blog Post"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "fill in the feedback field with 'Great service, will use again!'"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "Great service, will use again!"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "type the country code US"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "US"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "write 'Dear Sir or Madam,' to start the letter"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "Dear Sir or Madam,"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "insert the tag 'javascript' into the tags field"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "javascript"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "type the amount 99.99 in the price box"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "99.99"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "enter 'admin' in the username field"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "admin"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "write a quick note: 'Remember to follow up Monday'"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "Remember to follow up Monday"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "type the color value #FF5733"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "#FF5733"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "fill the subject line with 'Meeting Request for Next Week'"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "Meeting Request for Next Week"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "put the text 'out of stock' in the status field"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "out of stock"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "type in the chat box 'be right back'"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "be right back"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "enter the license plate ABC-1234"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "ABC-1234"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "write the product description 'Handcrafted wooden table, solid oak, seats 6'"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "Handcrafted wooden table, solid oak, seats 6"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "type some stars ★★★★★ in the review"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "★★★★★"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "enter the invite code XK92-BETA"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "XK92-BETA"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "fill the textarea with 'N/A'"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "N/A"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "type the GitHub username octocat"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "octocat"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "write 'Confirmed' in the status box"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "Confirmed"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "enter the full name Dr. Emily Roberts"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "Dr. Emily Roberts"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "type a space in the field"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": " "
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "fill in the chat with 'lol that's hilarious 😂'"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "lol that's hilarious 😂"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "write the API key sk-abc123xyz456 in the input"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "sk-abc123xyz456"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "type 'undefined' into the test field"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.insertText",
-            "arguments": {
-              "text": "undefined"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "tap at 200, 300"
     },
     {
@@ -20325,1048 +19325,6 @@
   [
     {
       "role": "user",
-      "content": "pretend to be an iPhone browsing Safari"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
-              "platform": "iPhone"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make the site think I'm using Firefox on Windows"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:120.0) Gecko/20100101 Firefox/120.0",
-              "platform": "Win32"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set user agent to Chrome on Android"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make it look like I'm on a Samsung Galaxy phone"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.144 Mobile Safari/537.36"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "identify as Googlebot to the server"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "pretend to be an old Internet Explorer browser"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (compatible; MSIE 11.0; Windows NT 6.1; Trident/7.0)",
-              "platform": "Win32"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "report as an iPad running Safari"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
-              "platform": "iPad"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "change the user agent to look like a Kindle browser"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Linux; U; en-US) AppleWebKit/528.5+ (KHTML, like Gecko, Safari/528.5+) Version/4.0 Kindle/3.0 (screen 600x800; rotate)"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make it look like I'm browsing from a Mac using Safari"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
-              "platform": "MacIntel"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "switch to a Linux Chrome user agent"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-              "platform": "Linux"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "pretend to be a bot crawler"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (compatible; Bingbot/2.0; +http://www.bing.com/bingbot.htm)"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make the website see me as an Android tablet user"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Linux; Android 13; SM-X700) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "identify as Edge browser on Windows 11"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0",
-              "platform": "Win32"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set the browser identity to Opera on Windows"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 OPR/106.0.0.0",
-              "platform": "Win32"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make it report as an iPhone 15 to the server"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Mobile/15E148 Safari/604.1",
-              "platform": "iPhone"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "pretend this is a smart TV browser"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.5) AppleWebKit/538.1 (KHTML, like Gecko) Version/6.5 TV Safari/538.1"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "change user agent to an old Android phone"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Linux; Android 4.4.2; GT-I9500 Build/KOT49H) AppleWebKit/537.36 (KHTML, like Gecko) Version/1.5 Chrome/28.0.1500.94 Mobile Safari/537.36"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make the site think I'm on a PlayStation 5 browser"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (PlayStation 5 3.20) AppleWebKit/605.1.15 (KHTML, like Gecko)"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set user agent to Firefox on Mac"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14.0; rv:120.0) Gecko/20100101 Firefox/120.0",
-              "platform": "MacIntel"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "disguise as a Googlebot crawler"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make it look like a Windows Phone device"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (compatible; MSIE 10.0; Windows Phone 8.0; Trident/6.0; IEMobile/10.0; ARM; Touch; NOKIA; Lumia 920)",
-              "platform": "Win32"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "report as Chrome on a Chromebook"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (X11; CrOS x86_64 15359.58.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-              "platform": "Linux"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "pretend to be a Samsung smart watch browser"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Linux; Android 11; SM-R900) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/14.0 Chrome/87.0.4280.141 Mobile Safari/537.36"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "switch user agent to look like an older iPhone 8"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 13_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.1.1 Mobile/15E148 Safari/604.1",
-              "platform": "iPhone"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make the browser identify as Brave on Windows"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-              "platform": "Win32"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set the user agent string to a generic mobile browser"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Linux; Android 12; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Mobile Safari/537.36"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make it look like I'm using a Nintendo Switch browser"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Nintendo Switch; WifiWebAuthApplet) AppleWebKit/609.4 (KHTML, like Gecko) NF/6.0.2.21.3 NintendoBrowser/5.1.0.22474"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "pretend to be a Google Pixel 8 on Chrome"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.144 Mobile Safari/537.36"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make the server think I'm using Safari on iOS"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1",
-              "platform": "iPhone"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "identify as the DuckDuckGo bot"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "DuckDuckBot/1.0; (+http://duckduckgo.com/duckduckbot.html)"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "change browser identity to Internet Explorer 8"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.0; Trident/4.0)",
-              "platform": "Win32"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make it look like a Huawei phone browser"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Linux; Android 12; ELS-NX9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/99.0.4844.88 Mobile Safari/537.36"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "pretend this is a Roku streaming device browser"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Roku/DVP-9.21 (519.21E04111A)"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set user agent to look like an Amazon Echo Show"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Linux; Android 9; KFMAWI) AppleWebKit/537.36 (KHTML, like Gecko) Silk/83.3.2 like Chrome/83.0.4103.134 Safari/537.36"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "report as an iPad Pro using Safari to the website"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
-              "platform": "iPad"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make the browser look like it's on an old Nokia phone"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Series40; Nokia305/05.56; Profile/MIDP-2.1 Configuration/CLDC-1.1) Nokiabrowser/7.1.1.16"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set user agent to Chrome on Windows 10"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-              "platform": "Win32"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "pretend to be the Yahoo Slurp search crawler"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (compatible; Yahoo! Slurp; http://help.yahoo.com/help/us/ysearch/slurp)"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make it look like I'm on a OnePlus Android phone"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Linux; Android 13; CPH2449) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.144 Mobile Safari/537.36"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "disguise the browser as a PlayStation 4"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (PlayStation 4 7.55) AppleWebKit/605.1.15 (KHTML, like Gecko)"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "change user agent to look like a Nexus 5 phone"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make the site see me as a Mac user running Chrome"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-              "platform": "MacIntel"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "pretend to be a headless Chrome bot"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/120.0.0.0 Safari/537.36"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "set the browser to identify as a Kindle Fire tablet"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Linux; Android 9; KFMAWI) AppleWebKit/537.36 (KHTML, like Gecko) Silk/95.3.1 like Chrome/95.0.4638.74 Safari/537.36"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make it report as an iPhone 12 running iOS 15"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.0 Mobile/15E148 Safari/604.1",
-              "platform": "iPhone"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "switch the user agent to look like an Xbox One browser"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; Xbox; Xbox One) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edge/44.18363.8131"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make the server think this is a Motorola Moto G phone"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (Linux; Android 12; moto g pure) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.144 Mobile Safari/537.36"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "pretend to be an Apple Watch browser"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (watch; CPU watch OS 10_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/10.0 Safari/604.1",
-              "platform": "iPhone"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "change the user agent to look like a Chromium browser on Ubuntu"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chromium/120.0.0.0 Chrome/120.0.0.0 Safari/537.36",
-              "platform": "Linux"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "identify as a Baidu search bot"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (compatible; Baiduspider/2.0; +http://www.baidu.com/search/spider.html)"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make the website believe I'm on a LG smart TV"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Emulation.setUserAgentOverride",
-            "arguments": {
-              "userAgent": "Mozilla/5.0 (SMART-TV; Linux; Tizen 5.5) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/3.0 Chrome/69.0.3497.106 TV Safari/537.36"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "maximize the browser window"
     },
     {
@@ -27944,7 +25902,7 @@
   [
     {
       "role": "user",
-      "content": "click the checkout button"
+      "content": "type hello world"
     },
     {
       "role": "assistant",
@@ -27952,13 +25910,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 760,
-              "y": 420,
-              "button": "left",
-              "clickCount": 1
+              "text": "hello world"
             }
           }
         }
@@ -27968,7 +25922,7 @@
   [
     {
       "role": "user",
-      "content": "tap the search icon"
+      "content": "enter john.doe@gmail.com in the email field"
     },
     {
       "role": "assistant",
@@ -27976,13 +25930,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 1180,
-              "y": 45,
-              "button": "left",
-              "clickCount": 1
+              "text": "john.doe@gmail.com"
             }
           }
         }
@@ -27992,7 +25942,7 @@
   [
     {
       "role": "user",
-      "content": "right-click the thumbnail image"
+      "content": "write best pizza places near me"
     },
     {
       "role": "assistant",
@@ -28000,13 +25950,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 320,
-              "y": 250,
-              "button": "right",
-              "clickCount": 1
+              "text": "best pizza places near me"
             }
           }
         }
@@ -28016,7 +25962,7 @@
   [
     {
       "role": "user",
-      "content": "double-click the folder icon"
+      "content": "fill in the search box with weather forecast"
     },
     {
       "role": "assistant",
@@ -28024,13 +25970,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 200,
-              "y": 310,
-              "button": "left",
-              "clickCount": 2
+              "text": "weather forecast"
             }
           }
         }
@@ -28040,7 +25982,7 @@
   [
     {
       "role": "user",
-      "content": "hover over the tooltip near the info badge"
+      "content": "input supersecretpassword123"
     },
     {
       "role": "assistant",
@@ -28048,12 +25990,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mouseMoved",
-              "x": 870,
-              "y": 130,
-              "button": "none"
+              "text": "supersecretpassword123"
             }
           }
         }
@@ -28063,7 +26002,7 @@
   [
     {
       "role": "user",
-      "content": "hit the download button"
+      "content": "type My name is Alice and I live in Boston"
     },
     {
       "role": "assistant",
@@ -28071,13 +26010,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 640,
-              "y": 510,
-              "button": "left",
-              "clickCount": 1
+              "text": "My name is Alice and I live in Boston"
             }
           }
         }
@@ -28087,7 +26022,7 @@
   [
     {
       "role": "user",
-      "content": "press the Sign In link"
+      "content": "enter the username admin"
     },
     {
       "role": "assistant",
@@ -28095,13 +26030,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 1100,
-              "y": 55,
-              "button": "left",
-              "clickCount": 1
+              "text": "admin"
             }
           }
         }
@@ -28111,7 +26042,7 @@
   [
     {
       "role": "user",
-      "content": "click at 450, 300"
+      "content": "write how to bake sourdough bread"
     },
     {
       "role": "assistant",
@@ -28119,13 +26050,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 450,
-              "y": 300,
-              "button": "left",
-              "clickCount": 1
+              "text": "how to bake sourdough bread"
             }
           }
         }
@@ -28135,7 +26062,7 @@
   [
     {
       "role": "user",
-      "content": "right-click at 200, 400"
+      "content": "fill in the address field with 123 Main Street, Springfield"
     },
     {
       "role": "assistant",
@@ -28143,13 +26070,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 200,
-              "y": 400,
-              "button": "right",
-              "clickCount": 1
+              "text": "123 Main Street, Springfield"
             }
           }
         }
@@ -28159,7 +26082,7 @@
   [
     {
       "role": "user",
-      "content": "double-click at 780, 220"
+      "content": "type firefox in the search bar"
     },
     {
       "role": "assistant",
@@ -28167,13 +26090,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 780,
-              "y": 220,
-              "button": "left",
-              "clickCount": 2
+              "text": "firefox"
             }
           }
         }
@@ -28183,7 +26102,7 @@
   [
     {
       "role": "user",
-      "content": "hover over coordinates 500, 90"
+      "content": "enter 90210 in the zip code box"
     },
     {
       "role": "assistant",
@@ -28191,12 +26110,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mouseMoved",
-              "x": 500,
-              "y": 90,
-              "button": "none"
+              "text": "90210"
             }
           }
         }
@@ -28206,7 +26122,7 @@
   [
     {
       "role": "user",
-      "content": "click the hamburger menu icon"
+      "content": "input the text lorem ipsum dolor sit amet"
     },
     {
       "role": "assistant",
@@ -28214,13 +26130,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 30,
-              "y": 40,
-              "button": "left",
-              "clickCount": 1
+              "text": "lorem ipsum dolor sit amet"
             }
           }
         }
@@ -28230,7 +26142,7 @@
   [
     {
       "role": "user",
-      "content": "tap the notifications bell"
+      "content": "type cheap flights to New York"
     },
     {
       "role": "assistant",
@@ -28238,13 +26150,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 1050,
-              "y": 48,
-              "button": "left",
-              "clickCount": 1
+              "text": "cheap flights to New York"
             }
           }
         }
@@ -28254,7 +26162,7 @@
   [
     {
       "role": "user",
-      "content": "press the 'Add to Cart' button"
+      "content": "write safari in the browser field"
     },
     {
       "role": "assistant",
@@ -28262,13 +26170,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 690,
-              "y": 480,
-              "button": "left",
-              "clickCount": 1
+              "text": "safari"
             }
           }
         }
@@ -28278,7 +26182,7 @@
   [
     {
       "role": "user",
-      "content": "click the X to close the modal"
+      "content": "fill in the comment box with Great product, highly recommend!"
     },
     {
       "role": "assistant",
@@ -28286,13 +26190,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 940,
-              "y": 180,
-              "button": "left",
-              "clickCount": 1
+              "text": "Great product, highly recommend!"
             }
           }
         }
@@ -28302,7 +26202,7 @@
   [
     {
       "role": "user",
-      "content": "hit the play button on the video"
+      "content": "type +1-800-555-0199 in the phone number field"
     },
     {
       "role": "assistant",
@@ -28310,13 +26210,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 640,
-              "y": 360,
-              "button": "left",
-              "clickCount": 1
+              "text": "+1-800-555-0199"
             }
           }
         }
@@ -28326,7 +26222,7 @@
   [
     {
       "role": "user",
-      "content": "move the mouse to the top navigation bar"
+      "content": "enter my search query: how to fix a leaky faucet"
     },
     {
       "role": "assistant",
@@ -28334,12 +26230,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mouseMoved",
-              "x": 400,
-              "y": 30,
-              "button": "none"
+              "text": "how to fix a leaky faucet"
             }
           }
         }
@@ -28349,7 +26242,7 @@
   [
     {
       "role": "user",
-      "content": "click the next page arrow"
+      "content": "write some notes in the textarea"
     },
     {
       "role": "assistant",
@@ -28357,13 +26250,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 1050,
-              "y": 620,
-              "button": "left",
-              "clickCount": 1
+              "text": "some notes"
             }
           }
         }
@@ -28373,7 +26262,7 @@
   [
     {
       "role": "user",
-      "content": "right-click on the selected text"
+      "content": "input 2024-03-15 into the date field"
     },
     {
       "role": "assistant",
@@ -28381,13 +26270,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 530,
-              "y": 340,
-              "button": "right",
-              "clickCount": 1
+              "text": "2024-03-15"
             }
           }
         }
@@ -28397,7 +26282,7 @@
   [
     {
       "role": "user",
-      "content": "double-click the username field"
+      "content": "type the word chromebook"
     },
     {
       "role": "assistant",
@@ -28405,13 +26290,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 480,
-              "y": 290,
-              "button": "left",
-              "clickCount": 2
+              "text": "chromebook"
             }
           }
         }
@@ -28421,7 +26302,7 @@
   [
     {
       "role": "user",
-      "content": "hover over the dropdown menu"
+      "content": "fill in the first name with Robert"
     },
     {
       "role": "assistant",
@@ -28429,12 +26310,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mouseMoved",
-              "x": 220,
-              "y": 65,
-              "button": "none"
+              "text": "Robert"
             }
           }
         }
@@ -28444,7 +26322,7 @@
   [
     {
       "role": "user",
-      "content": "click the like button on the post"
+      "content": "enter password P@ssw0rd! in the password box"
     },
     {
       "role": "assistant",
@@ -28452,13 +26330,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 150,
-              "y": 550,
-              "button": "left",
-              "clickCount": 1
+              "text": "P@ssw0rd!"
             }
           }
         }
@@ -28468,7 +26342,7 @@
   [
     {
       "role": "user",
-      "content": "tap the back arrow"
+      "content": "write Dear Team, I wanted to follow up on our last meeting."
     },
     {
       "role": "assistant",
@@ -28476,13 +26350,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 25,
-              "y": 42,
-              "button": "left",
-              "clickCount": 1
+              "text": "Dear Team, I wanted to follow up on our last meeting."
             }
           }
         }
@@ -28492,7 +26362,7 @@
   [
     {
       "role": "user",
-      "content": "press the Save Changes button"
+      "content": "type openai gpt in the search input"
     },
     {
       "role": "assistant",
@@ -28500,13 +26370,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 720,
-              "y": 590,
-              "button": "left",
-              "clickCount": 1
+              "text": "openai gpt"
             }
           }
         }
@@ -28516,7 +26382,7 @@
   [
     {
       "role": "user",
-      "content": "click the profile avatar in the top right"
+      "content": "input the coupon code SAVE20 into the promo field"
     },
     {
       "role": "assistant",
@@ -28524,13 +26390,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 1230,
-              "y": 44,
-              "button": "left",
-              "clickCount": 1
+              "text": "SAVE20"
             }
           }
         }
@@ -28540,7 +26402,7 @@
   [
     {
       "role": "user",
-      "content": "hit the Share link"
+      "content": "fill in the bio section with Software engineer who loves hiking"
     },
     {
       "role": "assistant",
@@ -28548,13 +26410,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 860,
-              "y": 395,
-              "button": "left",
-              "clickCount": 1
+              "text": "Software engineer who loves hiking"
             }
           }
         }
@@ -28564,7 +26422,7 @@
   [
     {
       "role": "user",
-      "content": "click there at 900, 150"
+      "content": "type 42 in the quantity box"
     },
     {
       "role": "assistant",
@@ -28572,13 +26430,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 900,
-              "y": 150,
-              "button": "left",
-              "clickCount": 1
+              "text": "42"
             }
           }
         }
@@ -28588,7 +26442,7 @@
   [
     {
       "role": "user",
-      "content": "right-click the file in the list"
+      "content": "enter the city name Los Angeles"
     },
     {
       "role": "assistant",
@@ -28596,13 +26450,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 380,
-              "y": 430,
-              "button": "right",
-              "clickCount": 1
+              "text": "Los Angeles"
             }
           }
         }
@@ -28612,7 +26462,7 @@
   [
     {
       "role": "user",
-      "content": "double-click on the chart to zoom in"
+      "content": "write a review: Absolutely loved the service, will come back again!"
     },
     {
       "role": "assistant",
@@ -28620,13 +26470,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 600,
-              "y": 320,
-              "button": "left",
-              "clickCount": 2
+              "text": "Absolutely loved the service, will come back again!"
             }
           }
         }
@@ -28636,7 +26482,7 @@
   [
     {
       "role": "user",
-      "content": "hover the cursor over the star rating"
+      "content": "type https://www.example.com in the URL bar"
     },
     {
       "role": "assistant",
@@ -28644,12 +26490,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mouseMoved",
-              "x": 410,
-              "y": 510,
-              "button": "none"
+              "text": "https://www.example.com"
             }
           }
         }
@@ -28659,7 +26502,7 @@
   [
     {
       "role": "user",
-      "content": "click the Forgot Password link"
+      "content": "fill in the subject line with Meeting Request for Monday"
     },
     {
       "role": "assistant",
@@ -28667,13 +26510,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 490,
-              "y": 460,
-              "button": "left",
-              "clickCount": 1
+              "text": "Meeting Request for Monday"
             }
           }
         }
@@ -28683,7 +26522,7 @@
   [
     {
       "role": "user",
-      "content": "tap the toggle switch to enable dark mode"
+      "content": "input 555-867-5309 into the contact field"
     },
     {
       "role": "assistant",
@@ -28691,13 +26530,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 1150,
-              "y": 340,
-              "button": "left",
-              "clickCount": 1
+              "text": "555-867-5309"
             }
           }
         }
@@ -28707,7 +26542,7 @@
   [
     {
       "role": "user",
-      "content": "press the Delete button"
+      "content": "type something in the notes field"
     },
     {
       "role": "assistant",
@@ -28715,13 +26550,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 820,
-              "y": 490,
-              "button": "left",
-              "clickCount": 1
+              "text": "something"
             }
           }
         }
@@ -28731,7 +26562,7 @@
   [
     {
       "role": "user",
-      "content": "middle-click the tab to open in background"
+      "content": "enter the company name Acme Corporation"
     },
     {
       "role": "assistant",
@@ -28739,13 +26570,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 350,
-              "y": 22,
-              "button": "middle",
-              "clickCount": 1
+              "text": "Acme Corporation"
             }
           }
         }
@@ -28755,7 +26582,7 @@
   [
     {
       "role": "user",
-      "content": "click the expand arrow on the sidebar"
+      "content": "write machine learning tutorials for beginners"
     },
     {
       "role": "assistant",
@@ -28763,13 +26590,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 260,
-              "y": 200,
-              "button": "left",
-              "clickCount": 1
+              "text": "machine learning tutorials for beginners"
             }
           }
         }
@@ -28779,7 +26602,7 @@
   [
     {
       "role": "user",
-      "content": "hit the filter button at the top of the table"
+      "content": "fill in the feedback box with The checkout process was confusing"
     },
     {
       "role": "assistant",
@@ -28787,13 +26610,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 970,
-              "y": 175,
-              "button": "left",
-              "clickCount": 1
+              "text": "The checkout process was confusing"
             }
           }
         }
@@ -28803,7 +26622,7 @@
   [
     {
       "role": "user",
-      "content": "tap the Continue button"
+      "content": "type edge in the input"
     },
     {
       "role": "assistant",
@@ -28811,13 +26630,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 640,
-              "y": 540,
-              "button": "left",
-              "clickCount": 1
+              "text": "edge"
             }
           }
         }
@@ -28827,7 +26642,7 @@
   [
     {
       "role": "user",
-      "content": "right-click at 750, 300"
+      "content": "input the amount 1500.00 in the price field"
     },
     {
       "role": "assistant",
@@ -28835,13 +26650,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 750,
-              "y": 300,
-              "button": "right",
-              "clickCount": 1
+              "text": "1500.00"
             }
           }
         }
@@ -28851,7 +26662,7 @@
   [
     {
       "role": "user",
-      "content": "click the Comments link below the article"
+      "content": "type what are the best practices for JavaScript"
     },
     {
       "role": "assistant",
@@ -28859,13 +26670,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 175,
-              "y": 680,
-              "button": "left",
-              "clickCount": 1
+              "text": "what are the best practices for JavaScript"
             }
           }
         }
@@ -28875,7 +26682,7 @@
   [
     {
       "role": "user",
-      "content": "hover over the user's name in the header"
+      "content": "enter the last name Smith in the surname field"
     },
     {
       "role": "assistant",
@@ -28883,12 +26690,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mouseMoved",
-              "x": 1160,
-              "y": 50,
-              "button": "none"
+              "text": "Smith"
             }
           }
         }
@@ -28898,7 +26702,7 @@
   [
     {
       "role": "user",
-      "content": "double-click at 100, 200"
+      "content": "write a title for the document"
     },
     {
       "role": "assistant",
@@ -28906,13 +26710,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 100,
-              "y": 200,
-              "button": "left",
-              "clickCount": 2
+              "text": "a title for the document"
             }
           }
         }
@@ -28922,7 +26722,7 @@
   [
     {
       "role": "user",
-      "content": "press the AI Mode button"
+      "content": "fill in the search with top 10 movies 2024"
     },
     {
       "role": "assistant",
@@ -28930,13 +26730,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 560,
-              "y": 95,
-              "button": "left",
-              "clickCount": 1
+              "text": "top 10 movies 2024"
             }
           }
         }
@@ -28946,7 +26742,7 @@
   [
     {
       "role": "user",
-      "content": "click the breadcrumb Home link"
+      "content": "type the hashtag #TechTuesday"
     },
     {
       "role": "assistant",
@@ -28954,13 +26750,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 80,
-              "y": 110,
-              "button": "left",
-              "clickCount": 1
+              "text": "#TechTuesday"
             }
           }
         }
@@ -28970,7 +26762,7 @@
   [
     {
       "role": "user",
-      "content": "tap the first search result"
+      "content": "enter user@company.org into the email input"
     },
     {
       "role": "assistant",
@@ -28978,13 +26770,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 520,
-              "y": 260,
-              "button": "left",
-              "clickCount": 1
+              "text": "user@company.org"
             }
           }
         }
@@ -28994,7 +26782,7 @@
   [
     {
       "role": "user",
-      "content": "right-click the logo in the top left corner"
+      "content": "input the description This is a limited edition collectible item"
     },
     {
       "role": "assistant",
@@ -29002,13 +26790,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 80,
-              "y": 38,
-              "button": "right",
-              "clickCount": 1
+              "text": "This is a limited edition collectible item"
             }
           }
         }
@@ -29018,7 +26802,7 @@
   [
     {
       "role": "user",
-      "content": "move mouse to position 660, 400"
+      "content": "type five stars in the rating comment box"
     },
     {
       "role": "assistant",
@@ -29026,12 +26810,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mouseMoved",
-              "x": 660,
-              "y": 400,
-              "button": "none"
+              "text": "five stars"
             }
           }
         }
@@ -29041,7 +26822,7 @@
   [
     {
       "role": "user",
-      "content": "click the Publish button"
+      "content": "write the answer 42 in the field"
     },
     {
       "role": "assistant",
@@ -29049,13 +26830,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 1100,
-              "y": 75,
-              "button": "left",
-              "clickCount": 1
+              "text": "42"
             }
           }
         }
@@ -29065,7 +26842,7 @@
   [
     {
       "role": "user",
-      "content": "hit the Accept Cookies banner button"
+      "content": "fill in the message with I'll be there by 3pm, see you soon!"
     },
     {
       "role": "assistant",
@@ -29073,13 +26850,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 980,
-              "y": 740,
-              "button": "left",
-              "clickCount": 1
+              "text": "I'll be there by 3pm, see you soon!"
             }
           }
         }
@@ -29089,7 +26862,7 @@
   [
     {
       "role": "user",
-      "content": "double-click the editable title text"
+      "content": "type the search term vintage leather jacket"
     },
     {
       "role": "assistant",
@@ -29097,13 +26870,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 430,
-              "y": 160,
-              "button": "left",
-              "clickCount": 2
+              "text": "vintage leather jacket"
             }
           }
         }
@@ -29113,7 +26882,7 @@
   [
     {
       "role": "user",
-      "content": "tap the menu item labeled Settings"
+      "content": "enter the promo code BLACKFRIDAY50 in the discount box"
     },
     {
       "role": "assistant",
@@ -29121,37 +26890,9 @@
         {
           "type": "function",
           "function": {
-            "name": "Input.dispatchMouseEvent",
+            "name": "Input.insertText",
             "arguments": {
-              "type": "mousePressed",
-              "x": 130,
-              "y": 520,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click the upload file area"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 640,
-              "y": 380,
-              "button": "left",
-              "clickCount": 1
+              "text": "BLACKFRIDAY50"
             }
           }
         }
@@ -29337,7 +27078,7 @@
   [
     {
       "role": "user",
-      "content": "press the up arrow key"
+      "content": "go up using the arrow key"
     },
     {
       "role": "assistant",
@@ -29350,94 +27091,6 @@
               "type": "keyDown",
               "key": "ArrowUp",
               "code": "ArrowUp"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hit Page Down"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchKeyEvent",
-            "arguments": {
-              "type": "keyDown",
-              "key": "PageDown",
-              "code": "PageDown"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "press Backspace to delete the last character"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchKeyEvent",
-            "arguments": {
-              "type": "keyDown",
-              "key": "Backspace",
-              "code": "Backspace"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hit the Delete key"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchKeyEvent",
-            "arguments": {
-              "type": "keyDown",
-              "key": "Delete",
-              "code": "Delete"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "press the left arrow"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchKeyEvent",
-            "arguments": {
-              "type": "keyDown",
-              "key": "ArrowLeft",
-              "code": "ArrowLeft"
             }
           }
         }
@@ -29469,7 +27122,7 @@
   [
     {
       "role": "user",
-      "content": "hit F5 to refresh the page"
+      "content": "hit the left arrow"
     },
     {
       "role": "assistant",
@@ -29480,8 +27133,8 @@
             "name": "Input.dispatchKeyEvent",
             "arguments": {
               "type": "keyDown",
-              "key": "F5",
-              "code": "F5"
+              "key": "ArrowLeft",
+              "code": "ArrowLeft"
             }
           }
         }
@@ -29491,7 +27144,73 @@
   [
     {
       "role": "user",
-      "content": "press Home to go to the beginning of the line"
+      "content": "press Backspace to delete the last character"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchKeyEvent",
+            "arguments": {
+              "type": "keyDown",
+              "key": "Backspace",
+              "code": "Backspace"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hit Delete"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchKeyEvent",
+            "arguments": {
+              "type": "keyDown",
+              "key": "Delete",
+              "code": "Delete"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "press Page Down to scroll"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchKeyEvent",
+            "arguments": {
+              "type": "keyDown",
+              "key": "PageDown",
+              "code": "PageDown"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "press the Home key"
     },
     {
       "role": "assistant",
@@ -29513,7 +27232,7 @@
   [
     {
       "role": "user",
-      "content": "press End"
+      "content": "hit End to jump to the bottom of the line"
     },
     {
       "role": "assistant",
@@ -29535,7 +27254,7 @@
   [
     {
       "role": "user",
-      "content": "can you press the Tab key?"
+      "content": "press F5 to refresh the page"
     },
     {
       "role": "assistant",
@@ -29546,8 +27265,8 @@
             "name": "Input.dispatchKeyEvent",
             "arguments": {
               "type": "keyDown",
-              "key": "Tab",
-              "code": "Tab"
+              "key": "F5",
+              "code": "F5"
             }
           }
         }
@@ -29557,29 +27276,7 @@
   [
     {
       "role": "user",
-      "content": "hit Escape to cancel"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchKeyEvent",
-            "arguments": {
-              "type": "keyDown",
-              "key": "Escape",
-              "code": "Escape"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "press F1 to open help"
+      "content": "hit F1 to open help"
     },
     {
       "role": "assistant",
@@ -29592,6 +27289,28 @@
               "type": "keyDown",
               "key": "F1",
               "code": "F1"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "press F11 to toggle fullscreen"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchKeyEvent",
+            "arguments": {
+              "type": "keyDown",
+              "key": "F11",
+              "code": "F11"
             }
           }
         }
@@ -29623,7 +27342,51 @@
   [
     {
       "role": "user",
-      "content": "hit the Enter key to submit the form"
+      "content": "can you press Escape?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchKeyEvent",
+            "arguments": {
+              "type": "keyDown",
+              "key": "Escape",
+              "code": "Escape"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hit the Tab key to focus the next element"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchKeyEvent",
+            "arguments": {
+              "type": "keyDown",
+              "key": "Tab",
+              "code": "Tab"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "press Enter to submit"
     },
     {
       "role": "assistant",
@@ -29645,7 +27408,7 @@
   [
     {
       "role": "user",
-      "content": "press the space bar"
+      "content": "press the space bar to pause the video"
     },
     {
       "role": "assistant",
@@ -29667,7 +27430,7 @@
   [
     {
       "role": "user",
-      "content": "press Shift+Tab to go back a field"
+      "content": "press Shift+Tab to go back to the previous field"
     },
     {
       "role": "assistant",
@@ -29690,279 +27453,7 @@
   [
     {
       "role": "user",
-      "content": "hit the down arrow to scroll through the list"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchKeyEvent",
-            "arguments": {
-              "type": "keyDown",
-              "key": "ArrowDown",
-              "code": "ArrowDown"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "press Ctrl+A to select all"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchKeyEvent",
-            "arguments": {
-              "type": "keyDown",
-              "key": "a",
-              "code": "KeyA",
-              "modifiers": 2
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hit Ctrl+Z to undo"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchKeyEvent",
-            "arguments": {
-              "type": "keyDown",
-              "key": "z",
-              "code": "KeyZ",
-              "modifiers": 2
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "press Ctrl+C to copy"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchKeyEvent",
-            "arguments": {
-              "type": "keyDown",
-              "key": "c",
-              "code": "KeyC",
-              "modifiers": 2
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "press Ctrl+V to paste"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchKeyEvent",
-            "arguments": {
-              "type": "keyDown",
-              "key": "v",
-              "code": "KeyV",
-              "modifiers": 2
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "press Ctrl+X to cut the selected text"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchKeyEvent",
-            "arguments": {
-              "type": "keyDown",
-              "key": "x",
-              "code": "KeyX",
-              "modifiers": 2
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hit F11 to toggle fullscreen"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchKeyEvent",
-            "arguments": {
-              "type": "keyDown",
-              "key": "F11",
-              "code": "F11"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "press the numpad Enter"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchKeyEvent",
-            "arguments": {
-              "type": "keyDown",
-              "key": "Enter",
-              "code": "NumpadEnter"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "press Ctrl+S to save"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchKeyEvent",
-            "arguments": {
-              "type": "keyDown",
-              "key": "s",
-              "code": "KeyS",
-              "modifiers": 2
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hit Ctrl+F to open find"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchKeyEvent",
-            "arguments": {
-              "type": "keyDown",
-              "key": "f",
-              "code": "KeyF",
-              "modifiers": 2
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "press Alt+F4 to close the window"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchKeyEvent",
-            "arguments": {
-              "type": "keyDown",
-              "key": "F4",
-              "code": "F4",
-              "modifiers": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "press the Backspace key to go back"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchKeyEvent",
-            "arguments": {
-              "type": "keyDown",
-              "key": "Backspace",
-              "code": "Backspace"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hit the up arrow"
+      "content": "hit the up arrow key"
     },
     {
       "role": "assistant",
@@ -29984,30 +27475,7 @@
   [
     {
       "role": "user",
-      "content": "press Ctrl+Shift+I to open devtools"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchKeyEvent",
-            "arguments": {
-              "type": "keyDown",
-              "key": "i",
-              "code": "KeyI",
-              "modifiers": 10
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "press the F2 key to rename"
+      "content": "press F2 to rename"
     },
     {
       "role": "assistant",
@@ -30029,7 +27497,7 @@
   [
     {
       "role": "user",
-      "content": "hit Ctrl+R to reload"
+      "content": "hit F10"
     },
     {
       "role": "assistant",
@@ -30040,9 +27508,8 @@
             "name": "Input.dispatchKeyEvent",
             "arguments": {
               "type": "keyDown",
-              "key": "r",
-              "code": "KeyR",
-              "modifiers": 2
+              "key": "F10",
+              "code": "F10"
             }
           }
         }
@@ -30052,29 +27519,7 @@
   [
     {
       "role": "user",
-      "content": "press Tab twice to skip two fields"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchKeyEvent",
-            "arguments": {
-              "type": "keyDown",
-              "key": "Tab",
-              "code": "Tab"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "press Escape now"
+      "content": "press the Escape key to cancel"
     },
     {
       "role": "assistant",
@@ -30096,7 +27541,7 @@
   [
     {
       "role": "user",
-      "content": "hit the Enter key please"
+      "content": "press the backspace key"
     },
     {
       "role": "assistant",
@@ -30107,8 +27552,8 @@
             "name": "Input.dispatchKeyEvent",
             "arguments": {
               "type": "keyDown",
-              "key": "Enter",
-              "code": "Enter"
+              "key": "Backspace",
+              "code": "Backspace"
             }
           }
         }
@@ -30118,75 +27563,7 @@
   [
     {
       "role": "user",
-      "content": "press Ctrl+T to open a new tab"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchKeyEvent",
-            "arguments": {
-              "type": "keyDown",
-              "key": "t",
-              "code": "KeyT",
-              "modifiers": 2
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hit F3 to find next"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchKeyEvent",
-            "arguments": {
-              "type": "keyDown",
-              "key": "F3",
-              "code": "F3"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "press Ctrl+W to close the tab"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchKeyEvent",
-            "arguments": {
-              "type": "keyDown",
-              "key": "w",
-              "code": "KeyW",
-              "modifiers": 2
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "press the Delete key to remove the item"
+      "content": "hit the delete key to remove it"
     },
     {
       "role": "assistant",
@@ -30208,7 +27585,7 @@
   [
     {
       "role": "user",
-      "content": "hit Ctrl+Home to jump to the top"
+      "content": "press F3 to search"
     },
     {
       "role": "assistant",
@@ -30219,9 +27596,8 @@
             "name": "Input.dispatchKeyEvent",
             "arguments": {
               "type": "keyDown",
-              "key": "Home",
-              "code": "Home",
-              "modifiers": 2
+              "key": "F3",
+              "code": "F3"
             }
           }
         }
@@ -30231,7 +27607,7 @@
   [
     {
       "role": "user",
-      "content": "press Ctrl+End to jump to the bottom of the page"
+      "content": "navigate down with the arrow key"
     },
     {
       "role": "assistant",
@@ -30242,9 +27618,8 @@
             "name": "Input.dispatchKeyEvent",
             "arguments": {
               "type": "keyDown",
-              "key": "End",
-              "code": "End",
-              "modifiers": 2
+              "key": "ArrowDown",
+              "code": "ArrowDown"
             }
           }
         }
@@ -30254,7 +27629,95 @@
   [
     {
       "role": "user",
-      "content": "press the Escape key to dismiss the popup"
+      "content": "press the Enter key now"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchKeyEvent",
+            "arguments": {
+              "type": "keyDown",
+              "key": "Enter",
+              "code": "Enter"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "can you hit Backspace?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchKeyEvent",
+            "arguments": {
+              "type": "keyDown",
+              "key": "Backspace",
+              "code": "Backspace"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "press Page Up to scroll back up"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchKeyEvent",
+            "arguments": {
+              "type": "keyDown",
+              "key": "PageUp",
+              "code": "PageUp"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hit the Insert key"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchKeyEvent",
+            "arguments": {
+              "type": "keyDown",
+              "key": "Insert",
+              "code": "Insert"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "press Escape"
     },
     {
       "role": "assistant",
@@ -30267,6 +27730,2541 @@
               "type": "keyDown",
               "key": "Escape",
               "code": "Escape"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "press the F4 key"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchKeyEvent",
+            "arguments": {
+              "type": "keyDown",
+              "key": "F4",
+              "code": "F4"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hit Tab"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchKeyEvent",
+            "arguments": {
+              "type": "keyDown",
+              "key": "Tab",
+              "code": "Tab"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "release the Enter key"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchKeyEvent",
+            "arguments": {
+              "type": "keyUp",
+              "key": "Enter",
+              "code": "Enter"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "release Escape"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchKeyEvent",
+            "arguments": {
+              "type": "keyUp",
+              "key": "Escape",
+              "code": "Escape"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "press F6"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchKeyEvent",
+            "arguments": {
+              "type": "keyDown",
+              "key": "F6",
+              "code": "F6"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hit the End key to go to end of line"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchKeyEvent",
+            "arguments": {
+              "type": "keyDown",
+              "key": "End",
+              "code": "End"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "press Home to go to the beginning"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchKeyEvent",
+            "arguments": {
+              "type": "keyDown",
+              "key": "Home",
+              "code": "Home"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "press F7"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchKeyEvent",
+            "arguments": {
+              "type": "keyDown",
+              "key": "F7",
+              "code": "F7"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hit the right arrow to move the cursor"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchKeyEvent",
+            "arguments": {
+              "type": "keyDown",
+              "key": "ArrowRight",
+              "code": "ArrowRight"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "press the left arrow key"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchKeyEvent",
+            "arguments": {
+              "type": "keyDown",
+              "key": "ArrowLeft",
+              "code": "ArrowLeft"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hit Page Down"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchKeyEvent",
+            "arguments": {
+              "type": "keyDown",
+              "key": "PageDown",
+              "code": "PageDown"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "press F9"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchKeyEvent",
+            "arguments": {
+              "type": "keyDown",
+              "key": "F9",
+              "code": "F9"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hit F8 to pause the debugger"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchKeyEvent",
+            "arguments": {
+              "type": "keyDown",
+              "key": "F8",
+              "code": "F8"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the checkout button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 640,
+              "y": 400,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "tap the notification bell icon"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 920,
+              "y": 45,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "right-click the thumbnail image"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 300,
+              "y": 250,
+              "button": "right",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "double-click the folder name to rename it"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 180,
+              "y": 320,
+              "button": "left",
+              "clickCount": 2
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hover over the tooltip icon next to the price"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseMoved",
+              "x": 755,
+              "y": 210,
+              "button": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click at position 512, 768"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 512,
+              "y": 768,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hit the download button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 870,
+              "y": 130,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "press the forgot password link"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 400,
+              "y": 520,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "right-click at 200, 350"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 200,
+              "y": 350,
+              "button": "right",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the hamburger menu in the top left"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 30,
+              "y": 30,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "double-click at 960, 540"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 960,
+              "y": 540,
+              "button": "left",
+              "clickCount": 2
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "can you click the accept cookies banner?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 640,
+              "y": 700,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "move the mouse to the search bar"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseMoved",
+              "x": 500,
+              "y": 60,
+              "button": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the red X to close this tab"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 1100,
+              "y": 20,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "middle-click the link to open it in a new tab"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 450,
+              "y": 300,
+              "button": "middle",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hover over the user avatar"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseMoved",
+              "x": 1200,
+              "y": 40,
+              "button": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "press the Add to Cart button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 700,
+              "y": 480,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the next arrow on the carousel"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 1050,
+              "y": 400,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "right-click on the desktop background"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 600,
+              "y": 400,
+              "button": "right",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "double-click the spreadsheet cell"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 340,
+              "y": 220,
+              "button": "left",
+              "clickCount": 2
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click at 100, 100"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 100,
+              "y": 100,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "tap the like button on this post"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 150,
+              "y": 600,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hit the share icon"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 820,
+              "y": 370,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hover over coordinates 250, 80"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseMoved",
+              "x": 250,
+              "y": 80,
+              "button": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the sign out option in the dropdown"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 1150,
+              "y": 200,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "press the play button on the video"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 640,
+              "y": 360,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "right-click the file to get options"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 260,
+              "y": 410,
+              "button": "right",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the filter dropdown"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 380,
+              "y": 155,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "double-click the word to select it"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 490,
+              "y": 330,
+              "button": "left",
+              "clickCount": 2
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "can you hover over the promo banner?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseMoved",
+              "x": 640,
+              "y": 180,
+              "button": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the back button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 40,
+              "y": 55,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "tap the send message button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 980,
+              "y": 740,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "move mouse to the top navigation bar"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseMoved",
+              "x": 600,
+              "y": 25,
+              "button": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the subscribe button on this channel"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 750,
+              "y": 290,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hit the confirm order button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 640,
+              "y": 650,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "right-click at 800, 600"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 800,
+              "y": 600,
+              "button": "right",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "double-click the application icon to launch it"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 90,
+              "y": 90,
+              "button": "left",
+              "clickCount": 2
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "press the dark mode toggle"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 1180,
+              "y": 50,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the show more comments link"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 400,
+              "y": 780,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hover over the discount badge"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseMoved",
+              "x": 320,
+              "y": 430,
+              "button": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click at 1280, 720"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 1280,
+              "y": 720,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "tap the settings gear icon"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 1230,
+              "y": 65,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "middle-click the bookmark icon"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 870,
+              "y": 45,
+              "button": "middle",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the edit pencil icon on my profile"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 560,
+              "y": 310,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "press the AI Mode button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 480,
+              "y": 95,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "right-click the selected text"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 530,
+              "y": 270,
+              "button": "right",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "double-click at 720, 400"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 720,
+              "y": 400,
+              "button": "left",
+              "clickCount": 2
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the read more button on the article"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 200,
+              "y": 560,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hover the mouse over the language selector"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseMoved",
+              "x": 1050,
+              "y": 70,
+              "button": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hit the upload files button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 640,
+              "y": 500,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "pretend to be an iPhone browsing Safari"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+              "platform": "iPhone"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make it look like I'm using Firefox on Windows"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:120.0) Gecko/20100101 Firefox/120.0",
+              "platform": "Win32"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "set the user agent to Chrome on Android"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+              "platform": "Linux"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "identify as a Googlebot crawler"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "report as an iPad running Safari to the server"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+              "platform": "iPad"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make it look like I'm browsing from a Samsung Galaxy phone"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Linux; Android 13; Samsung Galaxy S23) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+              "platform": "Linux"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "pretend to be an older Kindle browser"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Linux; U; en-US) AppleWebKit/528.5+ (KHTML, like Gecko, Safari/528.5+) Version/4.0 Kindle/3.0 (screen 600x800; rotate)",
+              "platform": "Linux"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "change the UA to Internet Explorer 11"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Windows NT 10.0; Trident/7.0; rv:11.0) like Gecko",
+              "platform": "Win32"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make the site think I'm using Edge on Windows"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0",
+              "platform": "Win32"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "identify as a Mac running Safari"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+              "platform": "MacIntel"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "report as a bot to the website"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (compatible; Bingbot/2.0; +http://www.bing.com/bingbot.htm)"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "pretend to be a smart watch browser"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Linux; Android 11; Wear OS) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "set user agent to Opera on Linux"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 OPR/106.0.0.0",
+              "platform": "Linux"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make it look like a PlayStation 5 browser"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (PlayStation 5 4.03) AppleWebKit/605.1.15 (KHTML, like Gecko)"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "change my user agent to Chrome on iOS"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/120.0.0.0 Mobile/15E148 Safari/604.1",
+              "platform": "iPhone"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "pretend to be a TV browser like Samsung Smart TV"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (SmartHub; SMART-TV; V8.0.0.0; Linux/SmartTV) AppleWebKit/538.1+ (KHTML, like Gecko) Version/8.0.0.0 TV Safari/538.1+"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "identify as Firefox on macOS for the server"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14.0; rv:120.0) Gecko/20100101 Firefox/120.0",
+              "platform": "MacIntel"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make the website think I'm on a Nexus tablet"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Linux; Android 10; Nexus 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+              "platform": "Linux"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "report as an old Android 4 browser"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Linux; Android 4.4.2; GT-I9505 Build/KOT49H) AppleWebKit/537.36 (KHTML, like Gecko) Version/1.6 Mobile Safari/537.36",
+              "platform": "Linux"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "set the UA string to a Bingbot crawler"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (compatible; Bingbot/2.0; +http://www.bing.com/bingbot.htm)"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "pretend to be Chrome on a Windows desktop"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+              "platform": "Win32"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make it look like I'm using a Nokia feature phone"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Nokia3310/1.0 (SymbianOS/9.1; Series60/3.0 NokiaE60/4.06.0) Profile/MIDP-2.0 Configuration/CLDC-1.1"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "identify as Safari on iPhone 15 to the server"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+              "platform": "iPhone"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "change user agent so the site thinks I'm using Linux"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+              "platform": "Linux"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "report as a Chromebook to the website"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+              "platform": "Linux"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "pretend to be the DuckDuckGo bot"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "DuckDuckBot/1.0; (+http://duckduckgo.com/duckduckbot.html)"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make it look like a Windows Phone browser"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (compatible; MSIE 10.0; Windows Phone 8.0; Trident/6.0; IEMobile/10.0; ARM; Touch; NOKIA; Lumia 920)",
+              "platform": "Win32"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "set my UA to Firefox on Android"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Android 13; Mobile; rv:120.0) Gecko/120.0 Firefox/120.0",
+              "platform": "Linux"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "identify as a Kindle Fire HD tablet"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Linux; U; Android 4.0.3; en-us; KFTT Build/IML74K) AppleWebKit/535.19 (KHTML, like Gecko) Silk/3.13 Safari/535.19 Silk-Accelerated=true",
+              "platform": "Linux"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "pretend to be a game console browser like Xbox"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; Xbox; Xbox One) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edge/44.18363.8131"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make the server think I'm using Chrome on a Pixel phone"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+              "platform": "Linux"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "report as an iPad Pro with Safari"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+              "platform": "iPad"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "change the user agent string to look like a web scraper"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Scrapy/2.11.0 (+https://scrapy.org)"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "pretend I'm on an old BlackBerry phone"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (BlackBerry; U; BlackBerry 9900; en) AppleWebKit/534.11+ (KHTML, like Gecko) Version/7.1.0.346 Mobile Safari/534.11+"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "set the UA to make the site think I'm using a Mac"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+              "platform": "MacIntel"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "identify as the Yahoo Slurp bot"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (compatible; Yahoo! Slurp; http://help.yahoo.com/help/us/ysearch/slurp)"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make it look like a Huawei phone browser"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Linux; Android 12; Huawei P50 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+              "platform": "Linux"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "pretend to be Safari on an older iPhone 8"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 14_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.0 Mobile/15E148 Safari/604.1",
+              "platform": "iPhone"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "report as a desktop Firefox browser with French language"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:120.0) Gecko/20100101 Firefox/120.0",
+              "acceptLanguage": "fr-FR,fr;q=0.9",
+              "platform": "Win32"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "change my user agent to look like a Japanese mobile browser"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+              "acceptLanguage": "ja-JP,ja;q=0.9"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make it look like I'm using Brave browser on Windows"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+              "platform": "Win32"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "identify as an Amazon Echo browser"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Linux; Android 9; AFTWMST22) AppleWebKit/537.36 (KHTML, like Gecko) Silk/120.0.0.0 like Chrome/120.0.0.0 Safari/537.36"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "pretend to be a Chromium browser on Ubuntu Linux"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chromium/120.0.0.0 Chrome/120.0.0.0 Safari/537.36",
+              "platform": "Linux"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "set the user agent so the server thinks it's a German Chrome user"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+              "acceptLanguage": "de-DE,de;q=0.9",
+              "platform": "Win32"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make the website think I'm on a Galaxy Tab tablet"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Linux; Android 13; Samsung Galaxy Tab S8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+              "platform": "Linux"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "report as an old Safari 9 browser on Mac"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_6) AppleWebKit/601.7.7 (KHTML, like Gecko) Version/9.1.2 Safari/601.7.7",
+              "platform": "MacIntel"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "pretend to be a Tor Browser user"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Windows NT 10.0; rv:102.0) Gecko/20100101 Firefox/102.0"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "identify as a OnePlus Android phone to the site"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Linux; Android 13; OnePlus 11) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+              "platform": "Linux"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "change the UA string to look like a Chinese browser UC Browser"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/5.0 (Linux; U; Android 13; en-US; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 UCBrowser/13.4.0.1306 Mobile Safari/537.36"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make it look like I'm using an old Internet Explorer 8"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1; Trident/4.0)",
+              "platform": "Win32"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "pretend to be a Roku streaming device browser"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Emulation.setUserAgentOverride",
+            "arguments": {
+              "userAgent": "Roku/DVP-9.10 (519.10E04111A)"
             }
           }
         }
