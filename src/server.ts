@@ -231,12 +231,14 @@ type ClientMessage =
     }
   | {
       // Mono 16 kHz Float32 PCM, base64-encoded as raw little-endian f32
-      // bytes (4 bytes/sample). The extension decodes the MediaRecorder
-      // blob to Float32Array itself, base64's the backing buffer, and
-      // ships it here — server responds with `transcription` / `transcription-error`.
+      // bytes (4 bytes/sample). The extension decodes the VAD audio to
+      // Float32Array, base64's the backing buffer, and ships it here —
+      // server responds with `transcription` / `transcription-error`.
+      // `task` toggles Whisper's translate mode (source → English).
       type: "transcribe";
       id: string;
       audioBase64: string;
+      task?: "transcribe" | "translate";
     };
 
 function send(ws: { send(data: string): unknown }, payload: Record<string, unknown>): void {
@@ -521,7 +523,12 @@ async function executeCall(
 
 async function handleTranscribe(
   ws: { send(data: string): unknown },
-  msg: { type: "transcribe"; id: string; audioBase64: string },
+  msg: {
+    type: "transcribe";
+    id: string;
+    audioBase64: string;
+    task?: "transcribe" | "translate";
+  },
 ): Promise<void> {
   try {
     // base64 → Uint8Array → Float32Array (reinterpret the bytes as f32 LE).
@@ -529,7 +536,7 @@ async function handleTranscribe(
     // bytes line up directly; no resampling or format coercion here.
     const bytes = Buffer.from(msg.audioBase64, "base64");
     const audio = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
-    const text = await whisperTranscribe(audio);
+    const text = await whisperTranscribe(audio, { task: msg.task });
     send(ws, { type: "transcription", id: msg.id, text });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);

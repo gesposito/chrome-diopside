@@ -19,8 +19,10 @@
  * below, and select it with `TRANSCRIBE_PROVIDER=<name>`.
  */
 
-import type { TranscriptionProvider } from "./transcribe/provider.ts";
+import type { TranscribeOptions, TranscriptionProvider } from "./transcribe/provider.ts";
 import { transformersJsProvider } from "./transcribe/transformers-js.ts";
+
+export type { TranscribeOptions } from "./transcribe/provider.ts";
 
 const PROVIDERS: Record<string, TranscriptionProvider> = {
   "transformers-js": transformersJsProvider,
@@ -31,9 +33,7 @@ function pickProvider(): TranscriptionProvider {
   const provider = PROVIDERS[name];
   if (!provider) {
     const known = Object.keys(PROVIDERS).join(", ");
-    throw new Error(
-      `Unknown TRANSCRIBE_PROVIDER=${JSON.stringify(name)}. Known: ${known}`,
-    );
+    throw new Error(`Unknown TRANSCRIBE_PROVIDER=${JSON.stringify(name)}. Known: ${known}`);
   }
   return provider;
 }
@@ -46,6 +46,9 @@ function pickProvider(): TranscriptionProvider {
 const activeProvider = pickProvider();
 console.error(`[whisper] provider: ${activeProvider.name}`);
 
-export async function transcribe(audio: Float32Array): Promise<string> {
-  return activeProvider.transcribe(audio);
+export async function transcribe(
+  audio: Float32Array,
+  options?: TranscribeOptions,
+): Promise<string> {
+  return activeProvider.transcribe(audio, options);
 }

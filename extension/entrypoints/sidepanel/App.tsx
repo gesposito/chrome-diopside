@@ -1,6 +1,6 @@
 import { useChat } from "@ai-sdk/react";
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight, ExternalLink, Loader2, Lock, Mic, Send, Unlock } from "lucide-react";
+import { ChevronDown, ChevronRight, ExternalLink, Loader2, Lock, Mic, Send } from "lucide-react";
 
 import { PanelConnection } from "../../lib/panel-connection.ts";
 import { WsChatTransport } from "../../lib/ws-transport.ts";
@@ -17,6 +17,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Select,
   SelectContent,
@@ -57,6 +65,7 @@ type MicUIState =
 
 const BACKEND_STORAGE_KEY = "chromeDiopside.backend";
 const LOCK_STORAGE_KEY = "chromeDiopside.voiceLock";
+const TRANSLATE_STORAGE_KEY = "chromeDiopside.voiceTranslate";
 
 type ControlMessage = {
   type: string;
@@ -140,6 +149,11 @@ function App() {
   const [micState, setMicState] = useState<MicUIState>("off");
   const [micError, setMicError] = useState<string | null>(null);
   const [locked, setLocked] = useState(false);
+  // When true, Whisper runs with task="translate": any source language
+  // collapses to English on the wire. Lets non-English speakers drive the
+  // English-only fine-tune. Applies to the NEXT mic session — toggling
+  // mid-session doesn't rebuild the active VoiceMode.
+  const [translate, setTranslate] = useState(false);
   const vmRef = useRef<VoiceMode | null>(null);
   const [vmListening, setVmListening] = useState(false);
   const [vmTranscribing, setVmTranscribing] = useState(false);
@@ -154,7 +168,19 @@ function App() {
       const v = (r as Record<string, unknown>)[LOCK_STORAGE_KEY];
       if (typeof v === "boolean") setLocked(v);
     });
+    void browser.storage.local.get(TRANSLATE_STORAGE_KEY).then((r) => {
+      const v = (r as Record<string, unknown>)[TRANSLATE_STORAGE_KEY];
+      if (typeof v === "boolean") setTranslate(v);
+    });
   }, []);
+
+  const toggleTranslate = () => {
+    setTranslate((prev) => {
+      const next = !prev;
+      void browser.storage.local.set({ [TRANSLATE_STORAGE_KEY]: next });
+      return next;
+    });
+  };
 
   /**
    * Toggle always-on voice mode. Flipping the lock IS the activation —
@@ -206,7 +232,11 @@ function App() {
             void stopMic();
           },
         },
-        { oneShot: !persistent, autoSubmit: persistent },
+        {
+          oneShot: !persistent,
+          autoSubmit: persistent,
+          task: translate ? "translate" : "transcribe",
+        },
       );
       vmRef.current = vm;
       const assetBase = browser.runtime.getURL(
@@ -438,29 +468,7 @@ function App() {
           onSubmit={onSubmit}
           className="flex items-center gap-2 border-t border-border px-3 py-2"
         >
-          <div className="flex flex-col items-center gap-1">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  size="icon-xs"
-                  variant={locked ? "default" : "outline"}
-                  onClick={toggleLock}
-                  aria-label={
-                    locked
-                      ? "Voice mode on — tap to disable auto-submit"
-                      : "Voice mode off — tap to enable auto-submit"
-                  }
-                >
-                  {locked ? <Lock /> : <Unlock />}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="top">
-                {locked
-                  ? "Always-on voice (auto-submit each utterance)"
-                  : "Tap to talk (fills input, you hit send)"}
-              </TooltipContent>
-            </Tooltip>
+          <div className="flex items-stretch">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -471,7 +479,7 @@ function App() {
                   disabled={
                     status !== "ready" || micState === "transcribing" || micState === "starting"
                   }
-                  className={cn(micStateClass(micState))}
+                  className={cn("rounded-r-none border-r-0", micStateClass(micState))}
                   aria-label={micButtonLabel(micState, locked)}
                 >
                   {micStateIcon(micState)}
@@ -479,6 +487,38 @@ function App() {
               </TooltipTrigger>
               <TooltipContent side="top">{micButtonLabel(micState, locked)}</TooltipContent>
             </Tooltip>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  type="button"
+                  size="icon-xs"
+                  variant="outline"
+                  disabled={status !== "ready"}
+                  className="h-8 rounded-l-none px-1"
+                  aria-label="Voice input settings"
+                >
+                  <ChevronDown />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" side="top" className="w-56">
+                <DropdownMenuLabel>Voice input</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuCheckboxItem
+                  checked={locked}
+                  onCheckedChange={toggleLock}
+                  onSelect={(e) => e.preventDefault()}
+                >
+                  <Lock />
+                  Always-on (auto-submit)
+                </DropdownMenuCheckboxItem>
+                {/*
+                 * Translate-to-English checkbox is hidden while we decide
+                 * whether to expose the multilingual workflow. State +
+                 * plumbing (VoiceMode task, server route, storage key)
+                 * still live so re-enabling is purely a JSX change.
+                 */}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
           <Input
             value={text}

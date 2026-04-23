@@ -96,6 +96,8 @@ interface PanelMessage {
   id?: string;
   /** For `transcribe`: base64 of a Float32 mono 16 kHz PCM buffer. */
   audioBase64?: string;
+  /** For `transcribe`: "translate" forces English output regardless of source language. */
+  task?: "transcribe" | "translate";
 }
 
 interface ServerMessage {
@@ -133,7 +135,7 @@ class Session {
     } else if (msg.kind === "user-text" && msg.text) {
       void this.handleUserText(msg.text, msg.msgId);
     } else if (msg.kind === "transcribe" && msg.id && msg.audioBase64) {
-      this.forwardTranscribe(msg.id, msg.audioBase64);
+      this.forwardTranscribe(msg.id, msg.audioBase64, msg.task);
     }
   }
 
@@ -144,7 +146,11 @@ class Session {
    * `handleServerMessage` (anything that isn't a `cdp-call` is
    * forwarded verbatim).
    */
-  private forwardTranscribe(id: string, audioBase64: string): void {
+  private forwardTranscribe(
+    id: string,
+    audioBase64: string,
+    task: "transcribe" | "translate" | undefined,
+  ): void {
     if (!this.ws) {
       this.postToPanel({
         type: "transcription-error",
@@ -153,7 +159,7 @@ class Session {
       });
       return;
     }
-    this.ws.send(JSON.stringify({ type: "transcribe", id, audioBase64 }));
+    this.ws.send(JSON.stringify({ type: "transcribe", id, audioBase64, task }));
   }
 
   // ── Lifecycle ────────────────────────────────────────────────────────────

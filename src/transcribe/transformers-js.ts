@@ -10,17 +10,15 @@
  * provider from the registered set.
  */
 
-import type { TranscriptionProvider } from "./provider.ts";
+import type { TranscribeOptions, TranscriptionProvider } from "./provider.ts";
 
-// `Xenova/whisper-base.en`: legacy transformers.js Whisper export,
-// years of production use, no known graph/structure bugs. The newer
-// `onnx-community/whisper-base.en` ships `q4` / `int8` files whose QDQ
-// patterns trip ORT's MatMulNBits fusion (`weight_merged_0_scale`
-// missing) and a `decoder_model_merged` whose `If` subgraph returns
-// an outer-scope value directly — both block session creation. Stay
-// on Xenova until onnx-community's export is republished and validated
-// against ORT >= 1.26.
-const MODEL_ID = "Xenova/whisper-base.en";
+// `Xenova/whisper-base` (multilingual) — same Xenova export family that
+// avoids the QDQ / MatMulNBits fusion issues on `onnx-community`'s
+// variants. The multilingual checkpoint supports both task="transcribe"
+// (source language preserved) and task="translate" (any source → English),
+// which `.en`-only checkpoints reject. Cost: ~60 MB larger download than
+// the English-only variant, same inference latency on fp16.
+const MODEL_ID = "Xenova/whisper-base";
 
 type ASRPipeline = (
   audio: Float32Array,
@@ -94,16 +92,19 @@ function loadASR(): Promise<ASRPipeline> {
 
 export const transformersJsProvider: TranscriptionProvider = {
   name: "transformers-js",
-  async transcribe(audio: Float32Array): Promise<string> {
+  async transcribe(audio: Float32Array, options: TranscribeOptions = {}): Promise<string> {
     const asr = await loadASR();
+    const task = options.task ?? "transcribe";
     const t0 = performance.now();
-    const out = await asr(audio);
+    // Pipeline options: `task` toggles translation; `language` left
+    // undefined so Whisper auto-detects the source language each clip.
+    const out = await asr(audio, { task });
     const ms = performance.now() - t0;
     const text = (Array.isArray(out) ? out[0]?.text : out.text)?.trim() ?? "";
     const seconds = audio.length / 16000;
     const perSec = ms / seconds;
     console.error(
-      `[whisper:transformers-js] transcribe: audio=${seconds.toFixed(2)}s ` +
+      `[whisper:transformers-js] ${task}: audio=${seconds.toFixed(2)}s ` +
         `inference=${ms.toFixed(0)}ms (${perSec.toFixed(0)}ms/audio-sec) chars=${text.length}`,
     );
     return text;

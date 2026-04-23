@@ -175,27 +175,52 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "type: 'keyDown' or 'keyUp'. " +
       "key: the key name ('Enter', 'Tab', 'Escape', 'ArrowDown', 'Backspace', etc). " +
       "code: the physical key code ('Enter', 'Tab', 'Escape', 'ArrowDown', etc). " +
-      "key and code MUST be valid KeyboardEvent values — never a page element's " +
-      "label (e.g. 'AI Mode', 'Submit', 'Login'). " +
+      "key and code MUST be valid KeyboardEvent values from the DOM UI Events spec — " +
+      "NEVER a page element's label ('AI Mode', 'Submit', 'Login') and NEVER an arbitrary word " +
+      "the user wants typed ('chrome', 'hello', 'password'). " +
       "Only include key, code, and type. Don't add windowsVirtualKeyCode or other low-level fields.",
     constraint:
       "ANY message naming a specific KEYBOARD KEY (Enter, Escape, Tab, spacebar, Insert, Page Up/Down, arrow keys, function keys, letter/digit keys, etc.) is this tool, " +
       "INCLUDING when a dialog is mentioned — 'press Escape to close the dialog' is this tool, not Page.handleJavaScriptDialog. " +
       "Only accept/dismiss-style dialog responses WITHOUT a named key (e.g. 'dismiss the alert') are Page.handleJavaScriptDialog. " +
       "CRITICAL: 'press/hit the <X> button|link|icon|tab' is NEVER this tool — " +
-      "those name PAGE ELEMENTS, not keyboard keys. Route them to " +
-      "Input.dispatchMouseEvent. Only route here when the named token is a " +
-      "standard KeyboardEvent value (Enter, Tab, Escape, ArrowDown, F5, etc.). " +
-      "Do NOT generate messages that only specify text content (e.g. 'type hello') — those are Input.insertText.",
+      "those name PAGE ELEMENTS, not keyboard keys. Route them to Input.dispatchMouseEvent. " +
+      "CRITICAL: 'type X' / 'enter X' / 'write X' / 'fill in X' is NEVER this tool — X is text " +
+      "to be inserted, not a key to press. Route them to Input.insertText, even when X is a " +
+      "single word like 'chrome' or 'hello'. " +
+      "Only route here when the named token is a standard KeyboardEvent value (Enter, Tab, Escape, ArrowDown, F5, Space, etc.).",
   },
   "Input.insertText": {
     description: "Type / insert text into the focused element",
     examples: [
+      // Quoted text — canonical form.
       "type 'hello world'",
-      "enter my email address",
+      "enter 'gianluca@example.com'",
       "fill in the search box with 'weather today'",
+      "input 'password123'",
+      // Naked (unquoted) text — what users actually write.
+      "type chrome",
+      "type chrome in the search box",
+      "type hello in the input field",
+      "enter my email address",
+      "write a search query",
+      "fill in the password field",
+      // Multi-word unquoted content.
+      "type how do I reset my password",
+      "enter the zip code",
     ],
-    paramHints: "text: the string to type. Always required.",
+    paramHints:
+      "text: the string to type. Always required. " +
+      "When the user didn't quote the content (e.g. 'type chrome'), take everything after the verb " +
+      "(minus a trailing 'in the <field>' phrase) as the literal text — text='chrome', not 'chrome in the search box'.",
+    constraint:
+      "ANY message using the verbs 'type', 'enter', 'write', 'input', or 'fill in' to insert text " +
+      "content into a form field / input / textarea is this tool — whether or not the text is quoted, " +
+      "whether or not the target field is named. " +
+      "'Type chrome' (user wants to insert the word 'chrome') is THIS tool. " +
+      "Do NOT route to Input.dispatchKeyEvent — that's only for named keyboard KEYS (Enter, Tab, Escape, arrow keys, F1-F12, single letter/digit key press). " +
+      "Do NOT route to Emulation.setUserAgentOverride just because the text happens to contain a browser name like 'chrome', 'firefox', or 'safari' — that tool requires the user to explicitly mention 'user agent' / 'UA' / 'pretend to be ...'. " +
+      "Do NOT route to Input.dispatchMouseEvent even when a field ('search box', 'input', 'textarea') is named — 'type X in the search box' is insertion, not a click.",
   },
   "Input.dispatchTouchEvent": {
     description: "Tap or perform touch gestures on a touchscreen",
@@ -251,6 +276,8 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
     constraint:
       "Only for changing the User-Agent HTTP header (the STRING the server sees) — NOT for resizing the viewport. " +
       "Use for identity/device-type messages: 'make it look like X', 'pretend to be X', 'identify as X', 'report as X'. " +
+      "The prompt MUST include explicit identity-framing vocabulary — 'user agent' / 'UA' / 'pretend to be' / 'identify as' / 'report as' / 'make it look like'. " +
+      "A prompt that merely contains a browser or device NAME ('type chrome', 'open chrome', 'use firefox') is NOT this tool — those are insertion or navigation depending on the verb. " +
       "Does NOT change viewport dimensions or pixel sizes — that's Emulation.setDeviceMetricsOverride. " +
       "If the user mentions a device name (iPhone, Samsung Galaxy, smart watch, Kindle, iPad) with identity framing (look/pretend/identify/report), this is the tool. " +
       "If they mention pixel sizes or viewport dimensions, use setDeviceMetricsOverride instead.",

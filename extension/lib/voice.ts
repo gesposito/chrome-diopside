@@ -60,9 +60,14 @@ export class VoiceTranscriber {
   /**
    * Send a decoded audio clip to the server for transcription.
    * Resolves with the transcribed text (possibly empty), rejects if
-   * the server returns an error or the connection drops.
+   * the server returns an error or the connection drops. `task` picks
+   * Whisper's mode: `"transcribe"` keeps the source language;
+   * `"translate"` forces English output.
    */
-  transcribe(audio: Float32Array): Promise<string> {
+  transcribe(
+    audio: Float32Array,
+    options: { task?: "transcribe" | "translate" } = {},
+  ): Promise<string> {
     const id = crypto.randomUUID();
     const audioBase64 = bytesToBase64(
       new Uint8Array(audio.buffer, audio.byteOffset, audio.byteLength),
@@ -74,6 +79,7 @@ export class VoiceTranscriber {
           kind: "transcribe",
           id,
           audioBase64,
+          task: options.task,
         });
       } catch (err) {
         this.pending.delete(id);

@@ -85,6 +85,12 @@ export interface VoiceModeOptions {
    * with it (typically: fill the input, let the user hit send manually).
    */
   autoSubmit?: boolean;
+  /**
+   * Whisper task. `"transcribe"` (default) keeps the source language;
+   * `"translate"` forces English output — handy when the user speaks a
+   * non-English language but the downstream fine-tune is English-only.
+   */
+  task?: "transcribe" | "translate";
 }
 
 const PENDING_SUBMIT_MS = 1000;
@@ -97,6 +103,7 @@ export class VoiceMode {
   private destroyed = false;
   private readonly oneShot: boolean;
   private readonly autoSubmit: boolean;
+  private readonly task: "transcribe" | "translate";
 
   constructor(
     private readonly voice: VoiceTranscriber,
@@ -105,6 +112,7 @@ export class VoiceMode {
   ) {
     this.oneShot = options.oneShot ?? false;
     this.autoSubmit = options.autoSubmit ?? true;
+    this.task = options.task ?? "transcribe";
   }
 
   async start(assetBaseUrl: string): Promise<void> {
@@ -151,7 +159,7 @@ export class VoiceMode {
     this.cb.onTranscribingChange(true);
     let text: string;
     try {
-      text = await this.voice.transcribe(audio);
+      text = await this.voice.transcribe(audio, { task: this.task });
     } catch (err) {
       this.cb.onTranscribingChange(false);
       this.cb.onError(err instanceof Error ? err.message : String(err));

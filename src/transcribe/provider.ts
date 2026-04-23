@@ -13,6 +13,15 @@
  *
  * See `~/.claude/plans/audio-input.md` §"Alternatives".
  */
+export interface TranscribeOptions {
+  /**
+   * Whisper task. `"transcribe"` keeps the source language; `"translate"`
+   * outputs English regardless of input. `"translate"` on an English clip
+   * is a pass-through. Only meaningful on multilingual checkpoints.
+   */
+  task?: "transcribe" | "translate";
+}
+
 export interface TranscriptionProvider {
   /** Stable identifier used in logs and env-var dispatch. */
   readonly name: string;
@@ -22,5 +31,5 @@ export interface TranscriptionProvider {
    * (possibly empty). Throws on unrecoverable errors — the server's WS
    * handler catches and relays via `transcription-error`.
    */
-  transcribe(audio: Float32Array): Promise<string>;
+  transcribe(audio: Float32Array, options?: TranscribeOptions): Promise<string>;
 }
