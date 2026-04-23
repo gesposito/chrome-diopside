@@ -1,0 +1,33 @@
+{
+  "name": "r-20260423-lz1ps5",
+  "created_at": "2026-04-23T17:45:00.871Z",
+  "notes": null,
+  "git_sha": "95bdab59ac424d3271d3777f06cac72bf276bb0e",
+  "wandb": {
+    "run_id": "lz1ps5xz",
+    "url": "https://wandb.ai/chrome-diopside/runs/lz1ps5xz"
+  },
+  "dataset": {
+    "repo": "gesposito/chrome-diopside-dataset",
+    "sha": "89ba17f299c1bc08ed974b30d1a0ad78b13f1b8f"
+  },
+  "base_model": {
+    "repo": "unsloth/functiongemma-270m-it",
+    "sha": "79eaaa84125b897f5a0ad6638362b864fec813ad"
+  },
+  "lora": {
+    "repo": "gesposito/chrome-diopside",
+    "sha": "cae37b19ff63a34e9f6b0db66982ba08bc125467"
+  },
+  "onnx": {
+    "repo": "gesposito/chrome-diopside-onnx",
+    "sha": "a04f0ac2ae76b1e18517f3df626cbe474d7b2801"
+  },
+  "eval_metrics": {
+    "total_samples": 281,
+    "tool_match": 0.9786476868327402,
+    "params_match": 0.9786476868327402,
+    "combined": 0.9750889679715302,
+    "false_positives": 0.0035587188612099642
+  }
+}
