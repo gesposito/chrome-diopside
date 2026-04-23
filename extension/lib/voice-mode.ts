@@ -53,11 +53,38 @@ export interface VoiceModeCallbacks {
   onListeningChange: (listening: boolean) => void;
   onNoise?: () => void;
   onTranscribingChange: (transcribing: boolean) => void;
-  /** Fires when a transcript is queued for auto-submit (start of 1 s grace). */
+  /**
+   * Fires when a transcript is queued for auto-submit (start of 1 s grace).
+   * Only emitted when `autoSubmit` is true.
+   */
   onPendingSubmit: (text: string) => void;
-  /** Fires when the 1 s grace window closes without being cancelled. */
+  /**
+   * Fires with the final transcript. When `autoSubmit` is true, this is the
+   * post-grace "send it" signal; when false, it's the "here's your text"
+   * signal fired immediately after transcription.
+   */
   onSubmit: (text: string) => void;
   onError: (message: string) => void;
+}
+
+export interface VoiceModeOptions {
+  /**
+   * Persistent mode (default): mic stays open across utterances, VAD
+   * re-arms after each one — the hands-free always-on experience.
+   *
+   * One-shot mode: after the first successful transcription the VAD is
+   * torn down automatically. Used by tap-to-talk: user clicks mic, speaks,
+   * VAD boundary-detects silence, transcript fills the input, done.
+   */
+  oneShot?: boolean;
+  /**
+   * When true (default), transcripts go through the 1 s grace window and
+   * eventually call `onSubmit` — appropriate for hands-free use where the
+   * user wants the message to send itself. When false, `onSubmit` fires
+   * immediately with the transcript and the caller decides what to do
+   * with it (typically: fill the input, let the user hit send manually).
+   */
+  autoSubmit?: boolean;
 }
 
 const PENDING_SUBMIT_MS = 1000;
@@ -68,11 +95,17 @@ export class VoiceMode {
   private armed = true;
   private pendingTimer: ReturnType<typeof setTimeout> | null = null;
   private destroyed = false;
+  private readonly oneShot: boolean;
+  private readonly autoSubmit: boolean;
 
   constructor(
     private readonly voice: VoiceTranscriber,
     private readonly cb: VoiceModeCallbacks,
-  ) {}
+    options: VoiceModeOptions = {},
+  ) {
+    this.oneShot = options.oneShot ?? false;
+    this.autoSubmit = options.autoSubmit ?? true;
+  }
 
   async start(assetBaseUrl: string): Promise<void> {
     if (this.vad || this.destroyed) return;
@@ -127,16 +160,26 @@ export class VoiceMode {
     this.cb.onTranscribingChange(false);
     if (!passesGuardrails(text)) {
       this.cb.onNoise?.();
+      // Noise in one-shot mode still tears down — the tap-to-talk user
+      // meant a single utterance; feeding them a stuck listening session
+      // is worse than letting them tap again.
+      if (this.oneShot) void this.destroy();
       return;
     }
 
     this.clearPending();
-    this.cb.onPendingSubmit(text);
-    this.pendingTimer = setTimeout(() => {
-      this.pendingTimer = null;
-      if (this.destroyed) return;
+    if (this.autoSubmit) {
+      this.cb.onPendingSubmit(text);
+      this.pendingTimer = setTimeout(() => {
+        this.pendingTimer = null;
+        if (this.destroyed) return;
+        this.cb.onSubmit(text);
+        if (this.oneShot) void this.destroy();
+      }, PENDING_SUBMIT_MS);
+    } else {
       this.cb.onSubmit(text);
-    }, PENDING_SUBMIT_MS);
+      if (this.oneShot) void this.destroy();
+    }
   }
 
   /**

@@ -19,13 +19,20 @@
     "@huggingface/transformers": "^4.1.0",
     "@ricky0123/vad-web": "^0.0.30",
     "ai": "^6.0.168",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.8.0",
+    "radix-ui": "^1.4.3",
     "react": "^19.2.4",
-    "react-dom": "^19.2.4"
+    "react-dom": "^19.2.4",
+    "tailwind-merge": "^3.5.0"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.2.4",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@wxt-dev/module-react": "^1.1.5",
+    "tailwindcss": "^4.2.4",
     "typescript": "^5.9.3",
     "vite-plugin-static-copy": "^4.1.0",
     "wxt": "^0.20.25"

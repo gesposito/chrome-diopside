@@ -1,52 +1,19 @@
 /**
  * Voice transcription via the server.
  *
- * Records are captured in the browser with `MediaRecorder` (which owns
- * the Opus/WebM codec), decoded locally to 16 kHz mono Float32, then
- * shipped over the existing background→server WebSocket as base64. The
- * server runs Whisper via `@huggingface/transformers` + ORT-node and
- * replies with the transcription.
+ * Audio is captured by the VAD pipeline (`@ricky0123/vad-web`) which
+ * already yields 16 kHz mono Float32, then shipped over the existing
+ * background→server WebSocket as base64. The server runs Whisper via
+ * `@huggingface/transformers` + ORT-node and replies with the transcription.
  *
  * Plan: `~/.claude/plans/audio-input.md` §"Primary plan".
  */
 
 import type { PanelConnection } from "./panel-connection.ts";
 
-const TARGET_SAMPLE_RATE = 16000;
-
 type TranscriptionResponse =
   | { type: "transcription"; id: string; text: string }
   | { type: "transcription-error"; id: string; message: string };
-
-/**
- * Convert a `MediaRecorder` blob (typically `audio/webm;codecs=opus`
- * at 48 kHz stereo) into the `Float32Array` mono @ 16 kHz that the
- * Whisper pipeline expects. The browser decodes — the server can't
- * without adding an ffmpeg dep, and all browsers ship the WebM/Opus
- * decoder anyway.
- */
-export async function blobToFloat32Mono16k(blob: Blob): Promise<Float32Array> {
-  const ctx = new AudioContext({ sampleRate: TARGET_SAMPLE_RATE });
-  try {
-    const buffer = await ctx.decodeAudioData(await blob.arrayBuffer());
-    const mono =
-      buffer.numberOfChannels === 1 ? buffer.getChannelData(0) : mixdownToMono(buffer);
-    return new Float32Array(mono);
-  } finally {
-    await ctx.close();
-  }
-}
-
-function mixdownToMono(buffer: AudioBuffer): Float32Array {
-  const len = buffer.length;
-  const out = new Float32Array(len);
-  for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
-    const data = buffer.getChannelData(ch);
-    for (let i = 0; i < len; i++) out[i] += data[i];
-  }
-  for (let i = 0; i < len; i++) out[i] /= buffer.numberOfChannels;
-  return out;
-}
 
 /**
  * Base64-encode a `Uint8Array` without tripping the
@@ -57,10 +24,7 @@ function bytesToBase64(bytes: Uint8Array): string {
   let binary = "";
   const chunk = 0x8000;
   for (let i = 0; i < bytes.length; i += chunk) {
-    binary += String.fromCharCode.apply(
-      null,
-      Array.from(bytes.subarray(i, i + chunk)),
-    );
+    binary += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + chunk)));
   }
   return btoa(binary);
 }

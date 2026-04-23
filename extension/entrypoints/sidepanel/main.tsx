@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
-import "./style.css";
+import "./globals.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("missing #root");

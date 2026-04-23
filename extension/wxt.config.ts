@@ -1,5 +1,7 @@
 import { defineConfig } from "wxt";
 import { viteStaticCopy } from "vite-plugin-static-copy";
+import tailwindcss from "@tailwindcss/vite";
+import { resolve } from "node:path";
 
 /**
  * Chrome extension that bridges the user's active tab (via `chrome.debugger`)
@@ -40,7 +42,13 @@ export default defineConfig({
   // per https://docs.vad.ricky0123.com/user-guide/browser (adapted
   // to a `/vad/` subdirectory for clearer packaging).
   vite: () => ({
+    resolve: {
+      alias: {
+        "@": resolve(import.meta.dirname, "."),
+      },
+    },
     plugins: [
+      tailwindcss(),
       viteStaticCopy({
         // `rename` flattens the output — without it, v4 of the plugin
         // preserves the `node_modules/...` source prefix in the

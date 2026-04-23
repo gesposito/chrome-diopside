@@ -1,32 +1,40 @@
 import { useChat } from "@ai-sdk/react";
 import { useEffect, useRef, useState } from "react";
+import { ChevronRight, ExternalLink, Loader2, Lock, Mic, Send, Unlock } from "lucide-react";
 
 import { PanelConnection } from "../../lib/panel-connection.ts";
 import { WsChatTransport } from "../../lib/ws-transport.ts";
-import { startRecording, type Recorder } from "../../lib/mic-recorder.ts";
-import { VoiceTranscriber, blobToFloat32Mono16k } from "../../lib/voice.ts";
+import { VoiceTranscriber } from "../../lib/voice.ts";
 // Type-only import — the runtime module (and its ~26 MB of VAD + ORT
-// assets) is code-split via dynamic `import()` on first toggle-on, so
-// users who never enable voice mode pay zero bundle cost.
+// assets) is code-split via dynamic `import()` on first mic tap, so users
+// who never record pay zero bundle cost.
 import type { VoiceMode } from "../../lib/voice-mode.ts";
-import type {
-  ChromeDiopsideUIMessage,
-  ExecutionData,
-  GroundingData,
-  PredictionData,
-} from "../../lib/types.ts";
+import type { ChromeDiopsideUIMessage, ExecutionData, GroundingData } from "../../lib/types.ts";
+
+import { cn } from "@/lib/utils";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 /**
- * Side panel UI.
+ * Side panel UI. Built on shadcn/ui primitives over Tailwind v4; the
+ * transport-level AI SDK integration lives in `lib/ws-transport.ts` so this
+ * file stays framework-agnostic in spirit.
  *
- * The transport-level AI SDK integration lives in `lib/ws-transport.ts`; this
- * file stays framework-agnostic in spirit — we just use `useChat` for chat
- * state and render pipeline trace parts as typed data-* entries.
- *
- * Connection lifecycle is still managed here because attaching
- * `chrome.debugger` is orthogonal to chat: the user clicks "connect" once
- * per session, which posts a control message to background; once background
- * confirms `ready` we allow `sendMessage` to run.
+ * Connection lifecycle is managed here because attaching `chrome.debugger`
+ * is orthogonal to chat: the user clicks "connect" once per session, which
+ * posts a control message to background; once background confirms `ready`
+ * we allow `sendMessage` to run.
  */
 
 type Status = "idle" | "connecting" | "ready" | "error";
@@ -34,20 +42,27 @@ type Status = "idle" | "connecting" | "ready" | "error";
 /**
  * Where the CDP session runs.
  *   - "local":  chrome.debugger attached to the user's active tab.
- *   - "kernel": remote browser spun up on kernel.sh by the server; no local
- *               debugger attachment. See ~/.claude/plans/kernel-integration.md.
+ *   - "kernel": remote browser spun up on kernel.sh by the server.
  */
 type Backend = "local" | "kernel";
 
-/** Persisted preference key in browser.storage.local. */
+type MicUIState =
+  | "off"
+  | "starting" // clicked, waiting for the VAD module/model to warm up (first tap is ~1 s)
+  | "idle"
+  | "hearing"
+  | "transcribing"
+  | "pending"
+  | "paused";
+
 const BACKEND_STORAGE_KEY = "chromeDiopside.backend";
+const LOCK_STORAGE_KEY = "chromeDiopside.voiceLock";
 
 type ControlMessage = {
   type: string;
   msgId?: string;
   message?: string;
   target?: string;
-  /** Populated on kernel `ready` replies. */
   liveViewUrl?: string | null;
   sessionId?: string | null;
   [key: string]: unknown;
@@ -71,23 +86,18 @@ function App() {
 
   const openLiveView = async () => {
     if (!liveViewUrl) return;
-    // Reuse the previously-opened tab if the user hasn't closed it;
-    // falling back to a new tab when `tabs.update` throws (tab gone).
     if (liveViewTabId !== null) {
       try {
         await browser.tabs.update(liveViewTabId, { active: true });
         return;
       } catch {
-        // Tab was closed — open a fresh one below.
+        // Tab closed — fall through to a fresh tab below.
       }
     }
     const tab = await browser.tabs.create({ url: liveViewUrl, active: true });
     if (tab.id !== undefined) setLiveViewTabId(tab.id);
   };
 
-  // Load the last-used backend so the selector remembers across panel reloads.
-  // MV3 panels can unmount at any time; persisting to storage keeps the
-  // toggle coherent with the server's actual session state on reopen.
   useEffect(() => {
     void browser.storage.local.get(BACKEND_STORAGE_KEY).then((result) => {
       const v = (result as Record<string, unknown>)[BACKEND_STORAGE_KEY];
@@ -114,141 +124,111 @@ function App() {
     error,
   } = useChat<ChromeDiopsideUIMessage>({ transport });
 
-  // ── Voice input ──────────────────────────────────────────────────────
-  // Click-to-toggle: first click opens mic → records; second click stops
-  // → decodes locally to 16 kHz Float32 mono → ships to server-side
-  // Whisper over the existing WS → populates the text input. Mic
-  // permission is gated by `permission.html` (opened as a full tab) on
-  // first use because side-panel contexts can't surface the native
-  // permission UI themselves.
-  type MicState = "idle" | "recording" | "transcribing" | "error";
-  const [micState, setMicState] = useState<MicState>("idle");
+  // ── Mic (unified, VAD-gated) ─────────────────────────────────────────
+  // One button. Two modes, both gated by Silero VAD (lazy-loaded so
+  // non-mic users pay zero bundle cost):
+  //
+  //   Unlocked (tap-to-talk): VAD boundary-detects silence after the
+  //     first utterance, transcribes, fills the input, tears down the
+  //     VAD. User edits / hits send manually.
+  //
+  //   Locked (always-on): VAD stays open across utterances, each one
+  //     transcribes, a 1 s cancelable grace window auto-submits. Pauses
+  //     while the assistant streams or while the user is typing.
+  //
+  // Lock state persists across panel reloads via `browser.storage.local`.
+  const [micState, setMicState] = useState<MicUIState>("off");
   const [micError, setMicError] = useState<string | null>(null);
-  const recorderRef = useRef<Recorder | null>(null);
-  const MAX_RECORD_MS = 30_000;
-
-  const openPermissionTab = () => {
-    void browser.tabs.create({
-      url: browser.runtime.getURL("/permission.html"),
-    });
-  };
-
-  const startMic = async () => {
-    setMicError(null);
-    try {
-      const rec = await startRecording();
-      recorderRef.current = rec;
-      setMicState("recording");
-      // Safety cap — auto-stop at 30s to avoid runaway recordings.
-      setTimeout(() => {
-        if (recorderRef.current === rec && micState !== "transcribing") {
-          void stopMic();
-        }
-      }, MAX_RECORD_MS);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      // The NotAllowedError here means the extension origin doesn't yet
-      // have mic permission — send the user through the full-tab flow.
-      if (err instanceof DOMException && err.name === "NotAllowedError") {
-        setMicState("error");
-        setMicError("Microphone permission needed. Opening permission page…");
-        openPermissionTab();
-      } else {
-        setMicState("error");
-        setMicError(`Could not start microphone: ${msg}`);
-      }
-    }
-  };
-
-  const stopMic = async () => {
-    const rec = recorderRef.current;
-    if (!rec) return;
-    recorderRef.current = null;
-    setMicState("transcribing");
-    try {
-      const blob = await rec.stop();
-      const audio = await blobToFloat32Mono16k(blob);
-      const transcribed = await voice.transcribe(audio);
-      if (transcribed) {
-        setText((prev) => (prev ? `${prev} ${transcribed}` : transcribed));
-      }
-      setMicState("idle");
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      setMicState("error");
-      setMicError(`Transcription failed: ${msg}`);
-    }
-  };
-
-  const toggleMic = () => {
-    if (micState === "recording") void stopMic();
-    else if (micState === "idle" || micState === "error") void startMic();
-    // transcribing state: ignore clicks until done.
-  };
-
-  // ── Voice mode (always-on, VAD-gated) ────────────────────────────────
-  // Separate workflow from click-to-record above. User toggles on,
-  // Silero VAD (`@ricky0123/vad-web`, lazy-loaded) gates each utterance,
-  // server-side Whisper transcribes, a 1 s grace window lets the user
-  // cancel a misfire by tapping the toggle again. See
-  // `~/.claude/plans/voice-always-on.md` and `voice-commands.md`.
-  type VMState =
-    | "off"
-    | "idle" // armed, waiting for speech
-    | "hearing" // speech in progress
-    | "transcribing" // audio submitted to server
-    | "pending" // transcription back, 1 s grace before send
-    | "paused"; // armed but muted (chat streaming or user typing)
-  const [vmState, setVmState] = useState<VMState>("off");
-  const [vmError, setVmError] = useState<string | null>(null);
+  const [locked, setLocked] = useState(false);
   const vmRef = useRef<VoiceMode | null>(null);
-  // Raw sub-states (what the VoiceMode itself emits) — combined with the
-  // pause-derived state below to produce the user-visible `vmState`.
   const [vmListening, setVmListening] = useState(false);
   const [vmTranscribing, setVmTranscribing] = useState(false);
   const [vmPending, setVmPending] = useState(false);
+  // True between the click and the moment the VAD is running. First-tap
+  // warm-up can take ~1 s (dynamic import + Silero + audio worklet); without
+  // this flag the button looks unresponsive and users double-tap.
+  const [micStarting, setMicStarting] = useState(false);
 
-  const startVoiceMode = async () => {
-    if (vmRef.current) return;
-    setVmError(null);
-    setVmState("idle");
+  useEffect(() => {
+    void browser.storage.local.get(LOCK_STORAGE_KEY).then((r) => {
+      const v = (r as Record<string, unknown>)[LOCK_STORAGE_KEY];
+      if (typeof v === "boolean") setLocked(v);
+    });
+  }, []);
+
+  /**
+   * Toggle always-on voice mode. Flipping the lock IS the activation —
+   * turning it on starts the persistent VAD session immediately, turning
+   * it off tears down whatever session (persistent or one-shot) is
+   * running. Expectation: if the lock looks on, voice mode IS on.
+   */
+  const toggleLock = async () => {
+    const next = !locked;
+    setLocked(next);
+    void browser.storage.local.set({ [LOCK_STORAGE_KEY]: next });
+    if (vmRef.current) await stopMic();
+    if (next) void startMic(true);
+  };
+
+  const openPermissionTab = () => {
+    void browser.tabs.create({ url: browser.runtime.getURL("/permission.html") });
+  };
+
+  const startMic = async (persistent: boolean = locked) => {
+    if (vmRef.current || micStarting) return;
+    setMicError(null);
+    setMicStarting(true);
     try {
       const { VoiceMode: VoiceModeCtor } = await import("../../lib/voice-mode.ts");
-      if (vmRef.current) return; // concurrent toggle
-      const vm = new VoiceModeCtor(voice, {
-        onListeningChange: setVmListening,
-        onTranscribingChange: setVmTranscribing,
-        onPendingSubmit: () => setVmPending(true),
-        onSubmit: (txt) => {
-          setVmPending(false);
-          void sendMessage({ text: txt });
+      if (vmRef.current) {
+        setMicStarting(false);
+        return;
+      }
+      const vm = new VoiceModeCtor(
+        voice,
+        {
+          onListeningChange: setVmListening,
+          onTranscribingChange: setVmTranscribing,
+          onPendingSubmit: () => setVmPending(true),
+          onSubmit: (txt) => {
+            setVmPending(false);
+            if (persistent) {
+              void sendMessage({ text: txt });
+            } else {
+              setText((prev) => (prev ? `${prev} ${txt}` : txt));
+              vmRef.current = null;
+              setVmListening(false);
+              setVmTranscribing(false);
+            }
+          },
+          onError: (msg) => {
+            setMicError(msg);
+            void stopMic();
+          },
         },
-        onError: (msg) => {
-          setVmError(msg);
-          void stopVoiceMode();
-        },
-      });
+        { oneShot: !persistent, autoSubmit: persistent },
+      );
       vmRef.current = vm;
       const assetBase = browser.runtime.getURL(
         "/vad/" as unknown as Parameters<typeof browser.runtime.getURL>[0],
       );
       await vm.start(assetBase);
+      setMicStarting(false);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
       if (err instanceof DOMException && err.name === "NotAllowedError") {
-        setVmError("Microphone permission needed. Opening permission page…");
+        setMicError("Microphone permission needed. Opening permission page…");
         openPermissionTab();
       } else {
-        setVmError(`Voice mode failed: ${msg}`);
+        setMicError(`Mic failed: ${err instanceof Error ? err.message : String(err)}`);
       }
       const existing = vmRef.current;
       vmRef.current = null;
       void existing?.destroy();
-      setVmState("off");
+      setMicStarting(false);
     }
   };
 
-  const stopVoiceMode = async () => {
+  const stopMic = async () => {
     const vm = vmRef.current;
     if (!vm) return;
     vmRef.current = null;
@@ -256,32 +236,28 @@ function App() {
     setVmListening(false);
     setVmTranscribing(false);
     setVmPending(false);
-    setVmState("off");
   };
 
-  const toggleVoiceMode = () => {
-    // Tap during the 1 s grace → cancel pending submit but stay on.
+  const toggleMic = () => {
+    // Locked mode: tap during 1 s grace cancels pending submit without
+    // tearing down the VAD. One-shot has no grace.
     if (vmPending && vmRef.current) {
       vmRef.current.cancelPendingSubmit();
       setVmPending(false);
       return;
     }
-    if (vmState === "off") void startVoiceMode();
-    else void stopVoiceMode();
+    if (!vmRef.current) void startMic();
+    else void stopMic();
   };
 
   useEffect(() => {
     const offMsg = conn.onMessage((raw: unknown) => {
       const m = raw as ControlMessage;
       // Out-of-band control messages (no msgId): connection lifecycle.
-      // Per-turn messages (msgId present) are the transport's concern.
       if (m.msgId) return;
       if (m.type === "ready") {
         setStatus("ready");
         setAttachError(null);
-        // Kernel-mode ready replies carry the live-view URL (null when the
-        // browser is headless) and the kernel session id (surfaced in the
-        // status line). Local-mode replies don't include these.
         setLiveViewUrl(typeof m.liveViewUrl === "string" ? m.liveViewUrl : null);
       } else if (m.type === "error") {
         setStatus("error");
@@ -290,8 +266,6 @@ function App() {
       }
     });
     const offDisc = conn.onDisconnect(() => {
-      // MV3 killed the background worker. Surface it so the reconnect
-      // button appears instead of silently leaving the UI on "ready".
       setStatus("error");
       setAttachError(
         "background disconnected (the service worker likely went idle). Click reconnect.",
@@ -309,11 +283,10 @@ function App() {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
   }, [messages, chatStatus]);
 
-  // Pause voice mode while the assistant is streaming or the user is
-  // typing. Matches the `voice-always-on.md` §"UX questions" defaults:
-  // one input method at a time, no interruption semantics.
+  // Pause locked voice mode while the assistant is streaming or the user
+  // is typing. One-shot doesn't pause — it's user-initiated and short.
   const vmInFlight = chatStatus === "submitted" || chatStatus === "streaming";
-  const vmShouldPause = vmInFlight || text.length > 0;
+  const vmShouldPause = locked && (vmInFlight || text.length > 0);
   useEffect(() => {
     const vm = vmRef.current;
     if (!vm) return;
@@ -321,20 +294,22 @@ function App() {
     else vm.resume();
   }, [vmShouldPause]);
 
-  // Derive the user-visible state from the VoiceMode sub-signals.
   useEffect(() => {
-    if (!vmRef.current) {
-      setVmState("off");
+    if (micStarting && !vmRef.current) {
+      setMicState("starting");
       return;
     }
-    if (vmShouldPause) setVmState("paused");
-    else if (vmPending) setVmState("pending");
-    else if (vmTranscribing) setVmState("transcribing");
-    else if (vmListening) setVmState("hearing");
-    else setVmState("idle");
-  }, [vmShouldPause, vmPending, vmTranscribing, vmListening]);
+    if (!vmRef.current) {
+      setMicState("off");
+      return;
+    }
+    if (vmShouldPause) setMicState("paused");
+    else if (vmPending) setMicState("pending");
+    else if (vmTranscribing) setMicState("transcribing");
+    else if (vmListening) setMicState("hearing");
+    else setMicState("idle");
+  }, [micStarting, vmShouldPause, vmPending, vmTranscribing, vmListening]);
 
-  // Cleanup on unmount.
   useEffect(() => {
     return () => {
       const vm = vmRef.current;
@@ -345,9 +320,6 @@ function App() {
 
   const connect = () => {
     if (status === "connecting" || status === "ready") return;
-    // If the Port died (MV3 recycle, bg crash, or a previous error), open
-    // a fresh one. A new Port spins up a new Session in background.ts,
-    // which redoes the debugger-attach + WS-init flow.
     if (conn.isDisconnected) conn.reconnect();
     setStatus("connecting");
     setAttachError(null);
@@ -356,8 +328,6 @@ function App() {
       conn.postMessage({
         kind: "connect",
         backend,
-        // Kernel idle timeout bumped to 10 min; the default 60s kills
-        // sessions between prompts when the user is thinking.
         kernelOptions: backend === "kernel" ? { timeoutSeconds: 600, stealth: true } : undefined,
       });
     } catch (err) {
@@ -368,13 +338,6 @@ function App() {
     }
   };
 
-  /**
-   * Tear down the current session. We drop the panel Port which triggers
-   * `session.dispose()` in background.ts — that detaches any debugger,
-   * closes the server WS, and the server's `cleanupSession` DELETEs the
-   * kernel browser (if any). A fresh Port is opened immediately so the
-   * next connect doesn't have to wait.
-   */
   const disconnect = () => {
     conn.reconnect();
     setStatus("idle");
@@ -397,145 +360,144 @@ function App() {
   const sendDisabled = status !== "ready" || !text.trim() || inFlight;
 
   return (
-    <div className="root">
-      <header>
-        <h1>Chrome Diopside</h1>
-        <div className="header-right">
-          <select
-            className="backend"
-            value={backend}
-            onChange={(e) => chooseBackend(e.target.value as Backend)}
-            disabled={!canConnect}
-            title={canConnect ? "Where to run CDP commands" : "Disconnect to change target"}
-          >
-            <option value="local">local tab</option>
-            <option value="kernel">kernel.sh</option>
-          </select>
-          <button
-            type="button"
-            className={`voice-mode voice-mode-${vmState}`}
-            onClick={toggleVoiceMode}
-            disabled={status !== "ready"}
-            aria-label={vmToggleLabel(vmState)}
-            title={vmToggleLabel(vmState)}
-          >
-            {vmToggleIcon(vmState)}
-          </button>
-          <span className={`status status-${status}`}>{statusLabel(status, chatStatus)}</span>
+    <TooltipProvider delayDuration={250}>
+      <div className="flex h-full flex-col bg-background text-foreground">
+        <header className="flex items-center justify-end gap-2 border-b border-border px-3 py-2">
           {canConnect && (
-            <button type="button" className="connect" onClick={connect}>
+            <Select value={backend} onValueChange={(v) => chooseBackend(v as Backend)}>
+              <SelectTrigger size="sm" className="h-7 text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="local">local tab</SelectItem>
+                <SelectItem value="kernel">kernel.sh</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
+          <StatusBadge status={status} chat={chatStatus} />
+          {canConnect && (
+            <Button type="button" size="sm" onClick={connect}>
               {status === "error" ? "reconnect" : "connect"}
-            </button>
+            </Button>
           )}
           {canDisconnect && (
-            <button type="button" className="connect" onClick={disconnect}>
+            <Button type="button" size="sm" variant="outline" onClick={disconnect}>
               disconnect
-            </button>
+            </Button>
+          )}
+        </header>
+
+        {liveViewUrl && (
+          <div className="flex items-center justify-between gap-2 border-b border-border bg-muted/30 px-3 py-1.5 text-xs text-muted-foreground">
+            <span>kernel.sh live view ready</span>
+            <Button type="button" size="xs" variant="outline" onClick={() => void openLiveView()}>
+              <ExternalLink /> open
+            </Button>
+          </div>
+        )}
+
+        <div ref={logRef} className="flex-1 space-y-2 overflow-y-auto px-3 py-3">
+          {messages.length === 0 && !attachError && (
+            <div className="py-12 text-center text-sm italic text-muted-foreground">
+              {emptyHint(status, backend)}
+            </div>
+          )}
+          {messages.map((m) => (
+            <MessageBlock key={m.id} message={m} />
+          ))}
+          {inFlight && (
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span className="inline-block size-1.5 animate-pulse rounded-full bg-muted-foreground" />
+              working…
+            </div>
+          )}
+          {attachError && (
+            <Alert variant="destructive">
+              <AlertTitle>connection error</AlertTitle>
+              <AlertDescription>{attachError}</AlertDescription>
+            </Alert>
+          )}
+          {error && (
+            <Alert variant="destructive">
+              <AlertTitle>error</AlertTitle>
+              <AlertDescription>{error.message}</AlertDescription>
+            </Alert>
           )}
         </div>
-      </header>
 
-      {liveViewUrl && (
-        <div className="live-view-bar">
-          <span>kernel.sh live view ready</span>
-          <button type="button" className="connect" onClick={() => void openLiveView()}>
-            open in new tab →
-          </button>
-        </div>
-      )}
-
-      <div ref={logRef} className="log">
-        {messages.length === 0 && !attachError && (
-          <div className="empty">
-            {status === "idle"
-              ? backend === "kernel"
-                ? "Click connect to spin up a remote kernel.sh browser."
-                : "Click connect to attach the debugger to the active tab."
-              : status === "connecting"
-                ? backend === "kernel"
-                  ? "Creating kernel.sh session…"
-                  : "Connecting…"
-                : backend === "kernel"
-                  ? "Type an instruction below to try it on the remote browser."
-                  : "Type an instruction below to try it on the current tab."}
+        {micError && (
+          <div className="px-3 pb-2">
+            <Alert variant="destructive">
+              <AlertTitle>mic</AlertTitle>
+              <AlertDescription>{micError}</AlertDescription>
+            </Alert>
           </div>
         )}
-        {messages.map((m) => (
-          <MessageBlock key={m.id} message={m} />
-        ))}
-        {inFlight && (
-          <div className="entry entry-pending">
-            <div className="entry-label">working…</div>
-          </div>
-        )}
-        {attachError && (
-          <div className="entry entry-error">
-            <div className="entry-label">error</div>
-            <div className="entry-body">{attachError}</div>
-          </div>
-        )}
-        {error && (
-          <div className="entry entry-error">
-            <div className="entry-label">error</div>
-            <div className="entry-body">{error.message}</div>
-          </div>
-        )}
-      </div>
 
-      {micError && (
-        <div className="entry entry-error" style={{ margin: "0 12px 8px" }}>
-          <div className="entry-label">mic</div>
-          <div className="entry-body">{micError}</div>
-        </div>
-      )}
-      {vmError && (
-        <div className="entry entry-error" style={{ margin: "0 12px 8px" }}>
-          <div className="entry-label">voice mode</div>
-          <div className="entry-body">{vmError}</div>
-        </div>
-      )}
-
-      <form onSubmit={onSubmit} className="input">
-        <button
-          type="button"
-          className={`mic mic-${micState}`}
-          onClick={toggleMic}
-          disabled={status !== "ready" || micState === "transcribing" || vmState !== "off"}
-          aria-label={
-            vmState !== "off"
-              ? "Disabled — voice mode is active"
-              : micState === "recording"
-                ? "Stop recording"
-                : micState === "transcribing"
-                  ? "Transcribing…"
-                  : "Start voice input"
-          }
-          title={
-            vmState !== "off"
-              ? "Click-to-record disabled while voice mode is active"
-              : micState === "recording"
-                ? "Stop"
-                : micState === "transcribing"
-                  ? "Transcribing…"
-                  : "Voice input"
-          }
+        <form
+          onSubmit={onSubmit}
+          className="flex items-center gap-2 border-t border-border px-3 py-2"
         >
-          {micState === "recording" ? "■" : micState === "transcribing" ? "…" : "🎤"}
-        </button>
-        <input
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="e.g. click the login button"
-          disabled={status !== "ready"}
-          autoFocus
-        />
-        <button type="submit" disabled={sendDisabled}>
-          {inFlight ? "…" : "send"}
-        </button>
-      </form>
-    </div>
+          <div className="flex flex-col items-center gap-1">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  size="icon-xs"
+                  variant={locked ? "default" : "outline"}
+                  onClick={toggleLock}
+                  aria-label={
+                    locked
+                      ? "Voice mode on — tap to disable auto-submit"
+                      : "Voice mode off — tap to enable auto-submit"
+                  }
+                >
+                  {locked ? <Lock /> : <Unlock />}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                {locked
+                  ? "Always-on voice (auto-submit each utterance)"
+                  : "Tap to talk (fills input, you hit send)"}
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  size="icon-sm"
+                  variant="outline"
+                  onClick={toggleMic}
+                  disabled={
+                    status !== "ready" || micState === "transcribing" || micState === "starting"
+                  }
+                  className={cn(micStateClass(micState))}
+                  aria-label={micButtonLabel(micState, locked)}
+                >
+                  {micStateIcon(micState)}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top">{micButtonLabel(micState, locked)}</TooltipContent>
+            </Tooltip>
+          </div>
+          <Input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="e.g. click the login button"
+            disabled={status !== "ready"}
+            autoFocus
+            className="h-9"
+          />
+          <Button type="submit" size="sm" disabled={sendDisabled}>
+            {inFlight ? "…" : <Send />}
+          </Button>
+        </form>
+      </div>
+    </TooltipProvider>
   );
 }
+
+// ── Message block ───────────────────────────────────────────────────────
 
 function MessageBlock({ message }: { message: ChromeDiopsideUIMessage }) {
   if (message.role === "user") {
@@ -544,9 +506,11 @@ function MessageBlock({ message }: { message: ChromeDiopsideUIMessage }) {
       .map((p) => p.text)
       .join("");
     return (
-      <div className="entry entry-user">
-        <div className="entry-label">you</div>
-        <div className="entry-body">{text}</div>
+      <div className="border-l-2 border-[var(--accent-user)] pl-2 text-sm">
+        <div className="mb-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          you
+        </div>
+        <div className="whitespace-pre-wrap break-words">{text}</div>
       </div>
     );
   }
@@ -555,7 +519,16 @@ function MessageBlock({ message }: { message: ChromeDiopsideUIMessage }) {
       {message.parts.map((part, i) => {
         switch (part.type) {
           case "data-prediction":
-            return <PredictionEntry key={`${message.id}-${i}`} data={part.data} />;
+            return (
+              <TraceEntry
+                key={`${message.id}-${i}`}
+                label="prediction"
+                accent="var(--accent-prediction)"
+                summary={summarizeCall(part.data.tool, part.data.arguments)}
+                meta={`${part.data.latencyMs}ms`}
+                payload={{ tool: part.data.tool, arguments: part.data.arguments }}
+              />
+            );
           case "data-grounding":
             return <GroundingEntry key={`${message.id}-${i}`} data={part.data} />;
           case "data-execution":
@@ -568,82 +541,169 @@ function MessageBlock({ message }: { message: ChromeDiopsideUIMessage }) {
   );
 }
 
-function PredictionEntry({ data }: { data: PredictionData }) {
-  return (
-    <div className="entry entry-prediction">
-      <CollapsibleEntry
-        label="prediction"
-        summary={summarizeCall(data.tool, data.arguments)}
-        meta={`${data.latencyMs}ms`}
-        payload={{ tool: data.tool, arguments: data.arguments }}
-      />
-    </div>
-  );
-}
-
 function GroundingEntry({ data }: { data: GroundingData }) {
   if (!data.grounded) {
-    // Passthrough — args are identical to the prediction above; no point
-    // re-rendering them.
     return (
-      <div className="entry entry-grounding entry-passthrough">
-        <div className="entry-label">
-          grounding
-          <span className="entry-meta">passthrough — {data.reason ?? "n/a"}</span>
+      <div className="border-l-2 border-[var(--accent-grounding)] pl-2 opacity-70">
+        <div className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          grounding{" "}
+          <span className="font-normal normal-case tracking-normal text-muted-foreground/75">
+            passthrough — {data.reason ?? "n/a"}
+          </span>
         </div>
       </div>
     );
   }
   return (
-    <div className="entry entry-grounding">
-      <CollapsibleEntry
-        label="grounding"
-        summary={summarizeCall(data.tool, data.arguments)}
-        meta="rewritten"
-        payload={{ tool: data.tool, arguments: data.arguments }}
-      />
-    </div>
+    <TraceEntry
+      label="grounding"
+      accent="var(--accent-grounding)"
+      summary={summarizeCall(data.tool, data.arguments)}
+      meta="rewritten"
+      payload={{ tool: data.tool, arguments: data.arguments }}
+    />
   );
 }
 
 function ExecutionEntry({ data }: { data: ExecutionData }) {
+  const accent = data.ok ? "var(--accent-execution)" : "var(--destructive)";
   return (
-    <div className={`entry entry-execution${data.ok ? "" : " entry-error"}`}>
-      <CollapsibleEntry
-        label="execution"
-        summary={data.ok ? summarizeResult(data.result) : (data.error ?? "failed")}
-        meta={`${data.ok ? "ok" : "failed"} · ${data.latencyMs}ms`}
-        payload={data.ok ? { result: data.result } : { error: data.error }}
-      />
-    </div>
+    <TraceEntry
+      label="execution"
+      accent={accent}
+      summary={data.ok ? summarizeResult(data.result) : (data.error ?? "failed")}
+      meta={`${data.ok ? "ok" : "failed"} · ${data.latencyMs}ms`}
+      payload={data.ok ? { result: data.result } : { error: data.error }}
+    />
   );
 }
 
-function CollapsibleEntry({
+function TraceEntry({
   label,
+  accent,
   summary,
   meta,
   payload,
 }: {
   label: string;
+  accent: string;
   summary: string;
   meta?: string;
   payload: unknown;
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <>
-      <button type="button" className="entry-head" onClick={() => setOpen((o) => !o)}>
-        <span className="entry-label">
-          {label}
-          {meta && <span className="entry-meta">{meta}</span>}
-        </span>
-        <span className="entry-summary">{summary}</span>
-        <span className="entry-caret">{open ? "▾" : "▸"}</span>
-      </button>
-      {open && <pre className="entry-body">{JSON.stringify(payload, null, 2)}</pre>}
-    </>
+    <Collapsible open={open} onOpenChange={setOpen}>
+      <div className="border-l-2 pl-2" style={{ borderColor: accent }}>
+        <CollapsibleTrigger className="flex w-full items-baseline gap-2 text-left">
+          <span className="flex shrink-0 items-baseline gap-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+            {label}
+            {meta && (
+              <span className="font-normal normal-case tracking-normal text-muted-foreground/75">
+                {meta}
+              </span>
+            )}
+          </span>
+          <span className="flex-1 truncate font-mono text-xs text-muted-foreground">{summary}</span>
+          <ChevronRight
+            className={cn(
+              "size-3 shrink-0 text-muted-foreground transition-transform",
+              open && "rotate-90",
+            )}
+          />
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <pre className="mt-1 whitespace-pre-wrap break-words font-mono text-xs text-foreground/80">
+            {JSON.stringify(payload, null, 2)}
+          </pre>
+        </CollapsibleContent>
+      </div>
+    </Collapsible>
   );
+}
+
+// ── Status / helpers ────────────────────────────────────────────────────
+
+function StatusBadge({ status, chat }: { status: Status; chat: string }) {
+  const label = statusLabel(status, chat);
+  const variant: "default" | "secondary" | "outline" | "destructive" =
+    status === "error" ? "destructive" : status === "ready" ? "default" : "secondary";
+  return (
+    <Badge variant={variant} className="h-6 text-[10px] font-medium uppercase tracking-wider">
+      {label}
+    </Badge>
+  );
+}
+
+function statusLabel(s: Status, chat: string): string {
+  if (s === "ready" && (chat === "submitted" || chat === "streaming")) return "working";
+  switch (s) {
+    case "connecting":
+      return "connecting";
+    case "ready":
+      return "ready";
+    case "error":
+      return "error";
+    default:
+      return "idle";
+  }
+}
+
+function emptyHint(status: Status, backend: Backend): string {
+  if (status === "idle")
+    return backend === "kernel"
+      ? "Click connect to spin up a remote kernel.sh browser."
+      : "Click connect to attach the debugger to the active tab.";
+  if (status === "connecting")
+    return backend === "kernel" ? "Creating kernel.sh session…" : "Connecting…";
+  return backend === "kernel"
+    ? "Type an instruction below to try it on the remote browser."
+    : "Type an instruction below to try it on the current tab.";
+}
+
+function micButtonLabel(s: MicUIState, locked: boolean): string {
+  switch (s) {
+    case "off":
+      return locked ? "Start voice mode (auto-submits)" : "Tap to talk";
+    case "starting":
+      return "Warming up mic…";
+    case "idle":
+      return locked ? "Listening — speak to dictate" : "Listening — speak, then pause";
+    case "hearing":
+      return "Hearing speech…";
+    case "transcribing":
+      return "Transcribing…";
+    case "pending":
+      return "Tap to cancel auto-send";
+    case "paused":
+      return "Paused (finish typing / wait for reply)";
+  }
+}
+
+function micStateClass(s: MicUIState): string {
+  switch (s) {
+    case "starting":
+      return "text-muted-foreground";
+    case "idle":
+      return "border-emerald-500/60 text-emerald-500 animate-pulse";
+    case "hearing":
+      return "border-red-500/60 bg-red-500/10 text-red-500 animate-pulse";
+    case "transcribing":
+      return "text-muted-foreground";
+    case "pending":
+      return "border-amber-500/60 bg-amber-500/10 text-amber-500 animate-pulse";
+    case "paused":
+      return "opacity-50";
+    default:
+      return "";
+  }
+}
+
+function micStateIcon(s: MicUIState) {
+  if (s === "starting") return <Loader2 className="animate-spin" />;
+  if (s === "transcribing") return <span className="text-xs">…</span>;
+  if (s === "pending") return <span className="text-xs">↩</span>;
+  return <Mic />;
 }
 
 /** Tool-specific one-liners. Falls back to single-line JSON for unknown tools. */
@@ -682,56 +742,6 @@ function summarizeResult(result: unknown): string {
 
 function asStr(v: unknown): string | undefined {
   return typeof v === "string" ? v : undefined;
-}
-
-type VoiceModeUIState = "off" | "idle" | "hearing" | "transcribing" | "pending" | "paused";
-
-function vmToggleLabel(s: VoiceModeUIState): string {
-  switch (s) {
-    case "off":
-      return "Enable always-on voice mode";
-    case "idle":
-      return "Voice mode on — listening";
-    case "hearing":
-      return "Voice mode on — speech detected";
-    case "transcribing":
-      return "Voice mode on — transcribing";
-    case "pending":
-      return "Tap to cancel auto-send";
-    case "paused":
-      return "Voice mode paused (finish typing / wait for reply)";
-  }
-}
-
-function vmToggleIcon(s: VoiceModeUIState): string {
-  switch (s) {
-    case "off":
-      return "voice";
-    case "idle":
-      return "● voice";
-    case "hearing":
-      return "◉ listening";
-    case "transcribing":
-      return "… decoding";
-    case "pending":
-      return "↩ cancel 1s";
-    case "paused":
-      return "◯ paused";
-  }
-}
-
-function statusLabel(s: Status, chat: string): string {
-  if (s === "ready" && (chat === "submitted" || chat === "streaming")) return "working…";
-  switch (s) {
-    case "connecting":
-      return "connecting…";
-    case "ready":
-      return "ready";
-    case "error":
-      return "error";
-    default:
-      return "idle";
-  }
 }
 
 export default App;
