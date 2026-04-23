@@ -94,8 +94,13 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "accept=true to accept, false to dismiss. " +
       "promptText only if the user provides text for a prompt() dialog.",
     constraint:
-      "Every message MUST explicitly reference a dialog/alert/confirm/prompt/popup/modal AND express accept/dismiss intent. " +
+      "Every message MUST contain AT LEAST ONE explicit dialog noun — " +
+      "one of: dialog, alert, confirm, confirmation, prompt, popup, modal — " +
+      "AND express accept/dismiss intent. " +
       "Use phrases like 'accept the alert', 'dismiss the dialog', 'OK the prompt', 'cancel this confirm', 'click yes on the modal'. " +
+      "CRITICAL: a bare 'accept', 'hit enter', 'press enter', 'press X', 'click X', or 'type X' " +
+      "WITHOUT one of those dialog nouns is NEVER this tool, even though Enter commonly " +
+      "accepts a real dialog — those are Input.* tools. " +
       "Do NOT generate messages that name a SPECIFIC KEY (Enter, Escape, Tab, spacebar, Insert, arrow keys, etc.) — " +
       "even 'press Escape to close the dialog' belongs to Input.dispatchKeyEvent, not this tool. " +
       "Do NOT generate generic typing, clicking, or keypress instructions — those belong to Input.* tools.",
@@ -151,8 +156,10 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "double-click, OR press/hit a NAMED PAGE ELEMENT on the page — whether they " +
       "specify exact coordinates or describe the target by name ('the login button', " +
       "'the comments link', 'the X icon', 'the AI Mode button'). " +
-      "'press/hit the <X> button|link|icon|tab' is ALWAYS this tool, never " +
-      "Input.dispatchKeyEvent — page elements are not keyboard keys. " +
+      "'press/hit <X>' where X is a page-element label (button / link / icon / tab / menu item) " +
+      "is ALWAYS this tool — with or without an explicit 'button' suffix. 'press ai mode' and " +
+      "'press ai mode button' BOTH route here, never to Input.dispatchKeyEvent and never to " +
+      "Page.handleJavaScriptDialog (no dialog is implied — the user is clicking a UI control). " +
       "Do NOT route element-targeted clicks to Page.handleJavaScriptDialog " +
       "(that's only for accept/dismiss on dialogs) or Page.navigateToHistoryEntry " +
       "(that's only for back/forward history). " +
@@ -162,14 +169,27 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
   "Input.dispatchKeyEvent": {
     description: "Press a keyboard key (Enter, Tab, Escape, arrow keys, etc.)",
     examples: [
+      // Naked-verb + key — the most common shape in live use.
       "press Enter",
+      "hit enter",
+      "press enter",
+      "press Tab",
+      "hit Tab",
+      "press Escape",
+      "hit escape",
+      "press Space",
+      // Key with action context.
       "hit the Escape key",
       "press Tab to move to the next field",
       "press the down arrow",
       "hit the spacebar",
       "press Insert",
       "hit Page Up",
+      "press F5",
+      "press Backspace",
+      // Dialog-accompanying keypress — still this tool, not handleJavaScriptDialog.
       "press Escape to close the dialog",
+      "press Enter to submit",
     ],
     paramHints:
       "type: 'keyDown' or 'keyUp'. " +
@@ -180,15 +200,20 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "the user wants typed ('chrome', 'hello', 'password'). " +
       "Only include key, code, and type. Don't add windowsVirtualKeyCode or other low-level fields.",
     constraint:
-      "ANY message naming a specific KEYBOARD KEY (Enter, Escape, Tab, spacebar, Insert, Page Up/Down, arrow keys, function keys, letter/digit keys, etc.) is this tool, " +
-      "INCLUDING when a dialog is mentioned — 'press Escape to close the dialog' is this tool, not Page.handleJavaScriptDialog. " +
-      "Only accept/dismiss-style dialog responses WITHOUT a named key (e.g. 'dismiss the alert') are Page.handleJavaScriptDialog. " +
-      "CRITICAL: 'press/hit the <X> button|link|icon|tab' is NEVER this tool — " +
-      "those name PAGE ELEMENTS, not keyboard keys. Route them to Input.dispatchMouseEvent. " +
+      "ANY message naming a specific KEYBOARD KEY is this tool. The key must be a standard " +
+      "KeyboardEvent value: Enter, Escape (Esc), Tab, Space (spacebar), Backspace, Insert, " +
+      "Delete, Home, End, PageUp, PageDown, the four arrow keys, F1-F12, or a single letter/digit. " +
+      "Bare 'press enter' / 'hit enter' / 'press tab' WITHOUT any other context is ALWAYS this tool — " +
+      "do NOT infer a dialog just because Enter could accept one. " +
+      "Key + dialog-accompaniment ('press Escape to close the dialog') is STILL this tool, " +
+      "never Page.handleJavaScriptDialog — the KEY is the action, the dialog is the side effect. " +
+      "Accept/dismiss-style dialog responses WITHOUT a named key ('dismiss the alert', 'accept the prompt') " +
+      "are Page.handleJavaScriptDialog. " +
+      "CRITICAL: 'press/hit the <X> button|link|icon|tab' is NEVER this tool — those name PAGE ELEMENTS, " +
+      "not keyboard keys. Route them to Input.dispatchMouseEvent. " +
       "CRITICAL: 'type X' / 'enter X' / 'write X' / 'fill in X' is NEVER this tool — X is text " +
       "to be inserted, not a key to press. Route them to Input.insertText, even when X is a " +
-      "single word like 'chrome' or 'hello'. " +
-      "Only route here when the named token is a standard KeyboardEvent value (Enter, Tab, Escape, ArrowDown, F5, Space, etc.).",
+      "single word like 'chrome' or 'hello'.",
   },
   "Input.insertText": {
     description: "Type / insert text into the focused element",
