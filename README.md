@@ -2,6 +2,8 @@
 
 A 270M fine-tune of FunctionGemma for Chrome DevTools Protocol tool-calling, plus an AX-tree grounding layer, shipped as a Chrome side-panel extension. Type (or speak) a prompt into the side panel; a local Bun server runs inference → grounds the call against the live accessibility tree → drives the active tab via `chrome.debugger`. All model inference runs locally via ONNX.
 
+https://github.com/user-attachments/assets/f5c73ccd-5dad-43cf-b3b5-f8d66f7f70bf
+
 ## Setup
 
 ```bash
