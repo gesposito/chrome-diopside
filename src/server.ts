@@ -322,7 +322,7 @@ export async function handleInit(
   }
 }
 
-async function handleUserText(
+export async function handleUserText(
   ws: { send(data: string): unknown },
   msg: { text: string; msgId?: string; numTools?: number; maxTokens?: number },
   session: WsSession,
@@ -503,7 +503,7 @@ async function runSubStep(
  * (both expected and predicted press calls would now have side effects) and
  * require re-running `bun run eval:baseline`. See the note there.
  */
-async function executeCall(
+export async function executeCall(
   adapter: CdpAdapter,
   name: string,
   args: Record<string, unknown>,
@@ -521,7 +521,7 @@ async function executeCall(
   return result;
 }
 
-async function handleTranscribe(
+export async function handleTranscribe(
   ws: { send(data: string): unknown },
   msg: {
     type: "transcribe";

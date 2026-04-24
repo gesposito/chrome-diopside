@@ -1,6 +1,7 @@
 import { describe, test, expect, beforeEach, afterEach } from "bun:test";
 import {
   cleanupSession,
+  executeCall,
   handleHealth,
   handleInfer,
   handleInit,
@@ -10,6 +11,7 @@ import {
   type ServerState,
   type WsSession,
 } from "./server.ts";
+import type { CdpAdapter } from "./cdp/adapter.ts";
 
 // ── Fixtures ───────────────────────────────────────────────────────────────
 
@@ -440,5 +442,138 @@ describe("handleInit() / proxy branch", () => {
     // Simulate the client responding.
     session.proxyResponder!({ id: callEnvelope.id, result: "reloaded" });
     await expect(p).resolves.toBe("reloaded");
+  });
+});
+
+// ── executeCall() — CDP invocation with protocol fixups ────────────────────
+
+describe("executeCall()", () => {
+  /**
+   * Build a recording adapter: captures every `cdp()` call. Optional
+   * `onCall` hook lets a test inject per-call errors or results.
+   */
+  function recordingAdapter(
+    onCall?: (method: string, params: Record<string, unknown>) => unknown,
+  ): {
+    adapter: CdpAdapter;
+    calls: Array<{ method: string; params: Record<string, unknown> }>;
+  } {
+    const calls: Array<{ method: string; params: Record<string, unknown> }> = [];
+    const adapter: CdpAdapter = {
+      async cdp(method, params = {}) {
+        calls.push({ method, params });
+        if (onCall) return onCall(method, params);
+        return { ok: true };
+      },
+    };
+    return { adapter, calls };
+  }
+
+  test("non-input tool passes through with a single cdp call", async () => {
+    const { adapter, calls } = recordingAdapter();
+    const result = await executeCall(adapter, "Page.reload", { ignoreCache: true });
+    expect(result).toEqual({ ok: true });
+    expect(calls).toEqual([{ method: "Page.reload", params: { ignoreCache: true } }]);
+  });
+
+  test("Input.dispatchMouseEvent mousePressed dispatches a matching mouseReleased", async () => {
+    // The fine-tune emits only the press, but DOM click handlers fire on
+    // click (press+release at the same point). Without the release the
+    // target page's click handlers never run. Regression guard.
+    const { adapter, calls } = recordingAdapter();
+    await executeCall(adapter, "Input.dispatchMouseEvent", {
+      type: "mousePressed",
+      x: 100,
+      y: 200,
+      button: "left",
+    });
+    expect(calls).toHaveLength(2);
+    expect(calls[0]).toEqual({
+      method: "Input.dispatchMouseEvent",
+      params: { type: "mousePressed", x: 100, y: 200, button: "left" },
+    });
+    expect(calls[1]).toEqual({
+      method: "Input.dispatchMouseEvent",
+      params: { type: "mouseReleased", x: 100, y: 200, button: "left" },
+    });
+  });
+
+  test("mouseReleased / mouseMoved do NOT trigger the auto-release", async () => {
+    // Only mousePressed triggers the double-dispatch. A test-authored
+    // release or move must pass through as-is.
+    for (const type of ["mouseReleased", "mouseMoved", "mouseWheel"]) {
+      const { adapter, calls } = recordingAdapter();
+      await executeCall(adapter, "Input.dispatchMouseEvent", { type, x: 1, y: 1 });
+      expect(calls, `type=${type}`).toHaveLength(1);
+    }
+  });
+
+  test("release-path error is swallowed; press result still returned", async () => {
+    // If the tab closed mid-click, the release throws. The press succeeded
+    // — the model's intent was a click, so the error on the release
+    // shouldn't mask that. Documented behaviour in server.ts.
+    let call = 0;
+    const { adapter } = recordingAdapter(() => {
+      if (call++ === 0) return { ok: true, which: "pressed" };
+      throw new Error("tab closed");
+    });
+    const result = await executeCall(adapter, "Input.dispatchMouseEvent", {
+      type: "mousePressed",
+      x: 10,
+      y: 10,
+    });
+    expect(result).toEqual({ ok: true, which: "pressed" });
+  });
+
+  test("Input.dispatchKeyEvent keyDown dispatches a matching keyUp", async () => {
+    const { adapter, calls } = recordingAdapter();
+    await executeCall(adapter, "Input.dispatchKeyEvent", {
+      type: "keyDown",
+      key: "Enter",
+      code: "Enter",
+    });
+    expect(calls).toHaveLength(2);
+    expect(calls[0]!.params).toEqual({ type: "keyDown", key: "Enter", code: "Enter" });
+    expect(calls[1]!.params).toEqual({ type: "keyUp", key: "Enter", code: "Enter" });
+  });
+
+  test("Input.dispatchKeyEvent rawKeyDown also triggers a keyUp", async () => {
+    // `rawKeyDown` is the Chrome-specific variant the model sometimes
+    // emits — it must be treated like keyDown for the release pairing.
+    const { adapter, calls } = recordingAdapter();
+    await executeCall(adapter, "Input.dispatchKeyEvent", {
+      type: "rawKeyDown",
+      key: "Escape",
+      code: "Escape",
+    });
+    expect(calls).toHaveLength(2);
+    expect(calls[1]!.params).toEqual({
+      type: "keyUp",
+      key: "Escape",
+      code: "Escape",
+    });
+  });
+
+  test("Input.dispatchKeyEvent keyUp / char do NOT trigger another keyUp", async () => {
+    for (const type of ["keyUp", "char"]) {
+      const { adapter, calls } = recordingAdapter();
+      await executeCall(adapter, "Input.dispatchKeyEvent", { type, key: "a", code: "KeyA" });
+      expect(calls, `type=${type}`).toHaveLength(1);
+    }
+  });
+
+  test("primary call error propagates (not swallowed)", async () => {
+    // Only the RELEASE error is swallowed. A failure on the primary call
+    // must surface so the caller can mark execution as failed.
+    const { adapter } = recordingAdapter(() => {
+      throw new Error("invalid params");
+    });
+    await expect(
+      executeCall(adapter, "Input.dispatchMouseEvent", {
+        type: "mousePressed",
+        x: 1,
+        y: 1,
+      }),
+    ).rejects.toThrow("invalid params");
   });
 });
