@@ -54,7 +54,7 @@ interface Config {
   toolsPath: string;
 }
 
-function parseArgs(): Config {
+export function parseArgs(): Config {
   const config: Config = {
     model: process.env.CDP_MODEL ?? DEFAULT_MODEL,
     port: Number(process.env.PORT ?? 3765),
@@ -191,7 +191,7 @@ function handleHealth(s: ServerState): Response {
  * by the server), remote Chrome over WS, or — eventually — a proxy back to
  * a Chrome extension running chrome.debugger.
  */
-interface WsSession {
+export interface WsSession {
   adapter: CdpAdapter | null;
   ownedView: InstanceType<typeof Bun.WebView> | null;
   /**
@@ -241,11 +241,11 @@ type ClientMessage =
       task?: "transcribe" | "translate";
     };
 
-function send(ws: { send(data: string): unknown }, payload: Record<string, unknown>): void {
+export function send(ws: { send(data: string): unknown }, payload: Record<string, unknown>): void {
   ws.send(JSON.stringify(payload));
 }
 
-async function cleanupSession(session: WsSession): Promise<void> {
+export async function cleanupSession(session: WsSession): Promise<void> {
   if (session.adapter?.close) {
     await session.adapter.close().catch(() => {});
   }
@@ -545,7 +545,7 @@ async function handleTranscribe(
   }
 }
 
-async function handleWsMessage(
+export async function handleWsMessage(
   ws: { send(data: string): unknown; data: WsSession },
   raw: string,
   s: ServerState,
@@ -636,7 +636,9 @@ async function main() {
   );
 }
 
-main().catch((err) => {
-  console.error("Fatal:", err);
-  process.exit(1);
-});
+if (import.meta.main) {
+  main().catch((err) => {
+    console.error("Fatal:", err);
+    process.exit(1);
+  });
+}
