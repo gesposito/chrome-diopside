@@ -1,19 +1,15 @@
 /**
  * Shared inference module for CDP tool-call generation.
  *
- * Loads the ONNX model + embedding model, selects relevant tools by semantic
- * similarity, generates CDP commands, and parses FunctionGemma output format.
- *
- * Used by both scripts/infer.ts (CLI) and scripts/eval-exec.ts (execution eval).
+ * Loads the tokenizer + ONNX model, compresses the tool catalog, generates
+ * CDP commands, and parses FunctionGemma output format. Used by scripts/
+ * infer.ts (CLI), scripts/try.ts, scripts/eval-exec.ts, and src/server.ts.
  */
-
-import { join } from "node:path";
 
 export const SYSTEM_MSG =
   "You are a browser automation assistant that translates user requests " +
   "into Chrome DevTools Protocol commands.";
 
-const EMBEDDING_MODEL = "Xenova/all-MiniLM-L6-v2";
 const BASE_TOKENIZER = "unsloth/functiongemma-270m-it";
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -26,11 +22,6 @@ export interface ParsedToolCall {
 export interface InferenceHandle {
   tokenizer: any;
   model: any;
-  /** Null since baked-in tool knowledge removed the embedder requirement. */
-  embedder: any | null;
-  toolEmbeddings: number[][] | null;
-  toolsHash: string | null;
-  cacheDir: string;
   /**
    * KV-cache for the stable system+tools prefix. Built lazily on first
    * `generate()` call and invalidated when the tool set changes. Reusing
@@ -51,12 +42,6 @@ export interface GenerateResult {
   raw: string;
   toolCalls: ParsedToolCall[];
   latencyMs: number;
-}
-
-// ── Tool embedding cache ───────────────────────────────────────────────────
-
-function getToolEmbeddingsCachePath(cacheDir: string): string {
-  return join(cacheDir, "..", "tool-embeddings.json");
 }
 
 // ── Core functions ─────────────────────────────────────────────────────────
@@ -90,7 +75,7 @@ export function makeProgressLogger(): (info: any) => void {
 }
 
 /**
- * Load the tokenizer, ONNX generation model, and embedding model.
+ * Load the tokenizer and ONNX generation model.
  * Call once, reuse the handle for multiple inferences.
  *
  * `options.revision` pins the ONNX model to a specific HF commit SHA.
@@ -124,10 +109,6 @@ export async function loadModels(
   return {
     tokenizer,
     model,
-    embedder: null,
-    toolEmbeddings: null,
-    toolsHash: null,
-    cacheDir,
     prefixCache: null,
   };
 }
@@ -139,7 +120,7 @@ export async function loadModels(
  * because tool ordering doesn't affect the rendered chat template when
  * we use the same shuffled-once list per session.
  */
-function hashTools(tools: any[]): string {
+export function hashTools(tools: any[]): string {
   const names = tools
     .map((t: any) => t.function?.name ?? String(t))
     .slice()
@@ -346,9 +327,7 @@ export async function generate(
     });
     effectivePromptLen = deltaLen;
   } else {
-    console.error(
-      "[kv-cache] prompt does not match cached prefix — full-prefill fallback",
-    );
+    console.error("[kv-cache] prompt does not match cached prefix — full-prefill fallback");
     outputTokens = await handle.model.generate({
       ...inputs,
       max_new_tokens: maxNewTokens,
@@ -406,7 +385,7 @@ export function parseToolCalls(raw: string): ParsedToolCall[] {
   return [{ name: match[1], arguments: parseArgsBody(match[2]) }];
 }
 
-function parseArgsBody(body: string): Record<string, unknown> {
+export function parseArgsBody(body: string): Record<string, unknown> {
   let pos = 0;
 
   function peek(): string {
@@ -511,18 +490,4 @@ function parseArgsBody(body: string): Record<string, unknown> {
     }
   }
   return result;
-}
-
-// ── Utilities ──────────────────────────────────────────────────────────────
-
-function cosineSimilarity(a: number[], b: number[]): number {
-  let dot = 0,
-    normA = 0,
-    normB = 0;
-  for (let i = 0; i < a.length; i++) {
-    dot += a[i] * b[i];
-    normA += a[i] * a[i];
-    normB += b[i] * b[i];
-  }
-  return dot / (Math.sqrt(normA) * Math.sqrt(normB));
 }
