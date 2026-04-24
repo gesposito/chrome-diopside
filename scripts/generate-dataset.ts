@@ -42,7 +42,7 @@ const DEFAULT_CONCURRENCY = 5;
 // Only tools that a user would directly request through natural language.
 // Excludes plumbing (Target.*, Runtime.*, *.enable) and dev-only tools.
 
-const USER_FACING_TOOLS: Record<string, ToolConfig> = {
+export const USER_FACING_TOOLS: Record<string, ToolConfig> = {
   "Page.navigate": {
     description: "Navigate to a URL",
     examples: ["go to https://github.com", "open the React docs", "take me to my email inbox"],
@@ -595,7 +595,7 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
   },
 };
 
-interface ToolConfig {
+export interface ToolConfig {
   description: string;
   examples: string[];
   paramHints: string;
@@ -607,7 +607,7 @@ interface ToolConfig {
   constraint?: string;
 }
 
-interface GeneratedExample {
+export interface GeneratedExample {
   user: string;
   arguments: Record<string, unknown>;
 }
@@ -685,7 +685,12 @@ function parseArgs(): CliArgs {
 
 // ── Generation ────────────────────────────────────────────────────────────
 
-function buildPrompt(toolName: string, toolSchema: any, config: ToolConfig, n: number): string {
+export function buildPrompt(
+  toolName: string,
+  toolSchema: any,
+  config: ToolConfig,
+  n: number,
+): string {
   const params = toolSchema.function.parameters.properties ?? {};
   const paramList = Object.entries(params)
     .map(([k, v]: [string, any]) => `  ${k}: ${v.type}${v.enum ? ` (${v.enum.join("|")})` : ""}`)
@@ -726,7 +731,7 @@ Output a JSON array of exactly ${n} objects. Each object has:
 Output ONLY the JSON array, no other text.`;
 }
 
-function retryDelayMs(err: unknown, retry: number): number {
+export function retryDelayMs(err: unknown, retry: number): number {
   const fallback = Math.min(60_000 * 2 ** (retry - 1), 5 * 60_000);
   if (!(err instanceof Anthropic.APIError)) return fallback;
   const headers = (err as any).headers;
@@ -804,7 +809,7 @@ async function generateForTool(
 
 // ── Validation ────────────────────────────────────────────────────────────
 
-const RUNTIME_PARAMS = new Set([
+export const RUNTIME_PARAMS = new Set([
   "frameId",
   "sessionId",
   "executionContextId",
@@ -816,7 +821,7 @@ const RUNTIME_PARAMS = new Set([
   "contextId",
 ]);
 
-function typeMatches(expectedType: string, value: unknown): boolean {
+export function typeMatches(expectedType: string, value: unknown): boolean {
   if (value === null || value === undefined) return false;
   switch (expectedType) {
     case "string":
@@ -836,7 +841,7 @@ function typeMatches(expectedType: string, value: unknown): boolean {
   }
 }
 
-function validateAgainstSchema(path: string, value: unknown, propSchema: any): string[] {
+export function validateAgainstSchema(path: string, value: unknown, propSchema: any): string[] {
   if (value === null || value === undefined) return [];
 
   if (propSchema.type && !typeMatches(propSchema.type, value)) {
@@ -874,7 +879,7 @@ function validateAgainstSchema(path: string, value: unknown, propSchema: any): s
   return errors;
 }
 
-function validateExample(toolName: string, ex: GeneratedExample, schema: any): string[] {
+export function validateExample(toolName: string, ex: GeneratedExample, schema: any): string[] {
   const errors: string[] = [];
 
   if (ex.arguments === null || ex.arguments === undefined) {
@@ -909,7 +914,7 @@ function validateExample(toolName: string, ex: GeneratedExample, schema: any): s
 
 // ── Concurrency ────────────────────────────────────────────────────────────
 
-async function pMap<T, R>(
+export async function pMap<T, R>(
   items: T[],
   concurrency: number,
   fn: (item: T, index: number) => Promise<R>,
@@ -1108,7 +1113,10 @@ async function main() {
   const singleStep: Conversation[] = [...preservedExamples, ...newConversations];
   const mergedManifestTools = { ...preservedManifestTools, ...manifestTools };
 
-  // Bun.write creates parent directories as needed.
+  // Bun.write creates parent directories as needed. multi-step.json is
+  // always empty today but is load-bearing: eval-exec.ts, eval.ts,
+  // pipeline.tsx, list-cdp-commands.ts, and main.py all read it on
+  // startup and would crash on ENOENT.
   await Bun.write(join(OUTPUT, "single-step.json"), JSON.stringify(singleStep, null, 2));
   await Bun.write(join(OUTPUT, "multi-step.json"), "[]");
   await Bun.write(join(OUTPUT, "multi-turn.json"), "[]");
@@ -1163,7 +1171,9 @@ async function main() {
   if (failedCount > 0) process.exitCode = 1;
 }
 
-main().catch((err) => {
-  console.error("Fatal:", err);
-  process.exit(1);
-});
+if (import.meta.main) {
+  main().catch((err) => {
+    console.error("Fatal:", err);
+    process.exit(1);
+  });
+}

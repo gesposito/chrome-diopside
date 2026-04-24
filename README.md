@@ -98,7 +98,7 @@ Training data format:
 ]
 ```
 
-**Known limitation.** The model emits one tool call per inference. Compound prompts ("open a new tab and then go to github") are handled pre-model by `src/split-prompt.ts` (connectives + verb-led `and`, with quoted-text masking). True multi-step training (`multi-step.json`) and multi-turn conversations (`multi-turn.json`) are not generated yet — those files exist as placeholders for a future fine-tune.
+**Known limitation.** The model emits one tool call per inference. Compound prompts ("open a new tab and then go to github") are handled pre-model by `src/split-prompt.ts` (connectives + verb-led `and`, with quoted-text masking). `multi-step.json` is emitted as an empty placeholder (downstream code expects the path to exist); multi-turn conversations are out of scope for the current generator.
 
 ## Training
 
