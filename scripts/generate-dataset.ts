@@ -132,6 +132,17 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "press the 'AI Mode' button",
       "hit the play button",
       "hit the Save link",
+      // Untargeted directional scroll — the idiomatic CDP shape is
+      // `type: "mouseWheel"` with a deltaY. DOM.scrollIntoViewIfNeeded
+      // can't handle these because it needs a named target node.
+      "scroll down",
+      "scroll up",
+      "scroll down a bit",
+      "scroll to the bottom of the page",
+      "scroll to the top of the page",
+      "scroll down quickly",
+      "scroll left",
+      "scroll right",
       // Coordinate-explicit fallbacks (keep for dev/testing workflows).
       "click at position 350, 200",
       "right-click at 100, 500",
@@ -139,16 +150,21 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "hover over coordinates 250, 80",
     ],
     paramHints:
-      "type: 'mousePressed', 'mouseReleased', or 'mouseMoved'. " +
-      "x, y: pixel coordinates (integers). ALWAYS required, even when the " +
-      "user describes a target by name rather than coords — emit plausible " +
-      "coords (e.g., {x:150, y:80}). A runtime grounding layer rewrites " +
-      "them to the real element's centre before execution. " +
-      "button: MUST be 'left' for a normal click, 'right' for right/context " +
-      "click, or 'middle' for middle click. " +
-      "NEVER emit button='none' with type='mousePressed' or 'mouseReleased' — " +
-      "'none' is valid ONLY with type='mouseMoved' (and implied for 'mouseWheel'). " +
+      "type: 'mousePressed', 'mouseReleased', 'mouseMoved', or 'mouseWheel'. " +
+      "x, y: pixel coordinates (integers). ALWAYS required. For named-element " +
+      "clicks, emit plausible guesses (e.g., {x:150, y:80}) — a runtime " +
+      "grounding layer rewrites them to the real element's centre. For " +
+      "wheel scrolls, pick a point in the viewport (e.g., {x:640, y:400}) — " +
+      "scroll direction comes from deltaY/deltaX, not the coord. " +
+      "button: 'left' for a normal click, 'right' for right/context click, " +
+      "'middle' for middle click. NEVER emit button='none' with type= " +
+      "'mousePressed' or 'mouseReleased' — 'none' is valid ONLY with type= " +
+      "'mouseMoved' (and implied for 'mouseWheel'). " +
       "clickCount: 1 for single click, 2 for double click. " +
+      "For wheel scrolls (type='mouseWheel'): use deltaY > 0 for scroll down, " +
+      "deltaY < 0 for scroll up, deltaX for horizontal. Reasonable magnitudes: " +
+      "~300 for a single notch, ~800-1200 for 'scroll down', ~5000+ for 'scroll " +
+      "to the bottom'. Omit the 'button' field; button='none' is implied. " +
       "For a click, type should be 'mousePressed'. " +
       "Vary the coordinates across examples.",
     constraint:
@@ -160,6 +176,10 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "is ALWAYS this tool — with or without an explicit 'button' suffix. 'press ai mode' and " +
       "'press ai mode button' BOTH route here, never to Input.dispatchKeyEvent and never to " +
       "Page.handleJavaScriptDialog (no dialog is implied — the user is clicking a UI control). " +
+      "ALSO use this tool for UNTARGETED DIRECTIONAL SCROLL — 'scroll down', 'scroll up', " +
+      "'scroll to the bottom', 'scroll left' etc. — with type='mouseWheel' and a suitable " +
+      "deltaY/deltaX. Those have no named target node, so they CANNOT go to " +
+      "DOM.scrollIntoViewIfNeeded (which requires a nodeId of a specific element). " +
       "Do NOT route element-targeted clicks to Page.handleJavaScriptDialog " +
       "(that's only for accept/dismiss on dialogs) or Page.navigateToHistoryEntry " +
       "(that's only for back/forward history). " +
@@ -388,15 +408,29 @@ const USER_FACING_TOOLS: Record<string, ToolConfig> = {
       "windowState MUST be one of: 'normal', 'minimized', 'maximized', 'fullscreen'. Never use other strings.",
   },
   "DOM.scrollIntoViewIfNeeded": {
-    description: "Scroll an element into view",
+    description: "Scroll a named element into view",
     examples: [
       "scroll to the submit button",
       "bring the footer into view",
       "scroll down to the comments section",
+      "scroll to the login form",
+      "scroll to the 'Add to cart' button",
+      "scroll the pricing table into view",
     ],
     paramHints:
       "rect: optional {x, y, width, height} of the area to scroll to. " +
-      "Usually just {} or omitted — the browser scrolls the element itself.",
+      "Usually just {} or omitted — the browser scrolls the element itself. " +
+      "A runtime grounding layer injects the real nodeId before execution — " +
+      "the model should omit nodeId.",
+    constraint:
+      "Use this tool ONLY when the user names a SPECIFIC ELEMENT or LANDMARK to " +
+      "scroll into view ('scroll to the submit button', 'bring the pricing table " +
+      "into view', 'scroll down to the comments section'). The user's prompt MUST " +
+      "contain a noun-phrase target. " +
+      "Do NOT use this tool for UNTARGETED DIRECTIONAL SCROLL — bare 'scroll down', " +
+      "'scroll up', 'scroll to the top of the page', 'scroll to the bottom' have no " +
+      "named target and belong to Input.dispatchMouseEvent with type='mouseWheel'. " +
+      "Every message you generate MUST name a concrete element or landmark.",
   },
   "Emulation.setLocaleOverride": {
     description: "Change the browser's language / locale",

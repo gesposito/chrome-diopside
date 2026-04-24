@@ -8818,944 +8818,6 @@
   [
     {
       "role": "user",
-      "content": "scroll to the submit button"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "bring the footer into view"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll down to the comments section"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make that signup form visible"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "I need to see the checkout button"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll to it"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "bring that element into view please"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "show me the navigation menu"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll to the top of the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "rect": {
-                "x": 0,
-                "y": 0,
-                "width": 0,
-                "height": 0
-              }
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "can you scroll to the login form?"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "get that button on screen"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll down to the product description"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make the image visible"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "bring that div into view"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "I can't see the save button, scroll to it"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll to the error message"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "show the bottom of the page"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "navigate to the pricing section"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll to that link"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "bring the header into view"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll to the search bar"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make that table visible on screen"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll to the terms and conditions checkbox"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "I need the download button visible"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll to the top left corner of the element"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "rect": {
-                "x": 0,
-                "y": 0,
-                "width": 1,
-                "height": 1
-              }
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "bring the newsletter signup into view"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll to the contact form"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "show me the delete button"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll to that specific area at position 100 200 with size 300 by 150"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "rect": {
-                "x": 100,
-                "y": 200,
-                "width": 300,
-                "height": 150
-              }
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make the video player visible"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll to the FAQ section"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "bring that input field into view"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll to where the ad banner is"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "I want to see the confirmation message"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll to the bottom of the article"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "show that dropdown menu"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll to the map widget"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "bring the pagination buttons into view"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll to the region at x 50 y 75"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "rect": {
-                "x": 50,
-                "y": 75
-              }
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make the cookie consent banner visible"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll so I can see the profile picture"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "bring the sidebar into view"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll to the notification bell"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "show the back to top button"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll to the area 200 pixels from the left and 400 from the top"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "rect": {
-                "x": 200,
-                "y": 400
-              }
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "bring the rating stars into view"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll to the social media icons at the bottom"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "make sure the add to cart button is visible"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "scroll to the element in the center of the viewport area 640 360 100 100"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {
-              "rect": {
-                "x": 640,
-                "y": 360,
-                "width": 100,
-                "height": 100
-              }
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "bring that hidden section into view"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "DOM.scrollIntoViewIfNeeded",
-            "arguments": {}
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "switch to French"
     },
     {
@@ -28045,1224 +27107,6 @@
   [
     {
       "role": "user",
-      "content": "click the sign in button"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 150,
-              "y": 80,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "tap the search icon"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 320,
-              "y": 45,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "right-click the thumbnail image"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 200,
-              "y": 300,
-              "button": "right",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "double-click the folder name"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 480,
-              "y": 220,
-              "button": "left",
-              "clickCount": 2
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hover over the tooltip icon"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "x": 760,
-              "y": 130,
-              "button": "none"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "press the checkout button"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 900,
-              "y": 540,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hit the play button"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 640,
-              "y": 360,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click at position 350, 200"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 350,
-              "y": 200,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "right-click at 100, 500"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 100,
-              "y": 500,
-              "button": "right",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "double-click at 400, 150"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 400,
-              "y": 150,
-              "button": "left",
-              "clickCount": 2
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hover over coordinates 250, 80"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "x": 250,
-              "y": 80,
-              "button": "none"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click the hamburger menu icon"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 30,
-              "y": 25,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "press the AI Mode button"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 520,
-              "y": 60,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hit the Save link"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 710,
-              "y": 95,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click the next page arrow"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 850,
-              "y": 700,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "can you click the notifications bell?"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 980,
-              "y": 40,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "tap the like button on this post"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 140,
-              "y": 460,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "middle-click the link to open it in a new tab"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 550,
-              "y": 340,
-              "button": "middle",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click the X to close this modal"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 870,
-              "y": 180,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "press the Add to Cart button"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 660,
-              "y": 490,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "double-click the file to open it"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 300,
-              "y": 250,
-              "button": "left",
-              "clickCount": 2
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "right-click on the selected text"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 420,
-              "y": 310,
-              "button": "right",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hover over the dropdown menu"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "x": 190,
-              "y": 55,
-              "button": "none"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click the profile avatar"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 1050,
-              "y": 35,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "press submit"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 500,
-              "y": 420,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hit the delete button"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 780,
-              "y": 375,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click the back arrow at the top left"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 20,
-              "y": 30,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "tap on the settings gear icon"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 1100,
-              "y": 50,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click the read more link"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 370,
-              "y": 580,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "can you press the logout button?"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 930,
-              "y": 620,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "right-click at coordinates 720, 400"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 720,
-              "y": 400,
-              "button": "right",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hover the mouse over the share button"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "x": 610,
-              "y": 275,
-              "button": "none"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click the first result in the list"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 440,
-              "y": 160,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "press the confirm order button"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 680,
-              "y": 510,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "double-click the word to select it"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 335,
-              "y": 290,
-              "button": "left",
-              "clickCount": 2
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click the upload photo button"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 230,
-              "y": 390,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "tap the continue button"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 560,
-              "y": 445,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click somewhere around 600, 350"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 600,
-              "y": 350,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "press the dark mode toggle"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 1020,
-              "y": 65,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hit the expand all link"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 75,
-              "y": 210,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "right-click the desktop background"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 800,
-              "y": 450,
-              "button": "right",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click the pause button on the video"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 640,
-              "y": 680,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "move the mouse to the top navigation bar"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "x": 500,
-              "y": 25,
-              "button": "none"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "press the filter button"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 160,
-              "y": 140,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click the edit pencil icon"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 820,
-              "y": 260,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "tap the accept cookies button"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 700,
-              "y": 730,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "double-click at position 180, 320"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 180,
-              "y": 320,
-              "button": "left",
-              "clickCount": 2
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click the download link"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 490,
-              "y": 555,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "press the apply filters button"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 270,
-              "y": 480,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "hover over the user menu at the top right"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mouseMoved",
-              "x": 1130,
-              "y": 30,
-              "button": "none"
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
-      "content": "click the star to favorite this item"
-    },
-    {
-      "role": "assistant",
-      "tool_calls": [
-        {
-          "type": "function",
-          "function": {
-            "name": "Input.dispatchMouseEvent",
-            "arguments": {
-              "type": "mousePressed",
-              "x": 58,
-              "y": 395,
-              "button": "left",
-              "clickCount": 1
-            }
-          }
-        }
-      ]
-    }
-  ],
-  [
-    {
-      "role": "user",
       "content": "accept the alert"
     },
     {
@@ -30286,6 +28130,2125 @@
             "arguments": {
               "accept": true
             }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the checkout button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 760,
+              "y": 520,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hit the play button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 640,
+              "y": 400,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "double-click the folder icon"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 200,
+              "y": 300,
+              "button": "left",
+              "clickCount": 2
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "right-click the image thumbnail"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 450,
+              "y": 250,
+              "button": "right",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll down"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseWheel",
+              "x": 640,
+              "y": 400,
+              "deltaX": 0,
+              "deltaY": 900
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hover over the tooltip icon"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseMoved",
+              "x": 820,
+              "y": 60,
+              "button": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "tap the sign in link"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 950,
+              "y": 45,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "press the AI Mode button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 300,
+              "y": 80,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll to the bottom of the page"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseWheel",
+              "x": 640,
+              "y": 400,
+              "deltaX": 0,
+              "deltaY": 9999
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click at position 350, 200"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 350,
+              "y": 200,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the hamburger menu"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 40,
+              "y": 35,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll up a little"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseWheel",
+              "x": 640,
+              "y": 400,
+              "deltaX": 0,
+              "deltaY": -300
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "right-click at 100, 500"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 100,
+              "y": 500,
+              "button": "right",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the close icon"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 1250,
+              "y": 25,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll left"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseWheel",
+              "x": 640,
+              "y": 400,
+              "deltaX": -600,
+              "deltaY": 0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "double-click at 400, 150"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 400,
+              "y": 150,
+              "button": "left",
+              "clickCount": 2
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hit the Save button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 700,
+              "y": 560,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the next page arrow"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 1100,
+              "y": 720,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hover over coordinates 250, 80"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseMoved",
+              "x": 250,
+              "y": 80,
+              "button": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll right on the carousel"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseWheel",
+              "x": 640,
+              "y": 360,
+              "deltaX": 600,
+              "deltaY": 0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the Add to Cart button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 500,
+              "y": 480,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "middle-click the link to open in new tab"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 380,
+              "y": 210,
+              "button": "middle",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll down quickly"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseWheel",
+              "x": 640,
+              "y": 400,
+              "deltaX": 0,
+              "deltaY": 1200
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "press the submit button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 640,
+              "y": 600,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the profile picture"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 1200,
+              "y": 40,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll to the top of the page"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseWheel",
+              "x": 640,
+              "y": 400,
+              "deltaX": 0,
+              "deltaY": -9999
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "double-click the file name to rename it"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 320,
+              "y": 440,
+              "button": "left",
+              "clickCount": 2
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hover over the help icon"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseMoved",
+              "x": 1180,
+              "y": 55,
+              "button": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the notifications bell"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 1140,
+              "y": 40,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "right-click on the selected text"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 550,
+              "y": 320,
+              "button": "right",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll down a bit"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseWheel",
+              "x": 640,
+              "y": 400,
+              "deltaX": 0,
+              "deltaY": 300
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the search bar"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 640,
+              "y": 55,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "tap the like button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 180,
+              "y": 670,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click at 720, 480"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 720,
+              "y": 480,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "press the dark mode toggle"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 1050,
+              "y": 40,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll up quickly to see the header"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseWheel",
+              "x": 640,
+              "y": 400,
+              "deltaX": 0,
+              "deltaY": -1200
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the first search result"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 640,
+              "y": 200,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hover over the dropdown menu"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseMoved",
+              "x": 400,
+              "y": 70,
+              "button": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "right-click the desktop background"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 700,
+              "y": 450,
+              "button": "right",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the Back button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 30,
+              "y": 35,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll right to see more columns"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseWheel",
+              "x": 640,
+              "y": 400,
+              "deltaX": 800,
+              "deltaY": 0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "double-click the word to select it"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 480,
+              "y": 310,
+              "button": "left",
+              "clickCount": 2
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hit the delete icon"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 900,
+              "y": 380,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the cookie consent accept button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 640,
+              "y": 680,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "hover over the user avatar to see options"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseMoved",
+              "x": 1210,
+              "y": 45,
+              "button": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll down to load more posts"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseWheel",
+              "x": 640,
+              "y": 400,
+              "deltaX": 0,
+              "deltaY": 1000
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "press the Confirm button in the modal"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 680,
+              "y": 430,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the share icon"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 860,
+              "y": 200,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "middle-click the tab to close it"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 420,
+              "y": 18,
+              "button": "middle",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "click the expand all link"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mousePressed",
+              "x": 150,
+              "y": 130,
+              "button": "left",
+              "clickCount": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll up to the comments section"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "Input.dispatchMouseEvent",
+            "arguments": {
+              "type": "mouseWheel",
+              "x": 640,
+              "y": 400,
+              "deltaX": 0,
+              "deltaY": -800
+            }
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll to the sign up button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "bring the navigation menu into view"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "can you scroll down to the contact form?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "get the footer visible on screen"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll to the checkout button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "bring the hero image into view"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "I need to see the terms and conditions section"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll the review section into view"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "navigate to the FAQ section"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "show me the pricing table"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll to the search bar"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "bring the video player into view"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "can you make the newsletter signup visible?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll down to the product description"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "get the login form on screen"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll to the header"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "bring the comments section into view please"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "show the 'Buy Now' button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll to the image gallery"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "I want to see the related products section"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "navigate to the about us section"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll the sidebar into view"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "bring the cookie consent banner into view"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll to the error message"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "can you scroll to the map widget?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make the download button visible"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll to the testimonials section"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "bring the table of contents into view"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll down to the share buttons"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "get the subscription form on screen"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll to that back to top button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "bring the notification banner into view"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "show me the breadcrumb navigation"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll to the main content area"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "navigate down to the features list"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "can you bring the social media links into view?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll to the profile picture upload field"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "make the warning dialog visible"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll to the accordion menu"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "bring the pagination controls into view"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll down to the 'Continue' button"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "I need to see the shipping address form"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll to the progress bar"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "bring the chat widget into view"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll to the coupon code input"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "can you show me the language selector?"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll the data table into view"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "navigate to the help section at the bottom"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "bring that floating action button into view"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "scroll to the password reset link"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "DOM.scrollIntoViewIfNeeded",
+            "arguments": {}
           }
         }
       ]
