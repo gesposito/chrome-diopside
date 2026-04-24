@@ -126,6 +126,21 @@ function App() {
   const [transport] = useState(() => new WsChatTransport(conn));
   const [voice] = useState(() => new VoiceTranscriber(conn));
 
+  /**
+   * Paint a voice-transcription caption on the user's active local tab via
+   * the background's `chrome.scripting.executeScript` injector. Unified for
+   * both backends — kernel automation doesn't touch local tabs, but the
+   * caption still surfaces where the user is looking.
+   */
+  const flashCaption = (text: string) => {
+    if (!text) return;
+    try {
+      conn.postMessage({ kind: "caption", text });
+    } catch {
+      // Port disconnected — cosmetic, ignore.
+    }
+  };
+
   const {
     messages,
     sendMessage,
@@ -215,12 +230,21 @@ function App() {
         {
           onListeningChange: setVmListening,
           onTranscribingChange: setVmTranscribing,
-          onPendingSubmit: () => setVmPending(true),
+          onPendingSubmit: (txt) => {
+            setVmPending(true);
+            // Locked mode: flash the transcript on the user's active tab
+            // during the 1 s grace so they can see what was heard and tap
+            // to cancel before auto-submit fires.
+            flashCaption(txt);
+          },
           onSubmit: (txt) => {
             setVmPending(false);
             if (persistent) {
               void sendMessage({ text: txt });
             } else {
+              // One-shot: onPendingSubmit doesn't fire (autoSubmit=false),
+              // so this is the first time we see the transcript — paint it.
+              flashCaption(txt);
               setText((prev) => (prev ? `${prev} ${txt}` : txt));
               vmRef.current = null;
               setVmListening(false);

@@ -85,7 +85,7 @@ interface KernelConnectOptions {
 }
 
 interface PanelMessage {
-  kind: "connect" | "user-text" | "transcribe";
+  kind: "connect" | "user-text" | "transcribe" | "caption";
   /** `connect` only. Defaults to "local". */
   backend?: Backend;
   /** `connect` only, kernel backend only. */
@@ -136,6 +136,8 @@ class Session {
       void this.handleUserText(msg.text, msg.msgId);
     } else if (msg.kind === "transcribe" && msg.id && msg.audioBase64) {
       this.forwardTranscribe(msg.id, msg.audioBase64, msg.task);
+    } else if (msg.kind === "caption" && msg.text) {
+      void showCaption(msg.text);
     }
   }
 
@@ -461,6 +463,75 @@ class Session {
 
 function errMsg(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
+}
+
+/**
+ * Paint a voice-transcription caption on the user's currently active tab.
+ *
+ * Uses `chrome.scripting.executeScript` rather than `chrome.debugger` because
+ * it works regardless of backend — kernel mode doesn't attach a local
+ * debugger, but the caption still needs to show up on whatever the user is
+ * looking at locally. The injected function is idempotent: first call on a
+ * tab creates the overlay DOM node; later calls update text and reset the
+ * auto-dismiss timer.
+ *
+ * Best-effort: restricted URLs (chrome://, chrome-untrusted://, the Web
+ * Store) reject scripting.executeScript — we swallow the rejection so a
+ * failed caption never surfaces as an error to the user.
+ */
+async function showCaption(text: string): Promise<void> {
+  try {
+    const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+    if (!tab?.id) return;
+    if (isRestrictedUrl(tab.url)) return;
+    await browser.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: paintCaption,
+      args: [text],
+    });
+  } catch {
+    // Ignore — captions are cosmetic.
+  }
+}
+
+/**
+ * Runs IN the target tab's main world (serialized by chrome.scripting). Must
+ * be self-contained — no closures over background-script state.
+ */
+function paintCaption(text: string): void {
+  const ID = "__chrome_diopside_caption";
+  let el = document.getElementById(ID) as (HTMLDivElement & { __dt?: number }) | null;
+  if (!el) {
+    el = document.createElement("div");
+    el.id = ID;
+    el.style.cssText = [
+      "position:fixed",
+      "bottom:40px",
+      "left:50%",
+      "transform:translateX(-50%)",
+      "background:rgba(0,0,0,0.78)",
+      "color:white",
+      "font:500 22px/1.4 system-ui,-apple-system,sans-serif",
+      "padding:10px 18px",
+      "border-radius:10px",
+      "max-width:80vw",
+      "z-index:2147483647",
+      "pointer-events:none",
+      "opacity:0",
+      "transition:opacity 200ms ease-out",
+      "word-wrap:break-word",
+      "text-align:center",
+    ].join(";");
+    (document.body || document.documentElement).appendChild(el);
+  }
+  el.textContent = text;
+  requestAnimationFrame(() => {
+    if (el) el.style.opacity = "1";
+  });
+  if (el.__dt) clearTimeout(el.__dt);
+  el.__dt = window.setTimeout(() => {
+    if (el) el.style.opacity = "0";
+  }, 4000);
 }
 
 /**

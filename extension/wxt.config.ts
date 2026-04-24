@@ -29,7 +29,12 @@ export default defineConfig({
     name: "Chrome Diopside",
     description:
       "Natural-language browser automation via the Chrome Diopside CDP fine-tune + grounding layer.",
-    permissions: ["debugger", "tabs", "storage"],
+    permissions: ["debugger", "tabs", "storage", "scripting"],
+    // `<all_urls>` unlocks `chrome.scripting.executeScript` on whatever tab
+    // the user happens to be looking at — we use it to paint the voice
+    // caption overlay there. Less invasive than the `debugger` perm we
+    // already ask for, so no net increase in trust footprint.
+    host_permissions: ["<all_urls>"],
     action: {
       default_title: "Open Chrome Diopside side panel",
     },
