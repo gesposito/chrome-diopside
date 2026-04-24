@@ -23,6 +23,17 @@ import os
 import random
 from pathlib import Path
 
+# Pure helpers (parser, compress_tools, balance_examples, SYSTEM_MSG).
+# stdlib-only — safe to import before the unsloth-ordering dance below.
+# Shared with scripts/eval_inference.py so the two Python codepaths can't
+# drift; parity with src/inference.ts is pinned in tests/test_cdp_utils.py.
+from cdp_utils import (
+    SYSTEM_MSG,
+    balance_examples,
+    compress_tools,
+    parse_tool_calls,
+)
+
 # Constrain library parallelism to a small fixed number. Cerebrium's container
 # sees the host's full CPU count (~52 cores) regardless of what we request in
 # `cerebrium.toml`. Letting BLAS/OMP/HuggingFace datasets spawn 52 workers each
@@ -308,8 +319,6 @@ def run_eval_inference(params: dict, run_id: str = ""):
 
     Returns a list of {id, raw, tool_calls} predictions.
     """
-    import re
-
     if os.getenv("HF_TOKEN"):
         login(token=os.getenv("HF_TOKEN"))
 
@@ -386,39 +395,6 @@ def run_eval_inference(params: dict, run_id: str = ""):
             break
 
     print("Starting inference...", flush=True)
-
-    # Tool call parsing regex (same as eval-inference.py)
-    TOOL_CALL_RE = re.compile(
-        r"<start_function_call>call:(\w[\w.]+)\{(.*?)(?:\}<end_function_call>|\}?$)",
-        re.DOTALL,
-    )
-    ARG_RE = re.compile(r"(\w+):(?:<escape>(.*?)<escape>|([^,}]*))")
-
-    def cast_value(raw):
-        s = raw.strip().strip("'\"")
-        try:
-            return int(s)
-        except ValueError:
-            pass
-        try:
-            return float(s)
-        except ValueError:
-            pass
-        if s.lower() == "true":
-            return True
-        if s.lower() == "false":
-            return False
-        return s
-
-    def parse_tool_calls(text):
-        calls = []
-        for name, body in TOOL_CALL_RE.findall(text):
-            arguments = {}
-            for key, escaped, plain in ARG_RE.findall(body):
-                value = escaped if escaped else plain
-                arguments[key] = cast_value(value)
-            calls.append({"name": name, "arguments": arguments})
-        return calls
 
     # Baked-in tool knowledge: pass all tools with compressed schemas.
     # See compress_tools() and format_example() in train_model for rationale.
@@ -549,11 +525,6 @@ def get_eval_predictions(params: dict):
     return data
 
 
-SYSTEM_MSG = (
-    "You are a browser automation assistant that translates user requests "
-    "into Chrome DevTools Protocol commands."
-)
-
 # Dataset repo on HuggingFace Hub. Pushed via `bun run push-dataset`.
 # Downloaded at runtime so dataset changes don't require a `cerebrium deploy`.
 HF_DATASET_REPO = os.getenv("HF_DATASET_REPO", "gesposito/chrome-diopside-dataset")
@@ -622,84 +593,6 @@ def _diagnose_dataset(dataset_dir: Path) -> None:
         flush=True,
     )
     print(f"[dataset] example args: {json.dumps(first_args)}", flush=True)
-
-
-def compress_tools(tools: list[dict]) -> list[dict]:
-    """
-    Strip parameter schemas — keep only name and description.
-
-    The model learns parameter formats from training examples instead of
-    reading them from the prompt. This reduces per-tool tokens from ~1700
-    to ~100, letting all 63 tools fit in every prompt (train = inference,
-    no pre-filter needed, no distribution mismatch).
-
-    Required parameter names are appended to the description as a hint to
-    reduce hallucinated field names for rarely-seen tools.
-    """
-    compressed = []
-    for t in tools:
-        fn = t["function"]
-        desc = fn.get("description", "")
-        required = fn.get("parameters", {}).get("required", [])
-        if required:
-            desc = f"{desc} Required: {', '.join(required)}."
-        compressed.append(
-            {
-                "type": "function",
-                "function": {
-                    "name": fn["name"],
-                    "description": desc,
-                },
-            }
-        )
-    return compressed
-
-
-def balance_examples(
-    raw_examples: list[dict], max_per_tool: int, seed: int
-) -> list[dict]:
-    """
-    Cap examples per primary tool to reduce class imbalance.
-
-    The dataset is already deduplicated by phrasing template in
-    format-dataset.ts. This is a safety-net cap to prevent any single
-    tool from dominating training.
-    """
-    if max_per_tool <= 0:
-        return raw_examples
-
-    from collections import defaultdict
-
-    by_tool = defaultdict(list)
-    for ex in raw_examples:
-        primary = None
-        for msg in ex["messages"]:
-            if msg.get("tool_calls"):
-                primary = msg["tool_calls"][0]["function"]["name"]
-                break
-        by_tool[primary or "unknown"].append(ex)
-
-    print(
-        f"[balance] before: {len(raw_examples)} examples across {len(by_tool)} tools",
-        flush=True,
-    )
-    for name, exs in sorted(by_tool.items(), key=lambda x: -len(x[1])):
-        print(f"  {name}: {len(exs)}", flush=True)
-
-    balanced = []
-    rng = random.Random(seed)
-    for tool, examples in by_tool.items():
-        if len(examples) > max_per_tool:
-            rng.shuffle(examples)
-            balanced.extend(examples[:max_per_tool])
-        else:
-            balanced.extend(examples)
-
-    print(
-        f"[balance] after: {len(balanced)} examples (cap={max_per_tool}/tool)",
-        flush=True,
-    )
-    return balanced
 
 
 def load_cdp_dataset(dataset_revision: str | None = None) -> list[dict]:

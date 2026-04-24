@@ -41,11 +41,11 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-# Scripts/ holds the helpers under test (`eval_inference`); pythonpath
-# makes them importable from `tests/` without a package layout. Testpaths
-# pins discovery — by default pytest would also descend into vendor/
-# submodules.
-pythonpath = ["scripts"]
+# Root `.` holds cdp_utils.py (canonical parser + training helpers
+# shared by main.py and scripts/eval_inference.py). Scripts/ kept on
+# path for any future helpers that live there. Testpaths pins discovery
+# — by default pytest would also descend into vendor/ submodules.
+pythonpath = [".", "scripts"]
 testpaths = ["tests"]
 
 [tool.ruff]

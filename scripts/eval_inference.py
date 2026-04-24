@@ -27,57 +27,17 @@ Output line schema:
 
 import argparse
 import json
-import re
 import sys
 
 import torch
 from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-# Regex to pull tool calls out of FunctionGemma's output format. The model
-# emits calls as `<start_function_call>call:NAME{args}<end_function_call>`
-# where `args` is a flat key:value list, with each value optionally wrapped
-# in `<escape>...<escape>`.
-#
-# We also accept partial calls where <end_function_call> is missing (the
-# model ran out of tokens due to max_new_tokens or degenerate repetition).
-# In that case we still extract the tool name + whatever args were generated.
-TOOL_CALL_RE = re.compile(
-    r"<start_function_call>call:(\w[\w.]+)\{(.*?)(?:\}<end_function_call>|\}?$)",
-    re.DOTALL,
-)
-ARG_RE = re.compile(r"(\w+):(?:<escape>(.*?)<escape>|([^,}]*))")
-
-
-def cast_value(raw: str):
-    """Best-effort cast for argument values: int, float, bool, then string."""
-    s = raw.strip().strip("'\"")
-    try:
-        return int(s)
-    except ValueError:
-        pass
-    try:
-        return float(s)
-    except ValueError:
-        pass
-    lower = s.lower()
-    if lower == "true":
-        return True
-    if lower == "false":
-        return False
-    return s
-
-
-def parse_tool_calls(text: str):
-    """Extract tool calls from a generated string into a structured list."""
-    calls = []
-    for name, body in TOOL_CALL_RE.findall(text):
-        arguments = {}
-        for key, escaped, plain in ARG_RE.findall(body):
-            value = escaped if escaped else plain
-            arguments[key] = cast_value(value)
-        calls.append({"name": name, "arguments": arguments})
-    return calls
+# Canonical parser lives in cdp_utils.py at project root. Shared with
+# main.py (the Cerebrium training endpoint) so remote and local evals
+# score identically. Deploy note: cerebrium.toml's `include` list must
+# carry cdp_utils.py — already updated.
+from cdp_utils import parse_tool_calls  # noqa: F401 — used below
 
 
 def main():
