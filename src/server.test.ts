@@ -1,5 +1,15 @@
 import { describe, test, expect, beforeEach, afterEach } from "bun:test";
-import { cleanupSession, handleWsMessage, parseArgs, send, type WsSession } from "./server.ts";
+import {
+  cleanupSession,
+  handleHealth,
+  handleInfer,
+  handleInit,
+  handleWsMessage,
+  parseArgs,
+  send,
+  type ServerState,
+  type WsSession,
+} from "./server.ts";
 
 // ── Fixtures ───────────────────────────────────────────────────────────────
 
@@ -286,5 +296,149 @@ describe("handleWsMessage() / dispatch", () => {
       id: 9,
       error: "extension disconnected",
     });
+  });
+});
+
+// ── handleHealth() ─────────────────────────────────────────────────────────
+
+describe("handleHealth()", () => {
+  function stubState(overrides: Partial<ServerState> = {}): ServerState {
+    return {
+      handle: {} as any,
+      tools: [1, 2, 3] as unknown[],
+      toolsPath: "/tmp/tools.json",
+      model: "gesposito/chrome-diopside-onnx",
+      startedAt: "2026-04-24T00:00:00.000Z",
+      ...overrides,
+    };
+  }
+
+  test("returns the documented shape with null for missing revision", async () => {
+    const res = handleHealth(stubState());
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body).toEqual({
+      ok: true,
+      model: "gesposito/chrome-diopside-onnx",
+      revision: null,
+      startedAt: "2026-04-24T00:00:00.000Z",
+      toolsLoaded: 3,
+    });
+  });
+
+  test("surfaces a pinned release revision", async () => {
+    const res = handleHealth(stubState({ revision: "abcd1234" }));
+    const body = await res.json();
+    expect(body.revision).toBe("abcd1234");
+  });
+});
+
+// ── handleInfer() — validation paths ───────────────────────────────────────
+
+describe("handleInfer() / validation", () => {
+  // ServerState is never touched on these paths — validation bails first.
+  const s: ServerState = {} as any;
+
+  async function post(body: BodyInit | null | undefined): Promise<Response> {
+    const req = new Request("http://localhost/infer", {
+      method: "POST",
+      body,
+    });
+    return handleInfer(req, s);
+  }
+
+  test("non-JSON body → 400 with readable message", async () => {
+    const res = await post("<<not json>>");
+    expect(res.status).toBe(400);
+    expect(await res.text()).toBe("invalid JSON body");
+  });
+
+  test("missing userText → 400", async () => {
+    const res = await post(JSON.stringify({}));
+    expect(res.status).toBe(400);
+    expect(await res.text()).toBe("userText required (string)");
+  });
+
+  test("empty string userText → 400 (falsy, not just wrong type)", async () => {
+    const res = await post(JSON.stringify({ userText: "" }));
+    expect(res.status).toBe(400);
+    expect(await res.text()).toBe("userText required (string)");
+  });
+
+  test("non-string userText → 400", async () => {
+    const res = await post(JSON.stringify({ userText: 42 }));
+    expect(res.status).toBe(400);
+    expect(await res.text()).toBe("userText required (string)");
+  });
+});
+
+// ── handleInit() — proxy branch ────────────────────────────────────────────
+
+describe("handleInit() / proxy branch", () => {
+  // The proxy branch uses the real `proxyAdapter`, which is pure — no
+  // external resources. The other three branches (kernel / remote URL /
+  // webview default) wire in createKernelBrowser, remoteAdapter, and
+  // Bun.WebView respectively; testing those needs module-level mocking
+  // and is deliberately deferred.
+
+  function wsSink(data: WsSession) {
+    const sent: Array<Record<string, unknown>> = [];
+    return {
+      data,
+      sent,
+      send(raw: string) {
+        sent.push(JSON.parse(raw));
+      },
+    };
+  }
+
+  test("target='proxy' attaches a proxy adapter and sends ready", async () => {
+    const session = emptySession();
+    const ws = wsSink(session);
+    await handleInit(ws, { target: "proxy" }, session);
+    expect(session.adapter).not.toBeNull();
+    expect(typeof session.proxyResponder).toBe("function");
+    expect(ws.sent).toEqual([{ type: "ready", target: "proxy" }]);
+  });
+
+  test("re-init on the same session closes the previous adapter first", async () => {
+    let prevClosed = false;
+    const session: WsSession = {
+      ...emptySession(),
+      adapter: {
+        async cdp() {
+          return undefined;
+        },
+        async close() {
+          prevClosed = true;
+        },
+      },
+    };
+    const ws = wsSink(session);
+    await handleInit(ws, { target: "proxy" }, session);
+    expect(prevClosed).toBe(true);
+    // New adapter is attached.
+    expect(session.adapter).not.toBeNull();
+    // Ready message emitted.
+    expect(ws.sent[0]).toEqual({ type: "ready", target: "proxy" });
+  });
+
+  test("proxy responder routes cdp-response back to the proxy adapter", async () => {
+    // End-to-end with the real proxyAdapter: init→proxy, fire a cdp call
+    // from inside the adapter, then feed a matching response through
+    // session.proxyResponder.
+    const session = emptySession();
+    const ws = wsSink(session);
+    await handleInit(ws, { target: "proxy" }, session);
+
+    // The adapter.cdp call sends a cdp-call envelope through ws.send.
+    const adapter = session.adapter!;
+    const p = adapter.cdp("Page.reload");
+    const callEnvelope = ws.sent[1] as { id: number; method: string };
+    expect(callEnvelope.method).toBe("Page.reload");
+
+    // Simulate the client responding.
+    session.proxyResponder!({ id: callEnvelope.id, result: "reloaded" });
+    await expect(p).resolves.toBe("reloaded");
   });
 });

@@ -93,7 +93,7 @@ export function parseArgs(): Config {
 
 // ── Inference state (loaded once at startup) ───────────────────────────────
 
-interface ServerState {
+export interface ServerState {
   handle: InferenceHandle;
   tools: unknown[];
   toolsPath: string;
@@ -143,7 +143,7 @@ interface InferBody {
   maxTokens?: number;
 }
 
-async function handleInfer(req: Request, s: ServerState): Promise<Response> {
+export async function handleInfer(req: Request, s: ServerState): Promise<Response> {
   let body: InferBody;
   try {
     body = (await req.json()) as InferBody;
@@ -174,7 +174,7 @@ async function handleInfer(req: Request, s: ServerState): Promise<Response> {
   });
 }
 
-function handleHealth(s: ServerState): Response {
+export function handleHealth(s: ServerState): Response {
   return Response.json({
     ok: true,
     model: s.model,
@@ -269,7 +269,7 @@ export async function cleanupSession(session: WsSession): Promise<void> {
   session.kernelSessionId = null;
 }
 
-async function handleInit(
+export async function handleInit(
   ws: { send(data: string): unknown },
   msg: { target?: string; initialUrl?: string; kernelOptions?: KernelOptions },
   session: WsSession,
