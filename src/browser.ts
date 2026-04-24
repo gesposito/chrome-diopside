@@ -2,8 +2,9 @@
  * Bun.WebView wrapper for CDP command execution.
  *
  * Provides typed results, error handling, and browser lifecycle management.
- * Used by eval-exec.ts for execution-based evaluation and by the future
- * Bun service for live browser automation.
+ * Used by `scripts/eval-exec.ts` for execution-based evaluation, by
+ * `scripts/try.ts` for single-shot end-to-end runs, and by `src/server.ts`
+ * when a WS session is initialised with `target="webview"`.
  */
 
 // ── Types ──────────────────────────────────────────────────────────────────

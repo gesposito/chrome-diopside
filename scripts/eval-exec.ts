@@ -25,7 +25,7 @@ import {
 import { loadRelease } from "../src/releases.ts";
 import { groundToolCall } from "../src/grounding.ts";
 import { createBrowser, resetBrowser, closeBrowser, type CdpResult } from "../src/browser.ts";
-import { createQueue, NO_RETRY, type CommandQueue } from "../src/queue.ts";
+import { createQueue, type CommandQueue } from "../src/queue.ts";
 
 // ── Constants ──────────────────────────────────────────────────────────────
 
@@ -712,7 +712,7 @@ async function main() {
     queue: CommandQueue;
   } = {
     view: initialView,
-    queue: createQueue(initialView, NO_RETRY),
+    queue: createQueue(initialView),
   };
 
   // Commands that destroy the browser/page — skip execution, just string-match.
@@ -765,7 +765,7 @@ async function main() {
           browser.view.close();
         } catch {}
         browser.view = await createBrowser({ initialUrl: emptyUrl });
-        browser.queue = createQueue(browser.view, NO_RETRY);
+        browser.queue = createQueue(browser.view);
         // Verify the new instance works
         await cdpWithTimeout(browser.view, "Runtime.evaluate", {
           expression: "1",
@@ -1023,7 +1023,7 @@ async function main() {
       }
       try {
         browser.view = await createBrowser({ initialUrl: emptyUrl });
-        browser.queue = createQueue(browser.view, NO_RETRY);
+        browser.queue = createQueue(browser.view);
       } catch (recreateErr) {
         console.error(
           `  browser recreate failed: ${recreateErr instanceof Error ? recreateErr.message : String(recreateErr)}`,
