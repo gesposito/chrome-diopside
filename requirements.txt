@@ -40,6 +40,7 @@ click==8.3.2
 colorama==0.4.6 ; sys_platform == 'win32'
     # via
     #   click
+    #   pytest
     #   tqdm
 cuda-bindings==12.9.4 ; platform_machine == 'x86_64' and sys_platform == 'linux'
     # via torch
@@ -114,6 +115,8 @@ idna==3.11
     #   yarl
 importlib-metadata==9.0.0
     # via diffusers
+iniconfig==2.3.0
+    # via pytest
 jinja2==3.1.6
     # via torch
 markdown-it-py==4.0.0
@@ -195,6 +198,7 @@ packaging==26.0
     #   datasets
     #   huggingface-hub
     #   peft
+    #   pytest
     #   transformers
     #   unsloth
     #   unsloth-zoo
@@ -214,6 +218,8 @@ pillow==12.2.0
     #   unsloth-zoo
 platformdirs==4.9.6
     # via wandb
+pluggy==1.6.0
+    # via pytest
 propcache==0.4.1
     # via
     #   aiohttp
@@ -240,7 +246,10 @@ pydantic==2.12.5
 pydantic-core==2.41.5
     # via pydantic
 pygments==2.20.0
-    # via rich
+    # via
+    #   pytest
+    #   rich
+pytest==9.0.3
 python-dateutil==2.9.0.post0
     # via pandas
 pyyaml==6.0.3
