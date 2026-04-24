@@ -12,6 +12,12 @@ outputs/hf-cache
 # python venv
 .venv
 
+# python bytecode + tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
 # wandb local logs (created by sweep agent)
 wandb/
 

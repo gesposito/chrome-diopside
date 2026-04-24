@@ -519,7 +519,7 @@ scripts/
   convert.ts                  # Merge LoRA + export ONNX (on Cerebrium)
   eval.ts                     # String-match eval orchestrator (trigger, fetch, judge)
   eval-exec.ts                # Execution-based eval against real Chrome
-  eval-inference.py           # Model forward pass (local eval only)
+  eval_inference.py           # Model forward pass (local eval only)
   analyze-eval.ts             # Confusion pairs + FP breakdown + baseline diff
   grounding-bench.ts          # Grounding benchmark on static HTML fixtures
   infer.ts                    # Local inference CLI (pure Bun, no Python)

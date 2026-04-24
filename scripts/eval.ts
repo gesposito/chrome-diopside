@@ -390,7 +390,7 @@ async function runInference(
 ): Promise<InferenceResult[]> {
   console.log(`Running inference with ${samples.length} samples`);
 
-  const pythonArgs = [join(ROOT, "scripts", "eval-inference.py")];
+  const pythonArgs = [join(ROOT, "scripts", "eval_inference.py")];
   if (loraDir) {
     pythonArgs.push("--lora-dir", loraDir);
   }
