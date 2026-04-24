@@ -189,7 +189,7 @@ function App() {
     });
   }, []);
 
-  const toggleTranslate = () => {
+  const _toggleTranslate = () => {
     setTranslate((prev) => {
       const next = !prev;
       void browser.storage.local.set({ [TRANSLATE_STORAGE_KEY]: next });

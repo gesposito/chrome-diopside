@@ -16,7 +16,6 @@
  *   bun run observe --url https://example.com "login" --top 20
  */
 
-import { join } from "node:path";
 import { observe } from "../src/grounding.ts";
 import { createBrowser, closeBrowser } from "../src/browser.ts";
 

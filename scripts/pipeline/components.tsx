@@ -69,9 +69,7 @@ export function RunTable({
       </Box>
       {runs.map((run, i) => {
         const m = parseMetrics(run);
-        const label = run.displayName
-          ? `${run.displayName} (${run.name})`
-          : run.name;
+        const label = run.displayName ? `${run.displayName} (${run.name})` : run.name;
         const pointer = i === cursor ? "> " : "  ";
         const isCurrent = i === cursor;
         return (
@@ -82,9 +80,7 @@ export function RunTable({
             <StateTag state={run.state} />
             <Text>{fmt(m["eval/loss"]).padEnd(10)}</Text>
             <Text>{fmt(m["train/loss"]).padEnd(10)}</Text>
-            <Text dimColor>
-              {run.state === "finished" ? loraPath(run.name) : "\u2014"}
-            </Text>
+            <Text dimColor>{run.state === "finished" ? loraPath(run.name) : "\u2014"}</Text>
           </Box>
         );
       })}
@@ -99,13 +95,7 @@ export function RunTable({
   );
 }
 
-export function SweepTable({
-  runs,
-  sweepId,
-}: {
-  runs: WandbRun[];
-  sweepId: string;
-}) {
+export function SweepTable({ runs, sweepId }: { runs: WandbRun[]; sweepId: string }) {
   const sorted = [...runs]
     .filter((r) => r.state === "finished")
     .sort((a, b) => {
@@ -257,9 +247,7 @@ export function CommandRunner({
         ) : exitCode === 0 ? (
           <Text color="green">Done. Press any key to continue.</Text>
         ) : (
-          <Text color="red">
-            Failed (exit {exitCode}). Press any key to continue.
-          </Text>
+          <Text color="red">Failed (exit {exitCode}). Press any key to continue.</Text>
         )}
       </Box>
     </Box>

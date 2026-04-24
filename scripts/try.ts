@@ -108,9 +108,7 @@ async function main() {
     modelId = release.onnx.repo;
     revision = release.onnx.sha ?? undefined;
     baseTokenizerRevision = release.base_model.sha ?? undefined;
-    console.error(
-      `Release ${release.name} → ${modelId}@${revision?.slice(0, 8) ?? "HEAD"}`,
-    );
+    console.error(`Release ${release.name} → ${modelId}@${revision?.slice(0, 8) ?? "HEAD"}`);
   }
 
   const allTools = JSON.parse(readFileSync(args.toolsPath, "utf-8"));
@@ -121,27 +119,16 @@ async function main() {
   // (~15-30s); browser nav is ~500ms.
   console.error("Loading model + navigating in parallel...");
   const [handle, view] = await Promise.all([
-    loadModels(
-      modelId,
-      join(ROOT, "outputs", "hf-cache"),
-      makeProgressLogger(),
-      {
-        revision,
-        baseTokenizerRevision,
-      },
-    ),
+    loadModels(modelId, join(ROOT, "outputs", "hf-cache"), makeProgressLogger(), {
+      revision,
+      baseTokenizerRevision,
+    }),
     createBrowser({ initialUrl: args.url }),
   ]);
 
   try {
     // Infer
-    const tools = await selectTools(
-      args.message,
-      allTools,
-      8,
-      handle,
-      args.toolsPath,
-    );
+    const tools = await selectTools(args.message, allTools, 8, handle, args.toolsPath);
     const messages = [
       { role: "developer", content: SYSTEM_MSG },
       { role: "user", content: args.message },
@@ -164,9 +151,7 @@ async function main() {
     if (!args.noGround) {
       const g = await groundToolCall(args.message, prediction, view);
       console.log("\n── Grounding ───────────────────────────────");
-      console.log(
-        `grounded:   ${g.grounded}${g.reason ? `  (${g.reason})` : ""}`,
-      );
+      console.log(`grounded:   ${g.grounded}${g.reason ? `  (${g.reason})` : ""}`);
       if (g.grounded) {
         console.log(`rewritten:  ${JSON.stringify(g.call.arguments)}`);
       }

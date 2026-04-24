@@ -21,7 +21,6 @@ import random
 import re
 from collections import defaultdict
 
-
 SYSTEM_MSG = (
     "You are a browser automation assistant that translates user requests "
     "into Chrome DevTools Protocol commands."

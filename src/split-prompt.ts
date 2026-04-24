@@ -68,6 +68,9 @@ function maskQuoted(text: string): {
 }
 
 function unmask(text: string, placeholders: string[]): string {
+  // NUL-byte delimiters (U+0000) are an intentional, rare-in-user-text
+  // sentinel chosen in `maskQuoted`;
+  // oxlint-disable-next-line no-control-regex
   return text.replace(/\u0000(\d+)\u0000/g, (_, idx) => placeholders[Number(idx)] ?? "");
 }
 

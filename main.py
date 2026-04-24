@@ -51,6 +51,11 @@ os.environ.setdefault("HF_DATASETS_NUM_PROC", "4")
 # `tokenizer=tokenizer` fails with `TypeError: unexpected keyword argument
 # 'tokenizer'`. See unsloth/models/rl.py:~777 for the patching logic.
 # Unsloth itself emits a warning at import time if this order is wrong.
+#
+# `# isort: off` / `# isort: on` pins the ordering so `ruff check --fix`
+# (which runs isort's `I001`) can't shuffle unsloth into alphabetical
+# position and break the runtime patching contract.
+# isort: off
 import unsloth  # noqa: F401 — load-bearing import-order dependency
 from unsloth import FastLanguageModel
 from unsloth.chat_templates import train_on_responses_only
@@ -61,6 +66,8 @@ from datasets import Dataset
 from huggingface_hub import HfApi, login
 from transformers import EarlyStoppingCallback, TrainerCallback
 from trl import SFTConfig, SFTTrainer
+
+# isort: on
 
 
 class MemoryLoggingCallback(TrainerCallback):

@@ -20,7 +20,6 @@ from cdp_utils import (
     parse_tool_calls,
 )
 
-
 # ── cast_value — the type ladder (matches TS parseLiteral) ──────────────────
 
 
@@ -184,9 +183,9 @@ class TestParseArgsBody:
         }
 
     def test_array_of_escape_strings(self):
-        assert parse_args_body("files:[<escape>/a.txt<escape>,<escape>/b.txt<escape>]") == {
-            "files": ["/a.txt", "/b.txt"]
-        }
+        assert parse_args_body(
+            "files:[<escape>/a.txt<escape>,<escape>/b.txt<escape>]"
+        ) == {"files": ["/a.txt", "/b.txt"]}
 
     def test_nested_object(self):
         assert parse_args_body("viewport:{width:1280,height:720}") == {
@@ -289,7 +288,10 @@ class TestCompressTools:
         assert out == [
             {
                 "type": "function",
-                "function": {"name": "Page.navigate", "description": "Navigate to a URL"},
+                "function": {
+                    "name": "Page.navigate",
+                    "description": "Navigate to a URL",
+                },
             }
         ]
         # Defensive: parameters block truly gone, not present with None value.
@@ -346,7 +348,9 @@ class TestCompressTools:
         assert out[0]["function"]["description"] == ""
 
     def test_missing_parameters_no_required_suffix(self):
-        tools = [{"type": "function", "function": {"name": "X", "description": "does X"}}]
+        tools = [
+            {"type": "function", "function": {"name": "X", "description": "does X"}}
+        ]
         out = compress_tools(tools)
         assert out[0]["function"]["description"] == "does X"
 
@@ -396,9 +400,7 @@ class TestBalanceExamples:
         # 3 A-examples kept.
         examples = [_example("A")] * 10 + [_example("B")] * 2
         out = balance_examples(examples, 3, seed=42)
-        names = [
-            ex["messages"][-1]["tool_calls"][0]["function"]["name"] for ex in out
-        ]
+        names = [ex["messages"][-1]["tool_calls"][0]["function"]["name"] for ex in out]
         assert names.count("A") == 3
         assert names.count("B") == 2
 
@@ -410,7 +412,9 @@ class TestBalanceExamples:
         for i, ex in enumerate(examples):
             ex["messages"][0]["content"] = f"msg {i}"  # make them distinguishable
         a = balance_examples(examples, 5, seed=7)
-        b = balance_examples(list(examples), 5, seed=7)  # fresh list to avoid shuffle side-effect
+        b = balance_examples(
+            list(examples), 5, seed=7
+        )  # fresh list to avoid shuffle side-effect
         a_texts = [ex["messages"][0]["content"] for ex in a]
         b_texts = [ex["messages"][0]["content"] for ex in b]
         assert a_texts == b_texts

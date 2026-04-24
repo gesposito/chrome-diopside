@@ -1,4 +1,12 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "ignorePatterns": ["vendor/**", "dataset/**", "outputs/**", "releases/**", "wandb/**", "dist/**"]
+  "ignorePatterns": [
+    "vendor/**",
+    "dataset/**",
+    "outputs/**",
+    "releases/**",
+    "wandb/**",
+    "dist/**",
+    "extension/components/**"
+  ]
 }

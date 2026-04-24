@@ -38,27 +38,27 @@ function PermissionPage() {
     <div style={{ font: "14px system-ui", padding: 32, maxWidth: 520 }}>
       <h1 style={{ margin: "0 0 16px" }}>Chrome Diopside</h1>
       <p style={{ color: "#555", margin: "0 0 24px" }}>
-        Microphone access is used only to transcribe speech locally in the side
-        panel. Audio never leaves your machine.
+        Microphone access is used only to transcribe speech locally in the side panel. Audio never
+        leaves your machine.
       </p>
       {state === "asking" && (
-        <div>Waiting for permission… if no prompt appears, click the 🎤 icon in the address bar.</div>
+        <div>
+          Waiting for permission… if no prompt appears, click the 🎤 icon in the address bar.
+        </div>
       )}
       {state === "granted" && (
-        <div style={{ color: "#0a7c3b" }}>
-          ✓ Microphone access granted. You can close this tab.
-        </div>
+        <div style={{ color: "#0a7c3b" }}>✓ Microphone access granted. You can close this tab.</div>
       )}
       {state === "denied" && (
         <div style={{ color: "#b91c1c" }}>
-          ✗ Permission denied. Re-open this page from the extension icon or allow
-          the site via the address-bar 🎤 menu, then refresh.
+          ✗ Permission denied. Re-open this page from the extension icon or allow the site via the
+          address-bar 🎤 menu, then refresh.
         </div>
       )}
       {state === "error" && (
         <div style={{ color: "#b91c1c" }}>
-          Unexpected error: <code>{errorMsg}</code>. Check that a microphone is
-          connected and no other app is holding it.
+          Unexpected error: <code>{errorMsg}</code>. Check that a microphone is connected and no
+          other app is holding it.
         </div>
       )}
     </div>

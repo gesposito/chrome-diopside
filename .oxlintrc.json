@@ -8,5 +8,13 @@
   "env": {
     "builtin": true
   },
-  "ignorePatterns": ["vendor/**", "dataset/**", "outputs/**", "releases/**", "wandb/**", "dist/**"]
+  "ignorePatterns": [
+    "vendor/**",
+    "dataset/**",
+    "outputs/**",
+    "releases/**",
+    "wandb/**",
+    "dist/**",
+    "extension/components/**"
+  ]
 }

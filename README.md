@@ -2,7 +2,6 @@
 
 A 270M fine-tune of FunctionGemma for Chrome DevTools Protocol tool-calling, plus an AX-tree grounding layer, shipped as a Chrome side-panel extension. Type (or speak) a prompt into the side panel; a local Bun server runs inference → grounds the call against the live accessibility tree → drives the active tab via `chrome.debugger`. All model inference runs locally via ONNX.
 
-
 ## Setup
 
 ```bash
@@ -73,12 +72,12 @@ Each per-tool request is stored in `dataset/formatted/generation-manifest.json` 
 
 ### Formatted output
 
-| File | Description |
-| --- | --- |
-| `single-step.json` | 1 user intent → 1 tool call — the only split currently used for training |
-| `cdp-commands.json` | Unique CDP commands referenced in the dataset |
-| `tools.json` | Tool definitions with parameters from the CDP spec |
-| `generation-manifest.json` | Per-tool audit trail (model, temp, response_ids) |
+| File                       | Description                                                              |
+| -------------------------- | ------------------------------------------------------------------------ |
+| `single-step.json`         | 1 user intent → 1 tool call — the only split currently used for training |
+| `cdp-commands.json`        | Unique CDP commands referenced in the dataset                            |
+| `tools.json`               | Tool definitions with parameters from the CDP spec                       |
+| `generation-manifest.json` | Per-tool audit trail (model, temp, response_ids)                         |
 
 Training data format:
 
@@ -87,13 +86,15 @@ Training data format:
   { "role": "user", "content": "click on \"#submit\"" },
   {
     "role": "assistant",
-    "tool_calls": [{
-      "type": "function",
-      "function": {
-        "name": "Input.dispatchMouseEvent",
-        "arguments": { "type": "mousePressed", "x": 10, "y": 20, "button": "left" }
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "Input.dispatchMouseEvent",
+          "arguments": { "type": "mousePressed", "x": 10, "y": 20, "button": "left" }
+        }
       }
-    }]
+    ]
   }
 ]
 ```
@@ -153,6 +154,7 @@ uv run python main.py
 **Never use `uv pip`** — it bypasses the lockfile and gets wiped on the next `uv sync`.
 
 Deps split into two groups in `pyproject.toml`:
+
 - **Base** (`uv sync`) — torch, transformers, peft, wandb. For local eval.
 - **Cerebrium** (`uv sync --extra cerebrium`) — adds unsloth, trl, optimum. For local training.
 
@@ -166,10 +168,10 @@ Earlier versions worked around this by subsetting tools per example (correct too
 
 `compress_tools()` in `main.py` strips parameter schemas, keeping only `{name, description}` with required-param names appended to the description. Per-tool tokens drop from ~1700 → ~100, so the full catalog fits in every prompt. The model learns parameter formats from examples rather than from the prompt — the pattern Gorilla and ToolLLaMA use for small models on fixed APIs.
 
-| Approach | Tools per prompt | Train ↔ inference match | Tool match (exec) |
-| --- | --- | --- | --- |
-| Subsetting + embedding pre-filter (legacy) | ~8 (semantic) | mismatched | 62.6% |
-| **Baked-in compressed schemas** | **Full catalog** | **matched** | **95.7%** |
+| Approach                                   | Tools per prompt | Train ↔ inference match | Tool match (exec) |
+| ------------------------------------------ | ---------------- | ----------------------- | ----------------- |
+| Subsetting + embedding pre-filter (legacy) | ~8 (semantic)    | mismatched              | 62.6%             |
+| **Baked-in compressed schemas**            | **Full catalog** | **matched**             | **95.7%**         |
 
 **Important.** Examples must be text-formatted before being wrapped in a HuggingFace `Dataset`. `Dataset.from_list()` infers a unified schema and pads missing keys with `None`, silently reintroducing null pollution even if the source JSON is clean. The `[dataset] sanity check` log in `main.py` catches this.
 
@@ -177,15 +179,15 @@ Earlier versions worked around this by subsetting tools per example (correct too
 
 Baked into `main.py`, verified on L40 (48 GB):
 
-| Setting | Value | Why |
-| --- | --- | --- |
-| `batch_size` | 1 | Larger batches OOM with long sequences |
-| `gradient_accumulation_steps` | 8 | Effective batch size of 8 |
-| `lora_r` | 32 | Sufficient for 270M |
-| `lora_alpha` | 64 | 2× rank |
-| `max_seq_length` | 8192 | Fits compressed tools + conversation |
-| `num_train_epochs` | 3 | Loss plateaus around epoch 2-3 |
-| `learning_rate` | 2e-4 | Standard for LoRA on small models |
+| Setting                       | Value | Why                                    |
+| ----------------------------- | ----- | -------------------------------------- |
+| `batch_size`                  | 1     | Larger batches OOM with long sequences |
+| `gradient_accumulation_steps` | 8     | Effective batch size of 8              |
+| `lora_r`                      | 32    | Sufficient for 270M                    |
+| `lora_alpha`                  | 64    | 2× rank                                |
+| `max_seq_length`              | 8192  | Fits compressed tools + conversation   |
+| `num_train_epochs`            | 3     | Loss plateaus around epoch 2-3         |
+| `learning_rate`               | 2e-4  | Standard for LoRA on small models      |
 
 ### Single run
 
@@ -209,6 +211,7 @@ Each run trains in parallel up to `max_replicas` in `cerebrium.toml`. Replicas s
 **Known limitation: this is parallel random search, not Bayesian optimisation.** The W&B agent creates a local run, fires an async Cerebrium call, and closes immediately — training metrics report to a separate W&B run on Cerebrium, so the optimiser never sees results. The fix is to pass the sweep run id to Cerebrium so `main.py` resumes it instead of creating a new run; see the `run.py` docstring.
 
 Sweep runs don't push to HuggingFace Hub (`hub_repo` is omitted). Each LoRA saves to Cerebrium's persistent volume only. After the sweep:
+
 1. Compare runs in W&B
 2. Pick the winner using `eval.ts` accuracy metrics, not `eval/loss` (lower loss ≠ higher accuracy)
 3. `bun run push <wandb_run_id>` to promote
@@ -243,13 +246,13 @@ bun run eval --lora-dir ./model --python .venv/bin/python
 
 Base predictions cache in `outputs/eval/base-predictions.json`:
 
-| Scenario | What happens |
-| --- | --- |
-| `--remote` | Fresh base run on Cerebrium (no local cache used) |
-| `--fetch` | Fetches base predictions from `pending.json` |
-| Local + cache exists | Reused (fast) |
-| Local + cache missing | Generated locally via Python (~10 min on Apple Silicon) |
-| `--refresh-base` (local) | Regenerated regardless of cache |
+| Scenario                 | What happens                                            |
+| ------------------------ | ------------------------------------------------------- |
+| `--remote`               | Fresh base run on Cerebrium (no local cache used)       |
+| `--fetch`                | Fetches base predictions from `pending.json`            |
+| Local + cache exists     | Reused (fast)                                           |
+| Local + cache missing    | Generated locally via Python (~10 min on Apple Silicon) |
+| `--refresh-base` (local) | Regenerated regardless of cache                         |
 
 Outputs: `outputs/eval/report.{md,json}`.
 
@@ -269,6 +272,7 @@ Spawns a headless Chrome via `Bun.WebView` and runs both expected and predicted 
 Some commands need browser state the model can't produce (focused inputs, open dialogs, resolved `nodeId`s). `getSetupCommands()` in `eval-exec.ts` navigates to a setup page per method; `resolveRuntimeArgs()` injects runtime values (history `entryId`, etc.) into the command. Destructive commands (`Page.close`, `Browser.close`) skip execution and recreate the browser.
 
 Tools in `SKIP_EXECUTION` — string-matched but not actually run — so they don't inflate FP:
+
 - `Page.navigateToHistoryEntry` — needs a real browsing history
 - `Browser.setWindowBounds` — headless Chrome has no OS-level window
 - `Input.dispatchTouchEvent` — `touchEnd`/`touchMove` need a prior `touchStart` in the same session
@@ -304,20 +308,21 @@ FunctionGemma emits `Input.dispatchMouseEvent`, `Input.insertText`, etc. with gu
 
 Four modes, dispatched by tool:
 
-| Tool | Mode | What grounding does |
-| --- | --- | --- |
-| `Input.dispatchMouseEvent` | coord rewrite | Finds target, rewrites `x`/`y` to its bounding-box centre (`DOM.getBoxModel`), scrolls into the layout viewport first, hit-tests for overlay occlusion |
-| `Input.dispatchDragEvent` | coord rewrite | Same — single-target drag point |
-| `Input.dispatchTouchEvent` | coord rewrite | Same — touch point |
-| `Input.insertText` | focus target | Finds target (filtered to `textbox`/`searchbox`/`combobox`), calls `DOM.focus`; call passes through unchanged |
-| `Input.dispatchKeyEvent` | focus target | Same — focuses the named target so the keypress lands there |
-| `DOM.scrollIntoViewIfNeeded` | nodeId inject | Finds target (broader role set incl. headings, regions, landmarks), injects the real frontend `nodeId` |
-| `DOM.setFileInputFiles` | nodeId inject | Injects `nodeId`; preserves the model's `files` arg |
-| `Page.navigateToHistoryEntry` | session-state pull | Replaces fabricated `entryId` with the real one from `Page.getNavigationHistory` |
+| Tool                          | Mode               | What grounding does                                                                                                                                    |
+| ----------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Input.dispatchMouseEvent`    | coord rewrite      | Finds target, rewrites `x`/`y` to its bounding-box centre (`DOM.getBoxModel`), scrolls into the layout viewport first, hit-tests for overlay occlusion |
+| `Input.dispatchDragEvent`     | coord rewrite      | Same — single-target drag point                                                                                                                        |
+| `Input.dispatchTouchEvent`    | coord rewrite      | Same — touch point                                                                                                                                     |
+| `Input.insertText`            | focus target       | Finds target (filtered to `textbox`/`searchbox`/`combobox`), calls `DOM.focus`; call passes through unchanged                                          |
+| `Input.dispatchKeyEvent`      | focus target       | Same — focuses the named target so the keypress lands there                                                                                            |
+| `DOM.scrollIntoViewIfNeeded`  | nodeId inject      | Finds target (broader role set incl. headings, regions, landmarks), injects the real frontend `nodeId`                                                 |
+| `DOM.setFileInputFiles`       | nodeId inject      | Injects `nodeId`; preserves the model's `files` arg                                                                                                    |
+| `Page.navigateToHistoryEntry` | session-state pull | Replaces fabricated `entryId` with the real one from `Page.getNavigationHistory`                                                                       |
 
 All other tools pass through with `grounded: false, reason: "not applicable"`.
 
 **Utterance parsing** (powered by `compromise` for NLP, `fuse.js` for string matching):
+
 - Verbs and fillers stripped (`click`, `the`, `type`, `in`)
 - Role words stripped (`button`, `link`, `checkbox`) — they describe the AX role, not the name
 - Quoted content removed: `"type 'github' in the search"` → match runs against `"in the search"`, not `"github"`
@@ -339,6 +344,7 @@ bun run observe --url https://news.ycombinator.com "comments"
 ```
 
 **Not in scope.**
+
 - **Multi-step decomposition** ("search for github" = focus + type + Enter). The model emits one call per inference; the grounding layer deliberately doesn't plan sequences. Compound prompts with explicit connectives are handled earlier by `src/split-prompt.ts`.
 - **Iframe / shadow-DOM grounding.** Only the top frame's AX tree is queried today, so elements inside iframes (cookie consent, Stripe checkouts, embedded widgets) are invisible. Phased plan in `src/grounding.ts`: same-process iframes via `Page.getFrameTree` + per-frame `Accessibility.getFullAXTree`, then OOPIF support.
 
@@ -348,11 +354,11 @@ bun run observe --url https://news.ycombinator.com "comments"
 
 `src/grounding.ts` and the server code depend only on a `CdpAdapter` interface — `cdp(method, params) → Promise<unknown>`. Four transports implement it:
 
-| Backend | File | Use case |
-| --- | --- | --- |
-| Local `Bun.WebView` | `src/cdp/webview.ts` | Server owns a headless Chrome (default for `try`, `eval:exec`) |
-| Remote Chrome over WS | `src/cdp/remote.ts` | `--remote-debugging-port=9222` (CI farms, Docker) |
-| Proxy to client | `src/cdp/proxy.ts` | Extension bridges the active tab's `chrome.debugger` over the WS |
+| Backend                 | File                                  | Use case                                                                  |
+| ----------------------- | ------------------------------------- | ------------------------------------------------------------------------- |
+| Local `Bun.WebView`     | `src/cdp/webview.ts`                  | Server owns a headless Chrome (default for `try`, `eval:exec`)            |
+| Remote Chrome over WS   | `src/cdp/remote.ts`                   | `--remote-debugging-port=9222` (CI farms, Docker)                         |
+| Proxy to client         | `src/cdp/proxy.ts`                    | Extension bridges the active tab's `chrome.debugger` over the WS          |
 | kernel.sh cloud browser | `src/kernel.ts` + `src/cdp/remote.ts` | Server mints a kernel.sh session, pipes `cdp_ws_url` into `remoteAdapter` |
 
 ### Bun inference server
@@ -366,34 +372,34 @@ bun run serve --release v20                # pin ONNX + tokenizer SHAs from rele
 
 Loads the model + compressed tools catalog once at startup, then exposes:
 
-| Endpoint | Purpose |
-| --- | --- |
-| `GET /health` | `{ok, model, revision, startedAt, toolsLoaded}` |
+| Endpoint      | Purpose                                                                               |
+| ------------- | ------------------------------------------------------------------------------------- |
+| `GET /health` | `{ok, model, revision, startedAt, toolsLoaded}`                                       |
 | `POST /infer` | Stateless: `{userText}` → `{prediction, raw, latencyMs}`. No grounding, no execution. |
-| `WS /ws` | Stateful session (see below) |
+| `WS /ws`      | Stateful session (see below)                                                          |
 
 WebSocket messages are JSON with a `type` field.
 
 **Client → server:**
 
-| Message | Meaning |
-| --- | --- |
-| `{type: "init", target, initialUrl?, kernelOptions?}` | Open a session. `target`: `"webview"` (default, server-owned), `"proxy"` (client forwards CDP), `"kernel"` (server mints a kernel.sh session), or any `ws://…` URL for a bring-your-own remote Chrome. |
-| `{type: "user-text", text, msgId?, numTools?, maxTokens?}` | Infer → ground → execute against the session's adapter. |
-| `{type: "transcribe", id, audioBase64, task?}` | Transcribe mono 16 kHz Float32 PCM (base64-encoded). `task: "translate"` outputs English regardless of input language. |
-| `{type: "cdp-response", id, result? \| error?}` | Proxy-mode only: reply to a server `cdp-call`. |
+| Message                                                    | Meaning                                                                                                                                                                                                |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `{type: "init", target, initialUrl?, kernelOptions?}`      | Open a session. `target`: `"webview"` (default, server-owned), `"proxy"` (client forwards CDP), `"kernel"` (server mints a kernel.sh session), or any `ws://…` URL for a bring-your-own remote Chrome. |
+| `{type: "user-text", text, msgId?, numTools?, maxTokens?}` | Infer → ground → execute against the session's adapter.                                                                                                                                                |
+| `{type: "transcribe", id, audioBase64, task?}`             | Transcribe mono 16 kHz Float32 PCM (base64-encoded). `task: "translate"` outputs English regardless of input language.                                                                                 |
+| `{type: "cdp-response", id, result? \| error?}`            | Proxy-mode only: reply to a server `cdp-call`.                                                                                                                                                         |
 
 **Server → client:**
 
-| Message | Meaning |
-| --- | --- |
+| Message                                             | Meaning                                                                     |
+| --------------------------------------------------- | --------------------------------------------------------------------------- |
 | `{type: "ready", target, sessionId?, liveViewUrl?}` | Session ready. `liveViewUrl` populated for non-headless kernel.sh sessions. |
-| `{type: "prediction", tool, arguments, latencyMs}` | Raw model output before grounding. |
-| `{type: "grounding", rewritten, ...}` | Whether grounding fired + before/after args. |
-| `{type: "execution", ok, result? \| error?}` | CDP call result. |
-| `{type: "cdp-call", id, method, params}` | Proxy-mode: server asks the client to invoke a CDP method. |
-| `{type: "transcription", id, text}` | Whisper output. |
-| `{type: "error", where, message}` | Attach / transport / exec failure. |
+| `{type: "prediction", tool, arguments, latencyMs}`  | Raw model output before grounding.                                          |
+| `{type: "grounding", rewritten, ...}`               | Whether grounding fired + before/after args.                                |
+| `{type: "execution", ok, result? \| error?}`        | CDP call result.                                                            |
+| `{type: "cdp-call", id, method, params}`            | Proxy-mode: server asks the client to invoke a CDP method.                  |
+| `{type: "transcription", id, text}`                 | Whisper output.                                                             |
+| `{type: "error", where, message}`                   | Attach / transport / exec failure.                                          |
 
 ### Compound-prompt splitting
 
@@ -451,14 +457,14 @@ When a side-panel session is active, Chrome shows `Chrome Diopside started debug
 
 **Files:**
 
-| File | Role |
-| --- | --- |
-| `extension/wxt.config.ts` | Manifest + permissions (`debugger`, `tabs`, `storage`, `scripting`); static-copy plugin for VAD assets |
-| `extension/entrypoints/background.ts` | Service worker: per-port `Session` owns one `browser.debugger` attachment + one WS. On server `cdp-call`, invokes `browser.debugger.sendCommand` and replies with `cdp-response`. Auto-attaches on tab create; reattaches on tab switch. |
-| `extension/entrypoints/sidepanel/App.tsx` | React side panel: long-lived `browser.runtime.Port` to background, backend selector, voice toggle, streamed response log |
-| `extension/lib/voice-mode.ts` | VAD + transcription orchestrator (dynamically imported) |
-| `extension/lib/ws-transport.ts` | AI-SDK transport wrapping the WS |
-| `extension/lib/panel-connection.ts` | Port lifecycle + reconnection |
+| File                                      | Role                                                                                                                                                                                                                                     |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `extension/wxt.config.ts`                 | Manifest + permissions (`debugger`, `tabs`, `storage`, `scripting`); static-copy plugin for VAD assets                                                                                                                                   |
+| `extension/entrypoints/background.ts`     | Service worker: per-port `Session` owns one `browser.debugger` attachment + one WS. On server `cdp-call`, invokes `browser.debugger.sendCommand` and replies with `cdp-response`. Auto-attaches on tab create; reattaches on tab switch. |
+| `extension/entrypoints/sidepanel/App.tsx` | React side panel: long-lived `browser.runtime.Port` to background, backend selector, voice toggle, streamed response log                                                                                                                 |
+| `extension/lib/voice-mode.ts`             | VAD + transcription orchestrator (dynamically imported)                                                                                                                                                                                  |
+| `extension/lib/ws-transport.ts`           | AI-SDK transport wrapping the WS                                                                                                                                                                                                         |
+| `extension/lib/panel-connection.ts`       | Port lifecycle + reconnection                                                                                                                                                                                                            |
 
 ## Release pinning
 

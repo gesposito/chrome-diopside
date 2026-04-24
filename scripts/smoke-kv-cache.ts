@@ -33,17 +33,14 @@ async function main() {
   const { tokenizer, model } = handle;
 
   // ─────────────────────────────────────────────────────────────────────
-  // 1. Build two prompts: a "prefix" (system+tools, no user message) and
-  //    two "full" prompts (prefix + different user messages).
+  // 1. Build two "full" prompts (system+tools prefix + different user
+  //    messages). We discover the shared prefix length by diffing the
+  //    two tokenizations below, rather than tokenizing a system-only
+  //    prompt separately — the two approaches can disagree on a
+  //    trailing whitespace/BOS token.
   // ─────────────────────────────────────────────────────────────────────
-  const systemOnly = [{ role: "user", content: SYSTEM_MSG }]; // placeholder;
-  // real: use the same chat-template call pattern as generate()
-  const fullA = [
-    { role: "user", content: `${SYSTEM_MSG}\n\nclick the submit button` },
-  ];
-  const fullB = [
-    { role: "user", content: `${SYSTEM_MSG}\n\nnavigate to github.com` },
-  ];
+  const fullA = [{ role: "user", content: `${SYSTEM_MSG}\n\nclick the submit button` }];
+  const fullB = [{ role: "user", content: `${SYSTEM_MSG}\n\nnavigate to github.com` }];
 
   const encFullA = tokenizer.apply_chat_template(fullA, {
     tools,
@@ -77,9 +74,7 @@ async function main() {
     prefixLen++;
   }
   console.log(`Shared prefix length: ${prefixLen} tokens`);
-  console.log(
-    `Delta A: ${fullALen - prefixLen} tokens, Delta B: ${fullBLen - prefixLen} tokens`,
-  );
+  console.log(`Delta A: ${fullALen - prefixLen} tokens, Delta B: ${fullBLen - prefixLen} tokens`);
 
   // ─────────────────────────────────────────────────────────────────────
   // 2. Warm-up pass: one generate to make sure the ONNX session is hot
@@ -100,7 +95,8 @@ async function main() {
   // ─────────────────────────────────────────────────────────────────────
   console.log("\n--- Turn 1: full prefill baseline (fullB) ---");
   const t1start = performance.now();
-  const out1 = await model.generate({
+  // Side-effect call: we only need the latency, not the generated tokens.
+  await model.generate({
     ...encFullB,
     max_new_tokens: 1,
     do_sample: false,
@@ -115,16 +111,8 @@ async function main() {
   console.log("\n--- Building prefix KV ---");
   const { Tensor } = await import("@huggingface/transformers");
 
-  const prefixIds = new Tensor(
-    "int64",
-    idsA.slice(0, prefixLen),
-    [1, prefixLen],
-  );
-  const prefixMask = new Tensor(
-    "int64",
-    new BigInt64Array(prefixLen).fill(1n),
-    [1, prefixLen],
-  );
+  const prefixIds = new Tensor("int64", idsA.slice(0, prefixLen), [1, prefixLen]);
+  const prefixMask = new Tensor("int64", new BigInt64Array(prefixLen).fill(1n), [1, prefixLen]);
   const prefixStart = performance.now();
   const prefixOut = (await (model as any)({
     input_ids: prefixIds,
@@ -133,9 +121,7 @@ async function main() {
   })) as any;
   const prefixMs = performance.now() - prefixStart;
   console.log(`Prefix forward (${prefixLen} tokens): ${prefixMs.toFixed(0)}ms`);
-  console.log(
-    `Output keys: ${Object.keys(prefixOut).join(", ")}`,
-  );
+  console.log(`Output keys: ${Object.keys(prefixOut).join(", ")}`);
 
   // The raw model forward returns ONNX-native `present.N.{key,value}`
   // named tensors. transformers.js's generate pipeline transforms them
@@ -162,20 +148,13 @@ async function main() {
   //    generate. Measure first-token latency. Should be much faster.
   // ─────────────────────────────────────────────────────────────────────
   console.log("\n--- Turn 2: KV reuse for fullB ---");
-  const deltaB = new Tensor(
-    "int64",
-    idsB.slice(prefixLen),
-    [1, fullBLen - prefixLen],
-  );
+  const deltaB = new Tensor("int64", idsB.slice(prefixLen), [1, fullBLen - prefixLen]);
   // attention_mask must cover the FULL context (prefix + delta).
-  const fullMaskB = new Tensor(
-    "int64",
-    new BigInt64Array(fullBLen).fill(1n),
-    [1, fullBLen],
-  );
+  const fullMaskB = new Tensor("int64", new BigInt64Array(fullBLen).fill(1n), [1, fullBLen]);
   const t2start = performance.now();
   try {
-    const out2 = await model.generate({
+    // Side-effect call: only latency matters.
+    await model.generate({
       input_ids: deltaB,
       attention_mask: fullMaskB,
       past_key_values: prefixKV,
@@ -183,11 +162,15 @@ async function main() {
       do_sample: false,
     } as any);
     const t2ms = performance.now() - t2start;
-    console.log(`KV reuse prefill (${fullBLen - prefixLen} delta tokens) + 1 token: ${t2ms.toFixed(0)}ms`);
+    console.log(
+      `KV reuse prefill (${fullBLen - prefixLen} delta tokens) + 1 token: ${t2ms.toFixed(0)}ms`,
+    );
 
     console.log("\n--- Summary ---");
     console.log(`Full prefill:    ${t1ms.toFixed(0)}ms  (over ${fullBLen} tokens)`);
-    console.log(`KV reuse:        ${t2ms.toFixed(0)}ms  (prefix KV + ${fullBLen - prefixLen} delta)`);
+    console.log(
+      `KV reuse:        ${t2ms.toFixed(0)}ms  (prefix KV + ${fullBLen - prefixLen} delta)`,
+    );
     console.log(`Speedup:         ${(t1ms / t2ms).toFixed(2)}×`);
     if (t2ms >= t1ms * 0.5) {
       console.log(
@@ -202,16 +185,8 @@ async function main() {
     //    (on CPU ONNX; GPU dispose path is separate).
     // ─────────────────────────────────────────────────────────────────────
     console.log("\n--- Turn 3: KV reuse for fullA (second reuse of same prefixKV) ---");
-    const deltaA = new Tensor(
-      "int64",
-      idsA.slice(prefixLen),
-      [1, fullALen - prefixLen],
-    );
-    const fullMaskA = new Tensor(
-      "int64",
-      new BigInt64Array(fullALen).fill(1n),
-      [1, fullALen],
-    );
+    const deltaA = new Tensor("int64", idsA.slice(prefixLen), [1, fullALen - prefixLen]);
+    const fullMaskA = new Tensor("int64", new BigInt64Array(fullALen).fill(1n), [1, fullALen]);
     const t3start = performance.now();
     await model.generate({
       input_ids: deltaA,
@@ -221,7 +196,9 @@ async function main() {
       do_sample: false,
     } as any);
     const t3ms = performance.now() - t3start;
-    console.log(`KV reuse #2 (${fullALen - prefixLen} delta tokens) + 1 token: ${t3ms.toFixed(0)}ms`);
+    console.log(
+      `KV reuse #2 (${fullALen - prefixLen} delta tokens) + 1 token: ${t3ms.toFixed(0)}ms`,
+    );
 
     if (t3ms < t1ms * 0.5) {
       console.log(
