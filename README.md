@@ -1,107 +1,110 @@
 # chrome-diopside
 
-CDP (Chrome DevTools Protocol) command logger for Puppeteer and Playwright test suites. Runs each library's tests, captures every CDP command with natural language step labels, and formats the data for fine-tuning.
+A 270M fine-tune of FunctionGemma for Chrome DevTools Protocol tool-calling, plus an AX-tree grounding layer, shipped as a Chrome side-panel extension. Type (or speak) a prompt into the side panel; a local Bun server runs inference → grounds the call against the live accessibility tree → drives the active tab via `chrome.debugger`. All model inference runs locally via ONNX.
+
 
 ## Setup
 
 ```bash
-git clone --recursive <repo-url>
-# or if already cloned:
-git submodule update --init
+bun install
+git submodule update --init   # devtools-protocol + unslothai-notebooks + cerebriumai-examples
+cp .env.example .env          # fill in HF_TOKEN, WANDB_API_KEY, CEREBRIUM_API_KEY, KERNEL_API_KEY
 ```
 
-Then set up each vendor — see [vendor/puppeteer.md](vendor/puppeteer.md) and [vendor/playwright.md](vendor/playwright.md).
+Bun auto-loads `.env` for all local scripts; Python scripts inherit it via child-process spawning.
 
 ## Pipeline
 
 ```bash
 # ── Dataset ──────────────────────────────────────────────────
-bun run dataset              # 1. capture raw CDP logs from tests
-bun run build                # 2. format → commands → tools
-bun run push-dataset         # 3. upload to HuggingFace Hub
+bun run generate              # synthesize examples via Claude (Anthropic API)
+bun run build                 # commands + tools catalog from the CDP spec
+bun run push-dataset          # upload to HuggingFace Hub
 
 # ── Training ─────────────────────────────────────────────────
-bun run deploy             # deploy code (only when main.py etc change)
-bun run train --name v9      # single training run
-bun run sweep                # hyperparameter sweep (5 runs, Bayesian)
-bun run pipeline                # interactive pipeline control panel
+bun run deploy                # push main.py + deps to Cerebrium (only when code/deps change)
+bun run train --name v22      # single run
+bun run sweep                 # parallel random-search sweep (see caveat below)
+bun run watch v22             # poll W&B until the run terminates
+bun run pipeline              # Ink TUI: navigate stages, fire steps, auto-fill W&B IDs
 
 # ── Evaluation ───────────────────────────────────────────────
-bun run eval:remote          # trigger string-match eval on Cerebrium GPU
-bun run eval:fetch           # fetch results + write report
-bun run eval:exec            # execution-based eval against real Chrome
+bun run eval:remote           # trigger string-match eval on Cerebrium GPU (async)
+bun run eval:fetch            # fetch results + write report
+bun run eval:exec             # execution-based eval against real Chrome
 bun run eval:exec --grounding # …with AX-tree grounding applied to predicted calls
-bun run eval:analyze         # confusion pairs + FP breakdown (diffs vs baseline if present)
-bun run eval:baseline        # snapshot current report to diff future runs against
+bun run eval:analyze          # confusion pairs + FP breakdown (diffs vs baseline if set)
+bun run eval:baseline         # snapshot current report as the baseline
+bun run bench:ground          # grounding benchmark on static HTML fixtures
+bun run bench:ground:baseline # snapshot the grounding bench
 
 # ── Ship ─────────────────────────────────────────────────────
-bun run push <wandb_run_id>  # push winning LoRA to HuggingFace Hub
-bun run convert <wandb_id>   # merge LoRA + export ONNX (on Cerebrium)
-bun run infer "message"      # local inference (pure Bun, no Python)
+bun run push <wandb_run_id>   # push winning LoRA to HuggingFace Hub
+bun run convert <wandb_id>    # merge LoRA + export ONNX on Cerebrium
+bun run infer "message"       # local inference, pure Bun + ONNX
 bun run try --url <url> "msg" # end-to-end: infer + ground + execute on a real page
-bun run observe --url <url> "q" # list AX-tree candidates matching a query (no model)
-bun run release <name> <id>  # freeze release manifest (SHAs + metrics)
+bun run observe --url <url> "query" # list AX-tree candidates matching a query (no model)
+bun run release <name> <wandb_id>   # freeze release manifest (SHAs + metrics)
 
 # ── Runtime ──────────────────────────────────────────────────
-bun run dev                  # server + extension in parallel (prefixed output)
-bun run serve                # inference server only: HTTP /infer + WS /ws
-bun run ext                  # extension dev build only (WXT, loads as MV3 unpacked)
+bun run serve                 # inference server only: HTTP /infer + WS /ws
+bun run ext                   # extension dev build (WXT, loads as MV3 unpacked)
+bun run dev                   # both in parallel
 ```
 
-Dataset changes only need `bun run build && bun run push-dataset` — no `bun run deploy` required. The training endpoint downloads the dataset from HuggingFace Hub at runtime. Code changes (`main.py`, `cerebrium.toml`) or Python dep changes need `bun run deploy`.
+Dataset changes only need `bun run push-dataset` — no redeploy required. The Cerebrium image downloads the dataset from HuggingFace Hub at runtime. Code changes (`main.py`, `cerebrium.toml`) or Python dep changes need `bun run deploy`.
 
-`bun run pipeline` is the interactive control panel — navigate all stages, fire each step sequentially, select a W&B run, and auto-fill its ID into eval/push/convert without manually copying IDs between commands.
+## Dataset
 
-## Output
+### Synthesis
 
-### Raw data (`dataset/puppeteer/`, `dataset/playwright/`)
+`scripts/generate-dataset.ts` asks Claude (default `claude-sonnet-4-6`, temp 0.7) to produce a batch of `(user_intent, tool_call)` pairs for each of the 26 user-facing CDP tools. Per-tool prompts carry:
 
-One JSON per passing test with every CDP command and its step label.
+- `description` — what the tool does
+- `examples` — 5-20 canonical natural-language phrasings (seed examples used as few-shot)
+- `paramHints` — what each parameter means, valid ranges, and which are required
+- `constraint` — tight disambiguation from neighbouring tools (e.g. `Input.dispatchKeyEvent` vs `Page.handleJavaScriptDialog`, `Page.printToPDF` vs `Emulation.setEmulatedMedia`)
 
-### Formatted data (`dataset/formatted/`)
+Each per-tool request is stored in `dataset/formatted/generation-manifest.json` with its Anthropic `response_id`, so any batch is traceable to its source API call.
 
-| File                | Description                                                 |
-| ------------------- | ----------------------------------------------------------- |
-| `single-step.json`  | 1 user intent → 1 tool call                                 |
-| `multi-step.json`   | 1 user intent → N tool calls                                |
-| `multi-turn.json`   | Full conversations (N user→assistant exchanges)             |
-| `cdp-commands.json` | Unique CDP commands used across all tests                   |
-| `tools.json`        | Tool definitions with parameters from the CDP protocol spec |
+### Tools catalog
 
-### Training data format
+`dataset/formatted/tools.json` is a flat list of `{name, description, parameters}` objects built from the CDP spec in `vendor/devtools-protocol`. 28 tools total: the 26 user-facing ones plus 2 the model needs to recognise from plumbing (`Target.createTarget`, `Target.attachedToTarget`).
+
+### Formatted output
+
+| File | Description |
+| --- | --- |
+| `single-step.json` | 1 user intent → 1 tool call — the only split currently used for training |
+| `cdp-commands.json` | Unique CDP commands referenced in the dataset |
+| `tools.json` | Tool definitions with parameters from the CDP spec |
+| `generation-manifest.json` | Per-tool audit trail (model, temp, response_ids) |
+
+Training data format:
 
 ```json
 [
   { "role": "user", "content": "click on \"#submit\"" },
   {
     "role": "assistant",
-    "tool_calls": [
-      {
-        "type": "function",
-        "function": {
-          "name": "Input.dispatchMouseEvent",
-          "arguments": {
-            "type": "mousePressed",
-            "x": 10,
-            "y": 20,
-            "button": "left"
-          }
-        }
+    "tool_calls": [{
+      "type": "function",
+      "function": {
+        "name": "Input.dispatchMouseEvent",
+        "arguments": { "type": "mousePressed", "x": 10, "y": 20, "button": "left" }
       }
-    ]
+    }]
   }
 ]
 ```
 
-The `step` field uses diverse natural language phrasings that cycle deterministically across runs.
+**Known limitation.** The model emits one tool call per inference. Compound prompts ("open a new tab and then go to github") are handled pre-model by `src/split-prompt.ts` (connectives + verb-led `and`, with quoted-text masking). True multi-step training (`multi-step.json`) and multi-turn conversations (`multi-turn.json`) are not generated yet — those files exist as placeholders for a future fine-tune.
 
 ## Training
 
 Fine-tuning runs on [Cerebrium](https://cerebrium.ai) (serverless GPU) with [Weights & Biases](https://wandb.ai) for experiment tracking.
 
 ### Architecture
-
-The training pattern follows Cerebrium's endpoint-based model:
 
 ```
 ┌──────────────────────────┐         ┌──────────────────────────┐
@@ -117,322 +120,209 @@ The training pattern follows Cerebrium's endpoint-based model:
                                      └──────────────────────────┘
 ```
 
-- **`main.py`** — exposes `train_model`, `run_eval_inference`, `get_eval_predictions`, `push_lora`, `convert_to_onnx`, and `merge_and_push`. When deployed, Cerebrium turns each into an HTTP endpoint.
-- **`run.py`** — runs locally. Defines a W&B sweep config, then for each experiment posts the chosen hyperparameters to the Cerebrium endpoint asynchronously.
-- **`cerebrium.toml`** — deployment config: GPU type (A10), scaling (0–3 replicas), 1-hour response grace period for long training runs.
-- **`pyproject.toml` + `uv.lock`** — Python dependencies managed by [uv](https://docs.astral.sh/uv/). `requirements.txt` is auto-generated from the lockfile for Cerebrium.
+- **`main.py`** exposes `train_model`, `run_eval_inference`, `get_eval_predictions`, `push_lora`, `convert_to_onnx`, `merge_and_push`. Cerebrium turns each into an HTTP endpoint.
+- **`run.py`** runs locally. Defines a W&B sweep config, then for each experiment posts the chosen hyperparameters to the Cerebrium endpoint asynchronously.
+- **`cerebrium.toml`** — GPU type (A10), scaling (0–3 replicas), 1-hour response grace period for long runs.
+- **`pyproject.toml` + `uv.lock`** — Python deps via [uv](https://docs.astral.sh/uv/). `requirements.txt` is auto-generated from the lockfile for Cerebrium.
 
-The dataset is NOT bundled in the Cerebrium image. It's hosted on [HuggingFace Hub](https://huggingface.co/datasets/gesposito/chrome-diopside-dataset) and downloaded at runtime by `main.py`. This means dataset changes only need `bun run push-dataset`, not a full `bun run deploy`.
-
-### Files
-
-| File               | Where it runs   | Purpose                               |
-| ------------------ | --------------- | ------------------------------------- |
-| `main.py`          | Cerebrium GPU   | Training + eval + push endpoints      |
-| `run.py`           | Your Mac        | W&B sweep orchestrator                |
-| `cerebrium.toml`   | —               | Deployment config                     |
-| `pyproject.toml`   | —               | Python dependencies (source of truth) |
-| `uv.lock`          | —               | Pinned dependency lockfile            |
-| `requirements.txt` | Cerebrium image | Auto-generated from uv.lock           |
+The dataset is not bundled in the Cerebrium image. It lives on [HuggingFace Hub](https://huggingface.co/datasets/gesposito/chrome-diopside-dataset) and is downloaded at runtime. Dataset changes only need `bun run push-dataset`, not a full `bun run deploy`.
 
 ### Setup
 
-1. **Accounts** — sign up for [Cerebrium](https://cerebrium.ai), [W&B](https://wandb.ai), and accept the [FunctionGemma license](https://huggingface.co/google/functiongemma-270m-it) on HuggingFace.
-
-2. **HuggingFace token with write access** — needed both to download FunctionGemma and to upload trained adapters to your own repo. Create one at https://huggingface.co/settings/tokens (Type: "Write").
-
-3. **Local env vars** — copy the example and fill in your keys:
-
-   ```bash
-   cp .env.example .env
+1. **Accounts** — sign up for [Cerebrium](https://cerebrium.ai), [W&B](https://wandb.ai), accept the [FunctionGemma license](https://huggingface.co/google/functiongemma-270m-it) on HuggingFace.
+2. **HuggingFace token** with **Write** access — needed to download FunctionGemma and to upload trained adapters. Create at https://huggingface.co/settings/tokens.
+3. **Local env vars** — `cp .env.example .env`. The same keys need to be set as **Cerebrium secrets** (their dashboard) so `main.py` can use them at training time:
    ```
-
-   Bun auto-loads `.env` for all local scripts (`run.py`, `eval.ts`). Python scripts inherit it via Bun's child process spawning.
-
-   The same keys also need to be set as **Cerebrium secrets** (in their dashboard) so `main.py` can use them at training time:
-
+   HF_TOKEN          # write-enabled
+   WANDB_API_KEY
+   HF_DATASET_REPO   # e.g. gesposito/chrome-diopside-dataset
    ```
-   HF_TOKEN          # write-enabled — download model + dataset, push trained adapters
-   WANDB_API_KEY     # to report metrics
-   HF_DATASET_REPO   # e.g. gesposito/chrome-diopside-dataset (optional, has default)
-   ```
-
-4. **Install Cerebrium CLI**:
-   ```bash
-   uv tool install cerebrium
-   uv tool run cerebrium login
-   ```
-
-### Push the dataset
-
-```bash
-bun run push-dataset
-```
-
-Uploads `dataset/formatted/` to a private HuggingFace dataset repo. Each push is a git commit, giving automatic versioning. `main.py` downloads the dataset from this repo at training and eval time.
-
-### Deploy the training endpoint
-
-```bash
-bun run deploy
-```
-
-Bundles `main.py`, `cerebrium.toml`, and `requirements.txt` into a container image and prints the endpoint URL. Copy it into `run.py`'s `ENDPOINT_URL`.
-
-Only needed when **code** changes (`main.py`, `cerebrium.toml`) or **Python dependencies** change. Dataset changes only need `bun run push-dataset`.
+4. **Cerebrium CLI:** `uv tool install cerebrium && uv tool run cerebrium login`.
 
 ### Python dependencies
 
-Managed with [uv](https://docs.astral.sh/uv/). The lockfile is the source of truth:
+Managed with [uv](https://docs.astral.sh/uv/); the lockfile is source of truth.
 
 ```bash
-uv add torch          # add a dep → updates pyproject.toml + uv.lock + installs
-uv remove peft        # remove a dep
-uv sync               # install from lockfile (e.g. after git pull)
-uv run python main.py # run with the managed venv
+uv add torch          # → updates pyproject.toml + uv.lock + installs
+uv remove peft
+uv sync               # install from lockfile
+uv run python main.py
 ```
 
-**Never use `uv pip`** — it bypasses the lockfile. Deps installed with `uv pip` will be wiped on the next `uv sync`.
+**Never use `uv pip`** — it bypasses the lockfile and gets wiped on the next `uv sync`.
 
-Cerebrium doesn't support uv natively, so we export a `requirements.txt` from the lockfile:
+Deps split into two groups in `pyproject.toml`:
+- **Base** (`uv sync`) — torch, transformers, peft, wandb. For local eval.
+- **Cerebrium** (`uv sync --extra cerebrium`) — adds unsloth, trl, optimum. For local training.
 
-`bun run deploy` handles the export automatically — it runs `uv export` then `cerebrium deploy` in one step.
-
-### Run a hyperparameter sweep
-
-```bash
-bun run sweep              # 5 experiments (default)
-bun run sweep --count 10   # more experiments
-```
-
-Fires N training runs on Cerebrium with hyperparameters sampled by W&B's sweep agent. Each run trains in parallel (up to `max_replicas` in `cerebrium.toml`).
-
-> **Known limitation:** the sweep currently runs as parallel **random search**, not true Bayesian optimization. The W&B sweep agent creates a local run, fires an async Cerebrium call, and closes immediately — the training metrics go to a separate W&B run on Cerebrium, so the optimizer never sees results. See the `run.py` docstring for the fix (passing the sweep run ID to Cerebrium so `main.py` resumes it instead of creating a new run).
-
-Replicas scale to zero between runs — you only pay for actual GPU seconds.
-
-**Sweep runs do NOT push to HuggingFace Hub** (`hub_repo` is omitted). Each run saves its LoRA to Cerebrium's persistent volume only. After the sweep:
-
-1. Compare all runs in the W&B dashboard
-2. Pick the winner — use the `eval.ts` accuracy metrics, not just `eval/loss` (lower loss doesn't always mean higher accuracy)
-3. Push it to HuggingFace Hub using the `push_lora` endpoint:
-
-```bash
-curl -X POST "https://api.aws.us-east-1.cerebrium.ai/v4/p-xxxxxxxx/chrome-diopside-train/push_lora" \
-  -H "Authorization: Bearer $CEREBRIUM_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"params": {"hub_repo": "your-username/chrome-diopside-cdp", "lora_path": "/persistent-storage/functiongemma-cdp-WINNER_WANDB_RUN_ID/lora"}}'
-```
-
-The `wandb_run_id` is visible in both the W&B run URL and the Cerebrium run response.
+`bun run deploy` auto-exports the full cerebrium deps to `requirements.txt`.
 
 ### Baked-in tool knowledge (compressed schemas)
 
-The full 63 CDP tool definitions in JSON Schema form expand to ~107k tokens (the chat template wraps each string value in `<escape>` tags). That doesn't fit in the 270M model's 8k context.
+The 28-tool catalog in JSON Schema form expanded past the 270M model's 8k context window after the chat template wrapped each string value in `<escape>` tags. Earlier revisions had 63 tools and the problem was more acute.
 
-Earlier versions worked around this by subsetting tools per example (correct tool + random distractors) and adding an embedding-based pre-filter at inference. That created a distribution mismatch: training saw 4 tools, inference saw 8 embedding-picked ones — costing ~20 points of accuracy.
+Earlier versions worked around this by subsetting tools per example (correct tool + random distractors) with an embedding-based pre-filter at inference. That created a distribution mismatch: training saw 4 tools, inference saw 8 embedding-picked ones — costing ~20 points of accuracy.
 
-`compress_tools()` in `main.py` solves this by stripping parameter schemas — keeping only `{name, description}` per tool, with required param names appended to the description as a hint. Per-tool tokens drop from ~1700 → ~100, so all 63 tools fit in every prompt. Training and inference see the same tool set; no pre-filter, no distractors, no `num_distractors` to sweep.
+`compress_tools()` in `main.py` strips parameter schemas, keeping only `{name, description}` with required-param names appended to the description. Per-tool tokens drop from ~1700 → ~100, so the full catalog fits in every prompt. The model learns parameter formats from examples rather than from the prompt — the pattern Gorilla and ToolLLaMA use for small models on fixed APIs.
 
-The model learns parameter formats from training examples instead of reading them from the prompt. This follows the pattern used by Gorilla and ToolLLaMA for small models on fixed APIs.
+| Approach | Tools per prompt | Train ↔ inference match | Tool match (exec) |
+| --- | --- | --- | --- |
+| Subsetting + embedding pre-filter (legacy) | ~8 (semantic) | mismatched | 62.6% |
+| **Baked-in compressed schemas** | **Full catalog** | **matched** | **95.7%** |
 
-| Approach                                   | Tools per prompt | Train ↔ inference match | Tool match accuracy |
-| ------------------------------------------ | ---------------- | ----------------------- | ------------------- |
-| Subsetting + embedding pre-filter (legacy) | ~8 (semantic)    | mismatched              | 62.6% (exec)        |
-| **Baked-in compressed schemas**            | **All 63**       | **matched**             | **82.6% (exec)**    |
-
-> **Important:** examples must be formatted to text BEFORE creating a HuggingFace `Dataset`. `Dataset.from_list()` infers a unified schema across all examples' nested tool_call arguments, padding missing keys with `None`. This silently reintroduces null pollution even if the source JSON is clean. See the `[dataset] sanity check` log in `main.py` which catches this.
+**Important.** Examples must be text-formatted before being wrapped in a HuggingFace `Dataset`. `Dataset.from_list()` infers a unified schema and pads missing keys with `None`, silently reintroducing null pollution even if the source JSON is clean. The `[dataset] sanity check` log in `main.py` catches this.
 
 ### Defaults that work
 
-These are baked into `main.py` and verified on L40 (48 GB):
+Baked into `main.py`, verified on L40 (48 GB):
 
-| Setting                       | Value | Why                                         |
-| ----------------------------- | ----- | ------------------------------------------- |
-| `batch_size`                  | 1     | Larger batches OOM with long sequences      |
-| `gradient_accumulation_steps` | 8     | Effective batch size of 8                   |
-| `lora_r`                      | 32    | Sufficient for 270M model                   |
-| `lora_alpha`                  | 64    | 2× rank                                     |
-| `max_seq_length`              | 8192  | Fits all 63 compressed tools + conversation |
-| `num_train_epochs`            | 3     | Loss plateaus around epoch 2-3              |
-| `learning_rate`               | 2e-4  | Standard for LoRA on small models           |
+| Setting | Value | Why |
+| --- | --- | --- |
+| `batch_size` | 1 | Larger batches OOM with long sequences |
+| `gradient_accumulation_steps` | 8 | Effective batch size of 8 |
+| `lora_r` | 32 | Sufficient for 270M |
+| `lora_alpha` | 64 | 2× rank |
+| `max_seq_length` | 8192 | Fits compressed tools + conversation |
+| `num_train_epochs` | 3 | Loss plateaus around epoch 2-3 |
+| `learning_rate` | 2e-4 | Standard for LoRA on small models |
 
 ### Single run
 
 ```bash
-bun run train --name v9
-bun run train --name v9 --hub-repo gesposito/chrome-diopside
-bun run train --name v9 --lora-r 64
+bun run train --name v22
+bun run train --name v22 --hub-repo gesposito/chrome-diopside
+bun run train --name v22 --lora-r 64
 ```
 
-Fires `train_model` async on Cerebrium. All hyperparameters default to the values in the defaults table above. Monitor with `bun run pipeline`.
+Fires `train_model` async on Cerebrium. Monitor via `bun run watch v22` or `bun run pipeline`.
 
-### Push and convert the trained model
-
-After training, push the winning LoRA to HuggingFace Hub and convert to ONNX for local inference:
+### Sweep
 
 ```bash
-# Push LoRA from Cerebrium persistent storage to HF Hub
-bun run push lpm34vo5                              # W&B run ID
-bun run push lpm34vo5 --repo gesposito/my-model    # custom repo
-
-# Convert: merge LoRA + export ONNX (runs on Cerebrium, uploads to HF Hub)
-bun run convert lpm34vo5                            # W&B run ID
-bun run convert --path /persistent-storage/.../lora # explicit path
+bun run sweep              # 5 experiments
+bun run sweep --count 10
 ```
 
-The convert step runs on Cerebrium — it merges the LoRA into the base model, exports to ONNX, and uploads to `{hub_repo}-onnx` on HuggingFace Hub. No local Python needed.
+Each run trains in parallel up to `max_replicas` in `cerebrium.toml`. Replicas scale to zero between runs — pay only for actual GPU seconds.
 
-### Local inference
+**Known limitation: this is parallel random search, not Bayesian optimisation.** The W&B agent creates a local run, fires an async Cerebrium call, and closes immediately — training metrics report to a separate W&B run on Cerebrium, so the optimiser never sees results. The fix is to pass the sweep run id to Cerebrium so `main.py` resumes it instead of creating a new run; see the `run.py` docstring.
 
-After conversion, inference runs in pure Bun via `@huggingface/transformers` + `onnxruntime-node`. No Python at runtime:
+Sweep runs don't push to HuggingFace Hub (`hub_repo` is omitted). Each LoRA saves to Cerebrium's persistent volume only. After the sweep:
+1. Compare runs in W&B
+2. Pick the winner using `eval.ts` accuracy metrics, not `eval/loss` (lower loss ≠ higher accuracy)
+3. `bun run push <wandb_run_id>` to promote
+
+### Push and convert
 
 ```bash
-bun run infer "navigate to github.com"
-bun run infer "click the submit button"
-echo "reload the page" | bun run infer
+bun run push lpm34vo5                          # W&B run ID
+bun run push lpm34vo5 --repo gesposito/my-model
+bun run convert lpm34vo5                       # merge LoRA + export ONNX
+bun run convert --path /persistent-storage/.../lora
 ```
 
-Output:
+`convert` runs on Cerebrium — it merges the LoRA, exports ONNX, and uploads to `{hub_repo}-onnx`. No local Python needed.
 
-```json
-{
-  "tool": "Page.navigate",
-  "arguments": { "url": "https://github.com" },
-  "latency_ms": 142
-}
-```
+## Evaluation
 
-All 63 CDP tools are passed in their compressed form (`{name, description}` only) on every call — the model knows the full parameter schema from training. No embedding pre-filter, no per-call tool subsetting; training and inference see the exact same tool catalog. The ONNX model is downloaded from HF Hub on first run and cached in `outputs/hf-cache/`. Cross-platform: runs on Mac, Windows, and Linux.
+### String-match eval
 
-### Evaluate the trained model
-
-The eval script compares the fine-tuned model against the base FunctionGemma on the held-out test split. It reports tool-name accuracy, required-parameter coverage, and a sample of failures.
-
-Every test example sees all 63 CDP tools in compressed form (matches training and production inference). No subsetting, no distractor sweeps — the same prompt the model saw during training is the same prompt it sees at eval and inference time.
-
-**Setup** — local eval and sweep need a Python venv (inference does NOT need Python):
-
-```bash
-uv sync    # installs base deps from pyproject.toml
-```
-
-Python dependencies are split into two groups in `pyproject.toml`:
-
-- **Base** (`uv sync`) — torch, transformers, peft, wandb. For local eval + sweep.
-- **Cerebrium** (`uv sync --extra cerebrium`) — adds unsloth, trl, optimum, etc. Only needed if running training locally.
-
-The `bun run deploy` script auto-exports the full Cerebrium deps to `requirements.txt`.
-
-**Run** — remote (recommended) or local:
+Every test example sees the full compressed tools catalog — the same prompt the model saw during training.
 
 ```bash
 # Remote: two-step async flow
-bun run eval --remote              # triggers base + fine-tuned inference (async)
-bun run eval --remote kdi0mc6u     # same, for a specific W&B run
-# → both Cerebrium runs fire in parallel, run_ids saved to outputs/eval/pending.json
-# → wait for both to finish (check Cerebrium dashboard)
-bun run eval --fetch               # reads pending.json, fetches both, judges, reports
+bun run eval --remote           # triggers base + fine-tuned inference (async)
+bun run eval --remote kdi0mc6u  # same, for a specific W&B run
+bun run eval --fetch            # reads pending.json, fetches both runs, judges, reports
 
-# Local: from HuggingFace Hub (requires HF_TOKEN in .env if repo is private)
+# Local: from HuggingFace Hub
 bun run eval --hub-repo your-username/chrome-diopside-cdp --python .venv/bin/python
-
-# Local: from a directory
 bun run eval --lora-dir ./model --python .venv/bin/python
 ```
 
-`--remote` queries W&B for the run ID, fires both base and fine-tuned `run_eval_inference` calls async on Cerebrium (two parallel replicas), and saves both `run_id`s to `outputs/eval/pending.json`. `--fetch` reads that file, fetches both prediction sets via `get_eval_predictions`, and judges locally. Requires `CEREBRIUM_API_KEY`, `CEREBRIUM_ENDPOINT_URL`, and `WANDB_API_KEY` in `.env`.
+Base predictions cache in `outputs/eval/base-predictions.json`:
 
-**Base predictions** are cached in `outputs/eval/base-predictions.json`:
+| Scenario | What happens |
+| --- | --- |
+| `--remote` | Fresh base run on Cerebrium (no local cache used) |
+| `--fetch` | Fetches base predictions from `pending.json` |
+| Local + cache exists | Reused (fast) |
+| Local + cache missing | Generated locally via Python (~10 min on Apple Silicon) |
+| `--refresh-base` (local) | Regenerated regardless of cache |
 
-| Scenario                 | What happens                                                            |
-| ------------------------ | ----------------------------------------------------------------------- |
-| `--remote`               | Always triggers a fresh base run on Cerebrium (no local cache used)     |
-| `--fetch`                | Fetches base predictions from the Cerebrium run saved in `pending.json` |
-| Local + cache exists     | Reused (fast)                                                           |
-| Local + cache missing    | Generated locally via Python (~10 min on Apple Silicon)                 |
-| `--refresh-base` (local) | Regenerated regardless of cache                                         |
-
-**Output**:
-
-| File                       | Format   | Content                                             |
-| -------------------------- | -------- | --------------------------------------------------- |
-| `outputs/eval/report.md`   | Markdown | Summary table, per-method accuracy, failure samples |
-| `outputs/eval/report.json` | JSON     | Same data, machine-readable                         |
-
-**Flags**:
-
-| Flag                 | Description                                                                                                                     |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `--remote [run_id]`  | Trigger base + fine-tuned inference async on Cerebrium. Saves run_ids to `pending.json`. No argument = latest finished W&B run. |
-| `--fetch`            | Fetch predictions for both runs in `pending.json`, judge locally, write report.                                                 |
-| `--hub-repo <id>`    | Download LoRA from HuggingFace Hub (local inference)                                                                            |
-| `--lora-dir <path>`  | Use a local LoRA directory (local inference)                                                                                    |
-| `--python <path>`    | Python binary for local inference (default: `python3`, use `.venv/bin/python` for the venv)                                     |
-| `--refresh-base`     | Re-run base model inference instead of using cache                                                                              |
-| `--max-failures <n>` | Number of failure samples in the report (default: 10)                                                                           |
+Outputs: `outputs/eval/report.{md,json}`.
 
 ### Execution-based eval
 
-String-match accuracy tells you if the model picks the right tool; execution-based eval tells you if the generated CDP commands actually work against a real Chrome browser.
+String match tells you if the model picks the right tool; execution eval tells you if the generated CDP commands actually run.
 
 ```bash
 bun run eval:exec                     # full test set (~280 examples)
 bun run eval:exec --max-examples 20   # quick subset
 bun run eval:exec --predictions <p>   # skip inference, use saved predictions
+bun run eval:exec --grounding         # apply AX-tree grounding to predicted calls
 ```
 
-Spawns a headless Chrome via `Bun.WebView` and runs both expected + predicted commands per example, reporting tool match, execution success, and false positives (correct tool name but execution failed).
+Spawns a headless Chrome via `Bun.WebView` and runs both expected and predicted commands per example. Reports tool match, execution success, and false positives (right tool, bad params). Output at `outputs/eval/exec-report.{md,json}`.
 
-Reports land in `outputs/eval/exec-report.{md,json}`.
+Some commands need browser state the model can't produce (focused inputs, open dialogs, resolved `nodeId`s). `getSetupCommands()` in `eval-exec.ts` navigates to a setup page per method; `resolveRuntimeArgs()` injects runtime values (history `entryId`, etc.) into the command. Destructive commands (`Page.close`, `Browser.close`) skip execution and recreate the browser.
 
-Some commands need browser state the model can't produce (focused inputs, open dialogs, resolved `nodeId`s). `getSetupCommands()` in `eval-exec.ts` navigates to a setup page per method; `resolveRuntimeArgs()` injects runtime values (`nodeId`, history `entryId`) into the command before execution. Destructive commands (`Page.close`, `Browser.close`) skip execution and recreate the browser.
-
-Some tools are in `SKIP_EXECUTION` because the harness can't reproduce their runtime preconditions — they're string-matched but not executed, so they don't inflate the false-positive rate:
-
+Tools in `SKIP_EXECUTION` — string-matched but not actually run — so they don't inflate FP:
 - `Page.navigateToHistoryEntry` — needs a real browsing history
 - `Browser.setWindowBounds` — headless Chrome has no OS-level window
-- `DOM.scrollIntoViewIfNeeded`, `DOM.setFileInputFiles` — need a `nodeId`/`objectId` resolved at runtime
-- `Input.dispatchTouchEvent` — `touchEnd`/`touchMove` require a prior `touchStart` in the same session
+- `Input.dispatchTouchEvent` — `touchEnd`/`touchMove` need a prior `touchStart` in the same session
+
+The `resolveRuntimeArgs()` call is also a band-aid for the eval harness (rewriting `Page.navigate` URLs into `data:` URIs so DNS resolution doesn't affect results, defaulting `Network.deleteCookies` URL). The two `DOM.*` runtime cases (`scrollIntoViewIfNeeded`, `setFileInputFiles`) have moved into the grounding layer.
 
 ### Failure analysis and baseline diffs
 
-After each `eval:exec` run, `bun run eval:analyze` prints a breakdown of confusion pairs (`expected → predicted`, sorted by count) and false-positive tools. If `outputs/eval/exec-baseline.json` exists, the output annotates each row with `FIXED (was N)`, `NEW`, `(=)`, or `(±N vs M)` — making it easy to see which confusion pairs a retrain actually fixed.
-
-Typical loop:
-
 ```bash
-bun run eval:exec       # produce outputs/eval/exec-report.json
-bun run eval:baseline   # freeze current state as the baseline
-# …iterate on dataset constraints, regen affected tools, retrain…
-bun run eval:exec       # produce the new report
-bun run eval:analyze    # diff new vs baseline; every pair annotated
+bun run eval:exec         # produce outputs/eval/exec-report.json
+bun run eval:baseline     # freeze current state as baseline
+# …iterate on dataset constraints, retrain…
+bun run eval:exec
+bun run eval:analyze      # diff new vs baseline; rows annotated FIXED / NEW / (=) / (±N)
 ```
 
-The script reads `outputs/eval/exec-report.json`; pass `--baseline <path>` to compare against a different file.
+Reads `outputs/eval/exec-report.json`; pass `--baseline <path>` to compare against a different file.
 
-### Grounding (AX-tree element resolution)
+### Grounding benchmark
 
-FunctionGemma emits `Input.dispatchMouseEvent`, `Input.insertText`, etc. with guessed coordinates and targets — it can't see the page. `src/grounding.ts` intercepts predicted calls, fetches the live page's accessibility tree via CDP (`Accessibility.getFullAXTree`), fuzzy-matches the user text against interactive elements' accessible names using `fuse.js`, and either rewrites coordinates or primes focus state before execution. Model args stay intact as a fallback when grounding can't resolve.
+Stand-alone test suite for the grounding layer in isolation (no model): fixtures in `dataset/grounding-fixtures/*.html` + cases in `dataset/grounding-cases.json`.
 
-**Two grounding modes, dispatched by tool:**
+```bash
+bun run bench:ground
+bun run bench:ground:baseline   # snapshot the current results
+```
+
+15 cases across `basic.html`, `landmarks.html`, `repeats.html` today — all passing. Covers coord rewrite, ordinal picking ("click the 3rd reply"), landmark filtering ("click the login in the header"), and role-specific target sets. Plus 83 unit tests in `src/grounding.test.ts` for the matcher internals.
+
+## Grounding (AX-tree element resolution)
+
+FunctionGemma emits `Input.dispatchMouseEvent`, `Input.insertText`, etc. with guessed coordinates and targets — it can't see the page. `src/grounding.ts` intercepts predicted calls, fetches the live page's accessibility tree via CDP (`Accessibility.getFullAXTree`), fuzzy-matches the user's utterance against interactive elements' accessible names using `fuse.js`, and rewrites call args accordingly. Model args stay intact as a fallback when grounding can't resolve.
+
+Four modes, dispatched by tool:
 
 | Tool | Mode | What grounding does |
-|---|---|---|
-| `Input.dispatchMouseEvent` | coord rewrite | Finds target, rewrites `x`/`y` to its bounding-box centre (`DOM.getBoxModel`) |
-| `Input.dispatchDragEvent` | coord rewrite | Same as mouse — single-target drag point |
-| `Input.insertText` | focus target | Finds target (filtered to `textbox`/`searchbox`/`combobox`), calls `DOM.focus` on it; call passes through unchanged |
-| `Input.dispatchKeyEvent` | focus target | Same pattern — focuses the named target so the subsequent keypress lands on it |
-| `DOM.scrollIntoViewIfNeeded` | nodeId inject | Finds target (broader role set incl. `heading`/`region`/landmarks), injects the real frontend `nodeId` into args |
-| `DOM.setFileInputFiles` | nodeId inject | Finds target among interactive elements, injects `nodeId`; preserves the model's `files` arg |
+| --- | --- | --- |
+| `Input.dispatchMouseEvent` | coord rewrite | Finds target, rewrites `x`/`y` to its bounding-box centre (`DOM.getBoxModel`), scrolls into the layout viewport first, hit-tests for overlay occlusion |
+| `Input.dispatchDragEvent` | coord rewrite | Same — single-target drag point |
+| `Input.dispatchTouchEvent` | coord rewrite | Same — touch point |
+| `Input.insertText` | focus target | Finds target (filtered to `textbox`/`searchbox`/`combobox`), calls `DOM.focus`; call passes through unchanged |
+| `Input.dispatchKeyEvent` | focus target | Same — focuses the named target so the keypress lands there |
+| `DOM.scrollIntoViewIfNeeded` | nodeId inject | Finds target (broader role set incl. headings, regions, landmarks), injects the real frontend `nodeId` |
+| `DOM.setFileInputFiles` | nodeId inject | Injects `nodeId`; preserves the model's `files` arg |
+| `Page.navigateToHistoryEntry` | session-state pull | Replaces fabricated `entryId` with the real one from `Page.getNavigationHistory` |
+
+All other tools pass through with `grounded: false, reason: "not applicable"`.
 
 **Utterance parsing** (powered by `compromise` for NLP, `fuse.js` for string matching):
-
-- Verbs and fillers stripped (`click`, `the`, `type`, `in`) before fuzzy search
-- Role words stripped (`button`, `link`, `checkbox`) since they describe the AX role, not the element name
-- Quoted content removed (`"type 'github' in the search"` → target match runs against `"in the search"`, not `"github"`)
-- Ordinal hints parsed via compromise: `"click the 3rd comments link"` → pick hits[2]; `"click the last reply"` → pick the final match; compound forms like `"twenty-third"` supported
-- Context hints parsed: `"click the login in the header"` filters candidates to those whose AX ancestor chain includes `banner`/`navigation` roles. Ambiguous contexts (`search`, `form`) fall back to no-filter matching when the landmark isn't present; unambiguous landmarks (header/footer/sidebar/main/nav) stay strict
+- Verbs and fillers stripped (`click`, `the`, `type`, `in`)
+- Role words stripped (`button`, `link`, `checkbox`) — they describe the AX role, not the name
+- Quoted content removed: `"type 'github' in the search"` → match runs against `"in the search"`, not `"github"`
+- Ordinals via compromise: `"click the 3rd comments link"` → `hits[2]`; `"click the last reply"` → final match; compound forms like `"twenty-third"` supported
+- Context hints: `"click the login in the header"` filters candidates to those whose AX ancestor chain includes `banner`/`navigation` roles. Ambiguous contexts (`search`, `form`) fall back to no-filter matching when the landmark isn't present; unambiguous landmarks (header/footer/sidebar/main/nav) stay strict
 
 **Three entry points:**
 
@@ -440,97 +330,90 @@ FunctionGemma emits `Input.dispatchMouseEvent`, `Input.insertText`, etc. with gu
 # End-to-end: model → ground → execute on a real page
 bun run try --url https://news.ycombinator.com "click the comments link"
 
-# Execution eval with grounding applied to predicted calls; summary adds
+# Execution eval with grounding applied; summary adds
 # a "Grounding — predictions rewritten via AX tree: N/total" line
 bun run eval:exec --grounding
 
-# Pure AX-tree query (no model) — list candidates matching a description,
-# useful for debugging "no match" and previewing what grounding would pick
+# Pure AX-tree query (no model) — preview what grounding would pick
 bun run observe --url https://news.ycombinator.com "comments"
 ```
 
-**Not in scope**: multi-step decomposition (e.g. `"search for github"` = focus + type + Enter) is explicitly out of scope — the model emits one tool call per inference and the grounding layer deliberately doesn't plan sequences. See the `NOT IN SCOPE` block at the top of `src/grounding.ts` for full details.
+**Not in scope.**
+- **Multi-step decomposition** ("search for github" = focus + type + Enter). The model emits one call per inference; the grounding layer deliberately doesn't plan sequences. Compound prompts with explicit connectives are handled earlier by `src/split-prompt.ts`.
+- **Iframe / shadow-DOM grounding.** Only the top frame's AX tree is queried today, so elements inside iframes (cookie consent, Stripe checkouts, embedded widgets) are invisible. Phased plan in `src/grounding.ts`: same-process iframes via `Page.getFrameTree` + per-frame `Accessibility.getFullAXTree`, then OOPIF support.
 
-**`resolveRuntimeArgs()` in `eval-exec.ts`** now holds only two categories:
-- **Session-state pulls** (`Page.navigateToHistoryEntry` fetches real entry IDs)
-- **Eval-harness band-aids** (`Network.deleteCookies` default URL, `Page.navigate` URL rewriting for the `data:` sandbox)
+## Runtime: server + Chrome extension
 
-The two `DOM.*` cases (`scrollIntoViewIfNeeded`, `setFileInputFiles`) moved to `grounding.ts` in phase 4 — they previously faked nodeId resolution with hardcoded selectors (`"#target, div, body"`, `"input[type=file], #f"`) that only worked on the eval fixture.
+### CDP adapter abstraction
 
-### Release pinning
-
-"v19" isn't a single artifact — it's a bundle of dataset + base model + LoRA + ONNX + training config + code. `bun run release` captures the commit SHAs of each piece (via the HF API), the W&B run ID, the current git HEAD, and the eval metrics into `releases/<name>.json`. That file, once committed and tagged, makes the bundle reproducible.
-
-```bash
-# Full form (semantic name + W&B run)
-bun run release v19 h0qiilug --notes "Browser.setWindowBounds tightened"
-
-# From the pipeline Ship stage (runId auto-filled from selected run; name auto-generated)
-# → produces releases/r-20260418-h0qiil.json which you can rename before tagging.
-
-git add releases/v19.json && git commit -m "Release v19"
-git tag v19 && git push --tags
-```
-
-Captured fields: `dataset`, `base_model`, `lora`, `onnx` (each with `repo` + `sha`); `wandb.run_id` + URL; `git_sha`; `eval_metrics` (tool/params/combined/FP) computed from `outputs/eval/exec-report.json` at the time of freeze.
-
-Not yet wired: `infer.ts` and `eval-exec.ts` don't load `--release v19` to pin the ONNX SHA, and `main.py`'s `snapshot_download` doesn't take a `revision=` arg. The release file documents the pins; using them for reproducible re-runs is manual for now.
-
-### Runtime: inference server + Chrome extension
-
-`bun run try` is single-shot — fine for developing grounding against fixed URLs, not for using the model interactively. For a real "type a prompt, watch it drive a tab" loop the pieces are split across a **Bun server** (loads the model once, serves inference + grounding + execution) and a **Chrome extension** (WXT-based MV3 side panel that wires the active tab's `chrome.debugger` into the server over WebSocket).
-
-#### CDP adapter abstraction
-
-`src/grounding.ts` and the server code only know about a `CdpAdapter` interface — `cdp(method, params) → Promise<unknown>`. Three transports implement it:
+`src/grounding.ts` and the server code depend only on a `CdpAdapter` interface — `cdp(method, params) → Promise<unknown>`. Four transports implement it:
 
 | Backend | File | Use case |
-|---|---|---|
-| Local `Bun.WebView` | `src/cdp/webview.ts` | Server owns a headless Chrome (default for `bun run try`, `eval:exec`) |
-| Remote Chrome over WS | `src/cdp/remote.ts` | Chrome running with `--remote-debugging-port=9222` (CI farms, Docker) |
-| Proxy to client | `src/cdp/proxy.ts` | Extension bridges the active tab's `chrome.debugger` back over the same WS |
+| --- | --- | --- |
+| Local `Bun.WebView` | `src/cdp/webview.ts` | Server owns a headless Chrome (default for `try`, `eval:exec`) |
+| Remote Chrome over WS | `src/cdp/remote.ts` | `--remote-debugging-port=9222` (CI farms, Docker) |
+| Proxy to client | `src/cdp/proxy.ts` | Extension bridges the active tab's `chrome.debugger` over the WS |
+| kernel.sh cloud browser | `src/kernel.ts` + `src/cdp/remote.ts` | Server mints a kernel.sh session, pipes `cdp_ws_url` into `remoteAdapter` |
 
-Every entry point (`try`, `observe`, `eval-exec`, `serve`) takes a `CdpAdapter` — the grounding layer is identical regardless of which one.
-
-#### Bun inference server
+### Bun inference server
 
 ```bash
-bun run serve                              # default: :3765, gesposito/chrome-diopside-onnx
+bun run serve                              # default :3765, gesposito/chrome-diopside-onnx
 PORT=4000 bun run serve
 CDP_MODEL=user/my-model bun run serve
-bun run serve --release v20                # pin ONNX SHA + tokenizer SHA from releases/v20.json
+bun run serve --release v20                # pin ONNX + tokenizer SHAs from releases/v20.json
 ```
 
 Loads the model + compressed tools catalog once at startup, then exposes:
 
 | Endpoint | Purpose |
-|---|---|
+| --- | --- |
 | `GET /health` | `{ok, model, revision, startedAt, toolsLoaded}` |
 | `POST /infer` | Stateless: `{userText}` → `{prediction, raw, latencyMs}`. No grounding, no execution. |
-| `WS /ws` | Stateful session — see below |
+| `WS /ws` | Stateful session (see below) |
 
-WebSocket messages are a thin JSON envelope with a `type` field. Client → server:
+WebSocket messages are JSON with a `type` field.
 
-| Client message | Meaning |
-|---|---|
-| `{type: "init", target}` | Open a session. `target` selects the adapter: `"webview"` (default, server-owned), `"ws://…"` (remote Chrome), `"proxy"` (client will handle `cdp-call` messages and reply with `cdp-response`). |
-| `{type: "user-text", text}` | Run inference → grounding → execution against the session's adapter. |
-| `{type: "cdp-response", id, result \| error}` | Proxy-mode only: reply to a `cdp-call` the server emitted. |
+**Client → server:**
 
-Server → client:
+| Message | Meaning |
+| --- | --- |
+| `{type: "init", target, initialUrl?, kernelOptions?}` | Open a session. `target`: `"webview"` (default, server-owned), `"proxy"` (client forwards CDP), `"kernel"` (server mints a kernel.sh session), or any `ws://…` URL for a bring-your-own remote Chrome. |
+| `{type: "user-text", text, msgId?, numTools?, maxTokens?}` | Infer → ground → execute against the session's adapter. |
+| `{type: "transcribe", id, audioBase64, task?}` | Transcribe mono 16 kHz Float32 PCM (base64-encoded). `task: "translate"` outputs English regardless of input language. |
+| `{type: "cdp-response", id, result? \| error?}` | Proxy-mode only: reply to a server `cdp-call`. |
 
-| Server message | Meaning |
-|---|---|
-| `{type: "ready"}` | Session adapter attached, accepting user-text. |
+**Server → client:**
+
+| Message | Meaning |
+| --- | --- |
+| `{type: "ready", target, sessionId?, liveViewUrl?}` | Session ready. `liveViewUrl` populated for non-headless kernel.sh sessions. |
 | `{type: "prediction", tool, arguments, latencyMs}` | Raw model output before grounding. |
 | `{type: "grounding", rewritten, ...}` | Whether grounding fired + before/after args. |
-| `{type: "execution", ok, result? \| error?}` | CDP call result from the adapter. |
-| `{type: "cdp-call", id, method, params}` | Proxy-mode only: server asks the client to invoke a CDP method. |
-| `{type: "error", message}` | Attach / transport / exec failure. |
+| `{type: "execution", ok, result? \| error?}` | CDP call result. |
+| `{type: "cdp-call", id, method, params}` | Proxy-mode: server asks the client to invoke a CDP method. |
+| `{type: "transcription", id, text}` | Whisper output. |
+| `{type: "error", where, message}` | Attach / transport / exec failure. |
 
-#### Chrome extension (WXT, MV3)
+### Compound-prompt splitting
 
-The extension in `extension/` is a thin bridge — the side panel UI is plain React, the background worker is a `chrome.debugger` ↔ WebSocket forwarder. All model inference, tool selection, grounding, and CDP orchestration happen server-side.
+`src/split-prompt.ts` runs before inference on the WS path. Explicit connectives (`then`, `, then`, `;`, sentence boundaries) always split; bare `and` only splits when every resulting piece starts with an imperative verb. Quoted substrings are masked first so `"type 'cats and dogs'"` never splits mid-string. One false positive ("click the OK and Cancel buttons" getting split) is worse than any number of false negatives, so the heuristic is deliberately conservative.
+
+This module becomes dead code once the fine-tune learns to emit arrays of tool calls for compound prompts.
+
+### Voice mode
+
+The side panel includes a microphone button that records via `@ricky0123/vad-web` (Silero VAD) and streams the PCM buffer to the server's `transcribe` endpoint, which runs Whisper-base (multilingual) through `@huggingface/transformers` + `onnxruntime-node`. Transcribed text is fed straight into the normal prompt pipeline.
+
+- VAD assets (`silero_vad_v5.onnx`, `vad.worklet.bundle.min.js`, `ort-wasm-simd-threaded.{mjs,wasm}`) are copied into the extension build via `vite-plugin-static-copy` (flat layout, since MicVAD fetches them by fixed filename relative to `baseAssetPath`).
+- VAD runtime + ORT bundle (~26 MB) is code-split via dynamic `import()` on first mic tap — users who never record pay zero bundle cost.
+- `task="translate"` flag on the transcribe message switches Whisper to source → English.
+- A compact caption overlay is painted in the active tab via `chrome.scripting.executeScript` for feedback while speaking.
+- Provider is pluggable via `TRANSCRIBE_PROVIDER` env; see `src/transcribe/provider.ts`.
+
+### Chrome extension (WXT, MV3)
+
+`extension/` is a thin bridge — side-panel UI is React + shadcn/ui + Tailwind v4; background worker is a `chrome.debugger` ↔ WebSocket forwarder. All inference, grounding, and execution happen server-side.
 
 ```
 ┌───────────────────────────────┐            ┌──────────────────────┐
@@ -539,9 +422,9 @@ The extension in `extension/` is a thin bridge — the side panel UI is plain Re
 │  entrypoints/sidepanel/       │ runtime.   │  WsSession           │
 │  App.tsx ── user prompt ──────┼─ Port ────►│  ├─ proxyAdapter     │
 │                               │            │  ├─ inference        │
-│  entrypoints/background.ts    │            │  ├─ groundToolCall   │
-│  ├─ browser.debugger.attach   │ WebSocket  │  └─ adapter.cdp(…) ──┼─┐
-│  ├─ WS client ────────────────┼────────────┤                      │ │
+│  entrypoints/background.ts    │            │  ├─ splitIntoSteps   │
+│  ├─ browser.debugger.attach   │ WebSocket  │  ├─ groundToolCall   │
+│  ├─ WS client ────────────────┼────────────┤  └─ adapter.cdp(…) ──┼─┐
 │  └─ runs CDP calls the        │            │                      │ │
 │     server proxies back ◄─────┼────────────┼──── cdp-call ────────┼─┘
 └───────────────────────────────┘            └──────────────────────┘
@@ -551,7 +434,7 @@ The extension in `extension/` is a thin bridge — the side panel UI is plain Re
 
 ```bash
 cd extension
-bun install          # if you haven't already
+bun install
 bun run dev          # rebuild on change → extension/.output/chrome-mv3/
 ```
 
@@ -560,80 +443,125 @@ Then in Chrome:
 1. `chrome://extensions` → Developer mode ON
 2. **Load unpacked** → select `extension/.output/chrome-mv3/`
 3. Start the server in a separate terminal: `bun run serve`
-4. Click the extension action → side panel opens → type a prompt
+4. Click the extension action → side panel opens → type or speak a prompt
 
-When a side-panel session is active, Chrome shows its standard `Chrome Diopside started debugging this browser` banner (any use of `chrome.debugger` triggers it — not suppressible).
+When a side-panel session is active, Chrome shows `Chrome Diopside started debugging this browser` (any use of `chrome.debugger` triggers it — not suppressible).
+
+**Backends.** The side panel exposes a dropdown selector: `"local"` (default, attaches to the user's active tab via `chrome.debugger`) and `"kernel"` (server spins up a kernel.sh cloud browser; live-view URL is opened in a new tab). Kernel sessions auto-delete on WS close or after `timeoutSeconds` (default 300).
 
 **Files:**
 
 | File | Role |
-|---|---|
-| `extension/wxt.config.ts` | Manifest + permissions (`debugger`, `activeTab`, `sidePanel`); WXT builds MV3 |
-| `extension/entrypoints/background.ts` | Service worker: per-port `Session` owns one `browser.debugger` attachment + one WS to the server. On server `cdp-call`, invokes `browser.debugger.sendCommand` and replies with `cdp-response`. All other server messages forward verbatim to the side panel. |
-| `extension/entrypoints/sidepanel/App.tsx` | React side-panel UI: long-lived `browser.runtime.Port` to background, color-coded log, status banner |
+| --- | --- |
+| `extension/wxt.config.ts` | Manifest + permissions (`debugger`, `tabs`, `storage`, `scripting`); static-copy plugin for VAD assets |
+| `extension/entrypoints/background.ts` | Service worker: per-port `Session` owns one `browser.debugger` attachment + one WS. On server `cdp-call`, invokes `browser.debugger.sendCommand` and replies with `cdp-response`. Auto-attaches on tab create; reattaches on tab switch. |
+| `extension/entrypoints/sidepanel/App.tsx` | React side panel: long-lived `browser.runtime.Port` to background, backend selector, voice toggle, streamed response log |
+| `extension/lib/voice-mode.ts` | VAD + transcription orchestrator (dynamically imported) |
+| `extension/lib/ws-transport.ts` | AI-SDK transport wrapping the WS |
+| `extension/lib/panel-connection.ts` | Port lifecycle + reconnection |
 
-The extension uses WXT's `browser.*` polyfill (no `@types/chrome` needed — `@wxt-dev/browser` types `browser.debugger` and `browser.sidePanel` directly).
+## Release pinning
+
+"v22" isn't a single artifact — it's a bundle of dataset + base model + LoRA + ONNX + training code + eval metrics. `bun run release` captures the commit SHAs of each piece (via the HF API), the W&B run ID, the current git HEAD, and the eval metrics into `releases/<name>.json`. The file, once committed and tagged, documents the bundle.
+
+```bash
+bun run release v22 h0qiilug --notes "Browser.setWindowBounds tightened"
+
+# From the pipeline Ship stage (runId auto-filled from the selected run;
+# name auto-generated) → produces releases/r-YYYYMMDD-xxxxxx.json which
+# you can rename before tagging.
+
+git add releases/v22.json && git commit -m "Release v22"
+git tag v22 && git push --tags
+```
+
+Captured fields: `dataset`, `base_model`, `lora`, `onnx` (each with `repo` + `sha`); `wandb.run_id` + URL; `git_sha`; `eval_metrics` (tool/params/combined/FP) from `outputs/eval/exec-report.json` at freeze time.
+
+**Partially wired.** `infer.ts`, `try.ts`, and `serve` all take `--release <name>` and pin the ONNX + tokenizer SHAs via `loadModels({ revision, baseTokenizerRevision })`. `eval-exec.ts` doesn't yet, and `main.py`'s `snapshot_download` doesn't take a `revision=` arg — so remote eval still pulls HEAD regardless of release. Until those land, a release file documents the bundle but doesn't force full reproducibility.
 
 ## Project structure
 
 ```
-main.py                 # Cerebrium endpoints: train, eval inference, push_lora, get predictions
-run.py                  # W&B Bayesian sweep agent (spawned by sweep.ts)
-cerebrium.toml          # Cerebrium deployment config (code only, no dataset)
-pyproject.toml          # Python deps (source of truth, managed by uv)
-uv.lock                 # Pinned dependency lockfile
-requirements.txt        # Auto-generated from uv.lock (for Cerebrium)
+main.py                       # Cerebrium endpoints: train, eval inference, push_lora, convert
+run.py                        # W&B sweep agent (spawned by sweep.ts)
+cerebrium.toml                # Cerebrium deployment config
+pyproject.toml / uv.lock      # Python deps (source of truth)
+requirements.txt              # Auto-generated from uv.lock for Cerebrium
 src/
-  browser.ts                # Bun.WebView wrapper + executeCdp with timeout
-  queue.ts                  # Sequential CDP command queue with retry policy
-  inference.ts              # Shared inference module (shared by infer.ts + eval-exec.ts)
-  grounding.ts              # AX-tree element resolution (6 CDP tools, 3 modes)
-  releases.ts               # Release manifest loader (releases/<name>.json)
-  server.ts                 # Bun inference server: HTTP /infer + WS /ws
+  browser.ts                  # Bun.WebView wrapper + executeCdp with timeout
+  queue.ts                    # Sequential CDP command queue with retry policy
+  inference.ts                # Shared inference module (used by infer.ts, server, try.ts)
+  grounding.ts                # AX-tree element resolution (8 CDP tools, 4 modes)
+  split-prompt.ts             # Compound-prompt splitter (quoted-text masking + POS gate)
+  releases.ts                 # Release manifest loader
+  server.ts                   # Bun inference server: HTTP /infer + WS /ws
+  kernel.ts                   # kernel.sh REST client (cloud Browsers-as-a-Service)
+  whisper.ts                  # Transcription façade — picks a provider at runtime
+  transcribe/
+    provider.ts               # TranscriptionProvider interface
+    transformers-js.ts        # Whisper via @huggingface/transformers
   cdp/
-    adapter.ts              # CdpAdapter interface — unifies the three transports
-    webview.ts              # Local Bun.WebView adapter
-    remote.ts               # Remote Chrome over ws://host:9222/devtools/page/<id>
-    proxy.ts                # Server-side adapter that forwards CDP to a client (extension)
+    adapter.ts                # CdpAdapter interface
+    webview.ts                # Local Bun.WebView adapter
+    remote.ts                 # Remote Chrome over ws://host:9222/devtools/page/<id>
+    proxy.ts                  # Server-side adapter forwarding CDP to a client (extension)
+  grounding.test.ts           # 83 unit tests covering matcher internals
+  split-prompt.test.ts        # Splitter unit tests
 scripts/
-  train.ts                  # Trigger a single training run on Cerebrium
-  sweep.ts                  # Launch hyperparameter sweep (spawns run.py)
-  pipeline.tsx              # Ink CLI — pipeline control panel
-  pipeline/wandb.ts         # W&B GraphQL client + helpers
-  pipeline/steps.ts         # Pipeline stage/step definitions
-  pipeline/components.tsx   # Shared UI components
-  eval.ts                   # String-match eval orchestrator (trigger, fetch, judge)
-  eval-exec.ts              # Execution-based eval — runs predicted CDP against real Chrome
-  eval-inference.py         # Python — model forward pass (local mode only)
-  push-dataset.ts           # Upload dataset/formatted/ to HuggingFace Hub
-  push-lora.ts              # Push trained LoRA from Cerebrium to HF Hub
-  convert.ts                # Merge LoRA + export ONNX (on Cerebrium)
-  infer.ts                  # Local inference CLI (pure Bun, no Python)
-  generate-dataset.ts       # Synthetic dataset generation from CDP schemas via Claude API
-  run-tests.ts              # Run test suites, capture raw CDP logs
-  format-dataset.ts         # Format raw logs into training data splits
-  list-cdp-commands.ts      # Extract unique CDP commands used
-  build-tools.ts            # Build tool definitions from CDP protocol spec
-  clean.ts                  # Remove generated artifacts
-extension/              # Chrome MV3 extension (WXT + React)
-  wxt.config.ts             # Manifest + permissions
+  generate-dataset.ts         # Synthetic dataset generation via Claude API
+  list-cdp-commands.ts        # Extract unique CDP commands used
+  build-tools.ts              # Build tool definitions from the CDP protocol spec
+  push-dataset.ts             # Upload dataset/formatted/ to HuggingFace Hub
+  train.ts                    # Trigger a single training run on Cerebrium
+  sweep.ts                    # Launch hyperparameter sweep (spawns run.py)
+  watch.ts                    # Poll W&B until a run terminates
+  push-lora.ts                # Push trained LoRA from Cerebrium to HF Hub
+  convert.ts                  # Merge LoRA + export ONNX (on Cerebrium)
+  eval.ts                     # String-match eval orchestrator (trigger, fetch, judge)
+  eval-exec.ts                # Execution-based eval against real Chrome
+  eval-inference.py           # Model forward pass (local eval only)
+  analyze-eval.ts             # Confusion pairs + FP breakdown + baseline diff
+  grounding-bench.ts          # Grounding benchmark on static HTML fixtures
+  infer.ts                    # Local inference CLI (pure Bun, no Python)
+  try.ts                      # End-to-end: infer + ground + execute on a URL
+  observe.ts                  # AX-tree candidate listing for a query (no model)
+  release.ts                  # Freeze a release manifest
+  pipeline.tsx                # Ink TUI — pipeline control panel
+  pipeline/
+    wandb.ts                  # W&B GraphQL client + helpers
+    steps.ts                  # Pipeline stage/step definitions
+    components.tsx            # Shared UI components
+  clean.ts                    # Remove generated artifacts
+  smoke-kv-cache.ts           # KV cache smoke test
+extension/                    # Chrome MV3 extension (WXT + React + Tailwind v4)
+  wxt.config.ts               # Manifest + permissions + static-copy for VAD assets
   entrypoints/
-    background.ts           # Service worker: chrome.debugger ↔ WS bridge
-    sidepanel/              # React side panel UI
+    background.ts             # Service worker: chrome.debugger ↔ WS bridge
+    sidepanel/                # React side panel UI
+  lib/
+    panel-connection.ts       # Port lifecycle + reconnection
+    ws-transport.ts           # AI-SDK WS transport
+    voice.ts / voice-mode.ts  # Voice capture orchestrator
 dataset/
-  puppeteer/            # raw CDP logs from puppeteer tests
-  playwright/           # raw CDP logs from playwright tests
-  formatted/            # training-ready output (also pushed to HF Hub)
-outputs/                # gitignored
-  eval/                 # eval reports + cached predictions
-  onnx/                 # ONNX model (after conversion)
-  hf-cache/             # cached HF models for local inference
+  formatted/                  # Training data (also pushed to HF Hub)
+  grounding-cases.json        # Grounding benchmark cases
+  grounding-fixtures/         # HTML fixtures for the grounding benchmark
+releases/                     # Frozen release manifests (one JSON per bundle)
+outputs/                      # gitignored
+  eval/                       # eval reports + cached predictions
+  grounding/                  # grounding benchmark reports
+  onnx/                       # ONNX model (after conversion)
+  hf-cache/                   # cached HF models for local inference
 vendor/
-  puppeteer.md          # setup + patch docs for puppeteer
-  playwright.md         # setup + patch docs for playwright
-  puppeteer/            # forked submodule — CDP logging patched
-  playwright/           # forked submodule — CDP logging patched
-  devtools-protocol/    # submodule — CDP protocol JSON spec
-  unslothai-notebooks/  # submodule — fine-tuning notebooks
-  cerebriumai-examples/ # submodule — deployment examples
+  devtools-protocol/          # submodule — CDP protocol JSON spec
+  unslothai-notebooks/        # submodule — fine-tuning notebook references
+  cerebriumai-examples/       # submodule — deployment examples
 ```
+
+## Limitations
+
+- **Single-step only.** The model emits one tool call per inference. `src/split-prompt.ts` handles compound prompts as a pre-model pass but won't infer implicit sequencing ("search for github" = focus + type + Enter). A multi-step fine-tune would require populating `dataset/formatted/multi-step.json`.
+- **No iframe / shadow-DOM grounding.** Cookie consent banners, Stripe checkouts, embedded widgets are invisible to the grounding layer today. Plan in `src/grounding.ts` under "FUTURE".
+- **Sweep is parallel random search, not Bayesian.** See the Sweep section above.
+- **Release pinning is partial.** `serve`, `infer`, `try` honour `--release`; `eval-exec` and remote training don't.
+- **281-example test set.** 95% CI around a 0.95 proportion is roughly ±2.5%. Sub-1-point differences between runs are inside the noise floor.
