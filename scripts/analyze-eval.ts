@@ -39,7 +39,7 @@ interface Analysis {
   fpByTool: Record<string, number>;
 }
 
-function analyze(report: Report): Analysis {
+export function analyze(report: Report): Analysis {
   let toolMatch = 0;
   let paramsMatch = 0;
   let combined = 0;
@@ -77,11 +77,11 @@ function analyze(report: Report): Analysis {
   };
 }
 
-function pct(n: number, total: number): string {
+export function pct(n: number, total: number): string {
   return total === 0 ? "0.0%" : `${((n / total) * 100).toFixed(1)}%`;
 }
 
-function pctDelta(curr: number, currTotal: number, prev: number, prevTotal: number): string {
+export function pctDelta(curr: number, currTotal: number, prev: number, prevTotal: number): string {
   const c = currTotal === 0 ? 0 : (curr / currTotal) * 100;
   const p = prevTotal === 0 ? 0 : (prev / prevTotal) * 100;
   const d = c - p;
@@ -89,7 +89,7 @@ function pctDelta(curr: number, currTotal: number, prev: number, prevTotal: numb
   return `${c.toFixed(1)}%  (${sign}${d.toFixed(1)} vs ${p.toFixed(1)}%)`;
 }
 
-function countAnnotation(curr: number, prev: number, hasBaseline: boolean): string {
+export function countAnnotation(curr: number, prev: number, hasBaseline: boolean): string {
   if (!hasBaseline) return "";
   if (curr === 0 && prev > 0) return `  FIXED (was ${prev})`;
   if (curr > 0 && prev === 0) return "  NEW";
@@ -192,7 +192,9 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error("Fatal:", err);
-  process.exit(1);
-});
+if (import.meta.main) {
+  main().catch((err) => {
+    console.error("Fatal:", err);
+    process.exit(1);
+  });
+}
