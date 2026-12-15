@@ -88,10 +88,13 @@ allowed-unresolved-imports = ["datasets.**", "trl.**", "unsloth.**"]
 [tool.ty.rules]
 # Rules that fire on existing code report as warnings; any other rule fails.
 invalid-argument-type = "warn"
-invalid-assignment = "warn"
 missing-union-attribute = "warn"
 no-matching-overload = "warn"
 not-iterable = "warn"
+# Fires only with the `cerebrium` extra installed: unsloth.chat_templates
+# binds `train_on_responses_only` to None when unsloth_zoo fails to import,
+# so ty sees main.py's call as possibly calling None.
+not-callable = "warn"
 
 [tool.ty.terminal]
 error-on-warning = false
