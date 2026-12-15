@@ -58,3 +58,16 @@ extend-select = [
   "I", # isort
   "UP", # pyupgrade
 ]
+
+# Default-set rules that fire on existing code, ignored only in the
+# files where they fire; every other file gets the full set.
+[tool.ruff.lint.per-file-ignores]
+"cdp_utils.py" = ["PERF102"]
+"main.py" = ["PERF102", "PLW1510"]
+"run.py" = ["BLE001", "TRY002"]
+"scripts/eval_inference.py" = ["RUF100"]
+
+[tool.ruff.lint.isort]
+# The root `wandb/` folder holds local run logs (gitignored). Without this,
+# isort sorts `import wandb` as first-party wherever that folder exists.
+known-third-party = ["wandb"]
