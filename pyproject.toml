@@ -7,13 +7,15 @@ requires-python = ">=3.11"
 
 # Base dependencies — needed locally for eval + sweep
 dependencies = [
-  "peft>=0.18.1",
+  "peft>=0.22.0",
   "requests>=2.33.0",
-  "torch>=2.10.0",
-  # Pinned to Unsloth's tested major, transformers 5.x
-  # introduced regressions in SFTTrainer's internal closure + logits-
-  # based metric logging that are incompatible with unsloth + CCE.
-  "transformers>=4.56.2,<5.0",
+  # 2.13+ fixes GHSA-rrmf-rvhw-rf47 (torch.jit.script). PyPI's torch 2.12+
+  # wheels are built for CUDA 13, which needs an NVIDIA driver >= 580.
+  "torch>=2.14.1",
+  # 5.10+ clears the advisories open on 4.57 (code execution through Trainer
+  # checkpoints and model configs, save_pretrained path traversal). The upper
+  # bound comes from the transformers window unsloth declares.
+  "transformers>=5.17.0",
   "wandb>=0.25.1",
 ]
 
@@ -23,15 +25,18 @@ dependencies = [
 cerebrium = [
   "accelerate>=1.13.0",
   "bitsandbytes>=0.49.0",
-  "datasets>=4.3.0,<5.0",
+  # unsloth declares datasets<5.0.0, which keeps datasets on 4.x and fsspec at
+  # the <=2026.2.0 that datasets 4.x allows: below the releases that fix
+  # PYSEC-2026-3716 (datasets 5.0.1) and PYSEC-2026-4217 (fsspec 2026.6.0).
+  # Both are ignored in the audit command in CLAUDE.md until unsloth lifts it.
+  "datasets>=4.8.5",
   "protobuf>=6.0.0",
   "psutil>=7.0.0",
   "sentencepiece>=0.2.0",
-  # Pinned to Unsloth's tested minor. trl 0.24 removed `tokenizer=`
-  # kwarg and added per-step entropy/accuracy logging that dereferences
-  # `outputs.logits` — incompatible with unsloth + cut-cross-entropy.
-  "trl>=0.22.2,<0.23",
-  "unsloth>=2026.4.4",
+  # unsloth patches trl's SFTTrainer at import time (main.py imports it
+  # first) and declares the trl window it supports, which sets the upper bound.
+  "trl>=1.15.0",
+  "unsloth>=2026.12.5",
 ]
 
 [dependency-groups]
