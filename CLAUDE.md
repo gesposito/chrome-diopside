@@ -109,3 +109,17 @@ bun --hot ./index.ts
 ```
 
 For more information, read the Bun API docs in `node_modules/bun-types/docs/**.mdx`.
+
+## Checks
+
+The Python side (`pyproject.toml`, `uv.lock`) runs on uv, ruff, ty and pytest. Prefix each command with `sfw` (for example `sfw uv run pytest`) whenever it may download packages:
+
+```sh
+uv run ruff format --check
+uv run ruff check
+uv check                 # ty, in the base + dev environment
+uv run pytest
+uv audit --frozen --preview-features audit-command
+```
+
+`uv check` covers the base and dev dependencies; the GPU-only `cerebrium` extra (unsloth, trl, datasets) is not installed locally, so ty allows those imports to stay unresolved.
