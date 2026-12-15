@@ -119,7 +119,15 @@ uv run ruff format --check
 uv run ruff check
 uv check                 # ty, in the base + dev environment
 uv run pytest
-uv audit --frozen --preview-features audit-command
+uv audit --frozen --preview-features audit-command \
+  --ignore PYSEC-2026-3716 --ignore PYSEC-2026-4217
 ```
 
 `uv check` covers the base and dev dependencies; the GPU-only `cerebrium` extra (unsloth, trl, datasets) is not installed locally, so ty allows those imports to stay unresolved.
+
+The audit ignores two advisories, both since 2026-12-15, because unsloth declares `datasets<5.0.0` and that keeps both packages below their fixes. Each advisory is also published under a GHSA ID. uv matches an ignore against either ID, and when given both it warns that the second matches nothing. Any other advisory still fails the audit.
+
+- `PYSEC-2026-3716` (`GHSA-379c-qx7v-6h59`): path traversal in datasets' folder-based builders, fixed in datasets 5.0.1. This repo builds its datasets with `Dataset.from_list` and never loads a folder-based dataset.
+- `PYSEC-2026-4217` (`GHSA-27vj-qcqg-25rc`): template injection in fsspec's `ReferenceFileSystem`, fixed in fsspec 2026.6.0, which only datasets 5.x allows. This repo opens no fsspec filesystem.
+
+Recheck when unsloth lifts that cap: the `datasets` requirement in [unsloth's pyproject.toml](https://github.com/unslothai/unsloth/blob/main/pyproject.toml). Then raise datasets to 5.0.1 or later, upgrade fsspec, and remove both ignores.
