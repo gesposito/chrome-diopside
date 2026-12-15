@@ -38,7 +38,6 @@ import os
 from typing import Any
 
 import requests
-
 import wandb
 
 CEREBRIUM_API_KEY = os.getenv("CEREBRIUM_API_KEY")
