@@ -37,6 +37,10 @@ cerebrium = [
 [dependency-groups]
 dev = ["pytest>=8.3", "ruff>=0.15.11"]
 
+[tool.uv]
+# Dependency cooldown: resolve only releases published at least a week ago.
+exclude-newer = "1 week"
+
 [tool.pytest.ini_options]
 # Root `.` holds cdp_utils.py (canonical parser + training helpers
 # shared by main.py and scripts/eval_inference.py). Scripts/ kept on
