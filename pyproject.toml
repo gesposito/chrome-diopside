@@ -92,9 +92,6 @@ invalid-assignment = "warn"
 missing-union-attribute = "warn"
 no-matching-overload = "warn"
 not-iterable = "warn"
-# Fires only with the `cerebrium` extra installed: main.py passes
-# `tokenizer=` to trl's SFTTrainer, which Unsloth's import-time patch accepts.
-unknown-argument = "warn"
 
 [tool.ty.terminal]
 error-on-warning = false

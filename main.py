@@ -44,12 +44,12 @@ os.environ.setdefault("OMP_NUM_THREADS", "4")
 os.environ.setdefault("MKL_NUM_THREADS", "4")
 os.environ.setdefault("HF_DATASETS_NUM_PROC", "4")
 
-# Import unsloth BEFORE trl/transformers/peft so it can patch trl's
-# `SFTTrainer.__init__` (injects a `tokenizer=None` kwarg that forwards to
-# `processing_class`, among other patches). If trl is imported first, our
-# local `SFTTrainer` reference is the unpatched one and
-# `tokenizer=tokenizer` fails with `TypeError: unexpected keyword argument
-# 'tokenizer'`. See unsloth/models/rl.py:~777 for the patching logic.
+# Import unsloth BEFORE trl/transformers/peft so it can patch them. Among
+# other patches, it replaces trl's `SFTTrainer` with its own generated
+# trainer, which computes the loss and the logged metrics without
+# materialising the full logits. If trl is imported first, our local
+# `SFTTrainer` reference is the unpatched one and trains without those
+# patches. See unsloth/models/rl.py for the patching logic.
 # Unsloth itself emits a warning at import time if this order is wrong.
 #
 # `# isort: off` / `# isort: on` pins the ordering so `ruff check --fix`
@@ -879,7 +879,7 @@ def train_model(params: dict):
 
     trainer = SFTTrainer(
         model=model,
-        tokenizer=tokenizer,
+        processing_class=tokenizer,
         train_dataset=dataset["train"],
         eval_dataset=dataset["test"],
         args=args,
