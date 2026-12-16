@@ -3,7 +3,7 @@ name = "chrome-diopside-train"
 python_version = "3.11"
 docker_base_image_url = "debian:bookworm-slim"
 disable_auth = false
-include = ["./main.py", "./cdp_utils.py", "./cerebrium.toml", "./requirements.txt"]
+include = ["./main.py", "./cdp_utils.py", "./cerebrium.toml", "./requirements.txt", "./onnx-export-requirements.txt"]
 exclude = [".*", "vendor", "node_modules", "outputs", "cerebriumai-examples"]
 
 [cerebrium.hardware]

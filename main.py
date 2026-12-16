@@ -161,6 +161,8 @@ def convert_to_onnx(params: dict):
 
     # Step 2: ONNX export in a clean subprocess with pinned transformers<5
     onnx_path = f"/tmp/functiongemma-onnx-{os.getpid()}"
+    # Exact versions with hashes, compiled from onnx-export-requirements.in.
+    export_lock = Path(__file__).resolve().parent / "onnx-export-requirements.txt"
     print("Creating export environment + running ONNX export...", flush=True)
 
     import subprocess
@@ -175,8 +177,8 @@ subprocess.check_call([sys.executable, "-m", "venv", venv_path])
 pip = os.path.join(venv_path, "bin", "pip")
 python = os.path.join(venv_path, "bin", "python")
 
-print("Installing transformers<5 + optimum...", flush=True)
-subprocess.check_call([pip, "install", "-q", "transformers<5", "optimum[onnxruntime]", "torch", "sentencepiece", "protobuf"])
+print("Installing the locked transformers<5 + optimum set...", flush=True)
+subprocess.check_call([pip, "install", "-q", "--require-hashes", "-r", "{export_lock}"])
 
 print("Running ONNX export (with KV cache for generation)...", flush=True)
 subprocess.check_call([

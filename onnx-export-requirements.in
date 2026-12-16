@@ -1,0 +1,9 @@
+# Packages for convert_to_onnx's export venv in main.py. optimum's ONNX
+# exporter needs transformers 4; the image itself runs transformers 5.
+# Compile onnx-export-requirements.txt from this file with the command in its
+# header, then vet each new version with Socket before deploying.
+transformers<5
+optimum[onnxruntime]
+torch==2.14.1
+sentencepiece
+protobuf
