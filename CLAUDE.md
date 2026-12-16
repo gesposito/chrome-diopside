@@ -120,14 +120,24 @@ uv run ruff check
 uv check                 # ty, in the base + dev environment
 uv run pytest
 uv audit --frozen --preview-features audit-command \
-  --ignore PYSEC-2026-3716 --ignore PYSEC-2026-4217
+  --ignore PYSEC-2026-3716 --ignore PYSEC-2026-4217 \
+  --ignore PYSEC-2026-3447 --ignore GHSA-xmj3-9gf7-h52w
 ```
 
 `uv check` covers the base and dev dependencies; the GPU-only `cerebrium` extra (unsloth, trl, datasets) is not installed locally, so ty allows those imports to stay unresolved.
 
-The audit ignores two advisories, both since 2026-12-15, because unsloth declares `datasets<5.0.0` and that keeps both packages below their fixes. Each advisory is also published under a GHSA ID. uv matches an ignore against either ID, and when given both it warns that the second matches nothing. Any other advisory still fails the audit.
+The audit ignores four advisories, each held back by a version cap that a dependency needs. Any other advisory still fails the audit.
+
+Two of them, both since 2026-12-15, come from unsloth's `datasets<5.0.0`, which keeps both packages below their fixes. Each advisory is also published under a GHSA ID. uv matches an ignore against either ID, and when given both it warns that the second matches nothing.
 
 - `PYSEC-2026-3716` (`GHSA-379c-qx7v-6h59`): path traversal in datasets' folder-based builders, fixed in datasets 5.0.1. This repo builds its datasets with `Dataset.from_list` and never loads a folder-based dataset.
 - `PYSEC-2026-4217` (`GHSA-27vj-qcqg-25rc`): template injection in fsspec's `ReferenceFileSystem`, fixed in fsspec 2026.6.0, which only datasets 5.x allows. This repo opens no fsspec filesystem.
 
 Recheck when unsloth lifts that cap: the `datasets` requirement in [unsloth's pyproject.toml](https://github.com/unslothai/unsloth/blob/main/pyproject.toml). Then raise datasets to 5.0.1 or later, upgrade fsspec, and remove both ignores.
+
+The other two, both since 2026-12-16, come from the `setuptools<82` cap in the `cerebrium` extra. setuptools 82 removed `pkg_resources`, and Cerebrium's server wrapper imports it through opentelemetry-instrumentation, so without the cap the app fails at startup. Both advisories are fixed only in later setuptools releases:
+
+- `PYSEC-2026-3447` (`CVE-2026-59890`): an sdist can include files that MANIFEST.in excludes, through Unicode normalization collisions on macOS APFS and HFS+, fixed in setuptools 83.0.0. The image runs on Linux and builds no sdist.
+- `GHSA-xmj3-9gf7-h52w`: a path escape through `namespace_packages.txt` when installing a legacy wheel on Windows, fixed in setuptools 84.1.0. The image runs on Linux.
+
+Recheck when Cerebrium's server wrapper stops needing `pkg_resources`: deploy without the cap and watch the startup logs for `ModuleNotFoundError: No module named 'pkg_resources'`. If it starts, remove the cap and both ignores.
