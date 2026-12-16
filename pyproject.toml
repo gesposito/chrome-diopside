@@ -33,6 +33,11 @@ cerebrium = [
   "protobuf>=6.0.0",
   "psutil>=7.0.0",
   "sentencepiece>=0.2.0",
+  # Cerebrium's server wrapper imports opentelemetry-instrumentation, which
+  # imports pkg_resources; setuptools 82 removed it. torch requires setuptools
+  # on every Python, so without this cap the image gets a setuptools without it
+  # and the app fails at startup.
+  "setuptools<82",
   # unsloth patches trl's SFTTrainer at import time (main.py imports it
   # first) and declares the trl window it supports, which sets the upper bound.
   "trl>=1.15.0",

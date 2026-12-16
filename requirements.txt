@@ -363,8 +363,10 @@ sentencepiece==0.2.1
     #   unsloth-zoo
 sentry-sdk==2.57.0
     # via wandb
-setuptools==84.2.1
-    # via torch
+setuptools==81.0.0
+    # via
+    #   chrome-diopside
+    #   torch
 shellingham==1.5.4
     # via typer
 six==1.17.0
